@@ -4,7 +4,7 @@
 
 Mask personal information locally, send only the text you've reviewed, and restore placeholders in a reply. Veilspan is an independent Python wrapper powered by [Desert Ant Labs](https://desertant.com). It uses the official CLI for detection and keeps the mapping in your Python process.
 
-**0.1.0 is the current release.** The installation and Python examples below use that version. The [v0.2.0 preview](#preview-results) is unreleased.
+**0.1.0 is the current release.** The installation and Python examples below use that version. If you need to run without a CLI, see the [Python-only option in the unreleased v0.2.0 preview](https://sanketpatel32.github.io/veilspan/#python-only).
 
 ## Install
 
@@ -51,6 +51,8 @@ We compared the [three released configurations](https://sanketpatel32.github.io/
 These measurements reflect a specific mix of documents and three warm runs on one Windows PC. Check the [results by dataset](benchmarks/README.md#results-by-dataset) or [download the CSV](benchmarks/results-expanded-v0.2.0.csv). Review every output before sharing it. The [original v0.1.0 report](https://github.com/sanketpatel32/veilspan/tree/v0.1.0/benchmarks) remains available.
 
 ## Preview results
+
+The v0.2.0 preview adds `Redact(backend="python")` for batches and `redact_structured(text)` for one message. Both run the Structured rules without a CLI, model download or network connection. Rules can miss names and places in prose. The Python client can also use the optional English analyzer without Desert Ant. That combination needs a separate English model and has no benchmark score yet.
 
 Balanced combines the model with Python rules and is the preview default. Structured runs without a model. High Recall adds an English analyzer for cases where a reviewer can check extra masks. These are settings of one SDK. [Compare the modes and their speeds](https://sanketpatel32.github.io/veilspan/#modes).
 

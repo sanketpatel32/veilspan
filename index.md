@@ -10,7 +10,7 @@
 
 Use this when you want to retain the relationship between a person and the surrounding text. A placeholder can still reveal context. Review the output before disclosing it.
 
-## Installation
+## Installation for v0.1.0
 
 Install [the official Desert Ant CLI](https://github.com/Desert-Ant-Labs/desert-ant-cli#install) and check that `desertant --version` works. Veilspan was tested with CLI 1.4.0. If the executable is outside your PATH, set `VEILSPAN_CLI` to its absolute path.
 
@@ -68,7 +68,23 @@ Balanced, High Recall and Structured are three settings of Veilspan. Presidio an
 | High Recall | Add English Presidio detection when missing a value is costly and a person can review the result. | More false alarms, memory and processing time. |
 | Structured | Use rules alone on predictable fields like emails, IP addresses and labeled IDs in logs. | Names and organizations can pass through. |
 
-The [mode guide](https://sanketpatel32.github.io/veilspan/#modes) shows measured speeds and how all three modes handle the same example. In the preview, a model-backed call can download the official CLI if absent on a supported host. The CLI caches its own Redact model. High Recall needs an optional Python extra and can fetch the English model on first use. Structured needs no model or network. None of these preview setup changes applies to PyPI v0.1.0.
+The [mode guide](https://sanketpatel32.github.io/veilspan/#modes) shows measured speeds and how all three modes handle the same example. In the preview, the default `Redact()` can download the official CLI if absent on a supported host. The CLI caches its own Redact model. High Recall needs an optional Python extra and can fetch the English model on first use. Structured needs no model or network. None of these preview setup changes applies to PyPI v0.1.0.
+
+## Running without a CLI in the v0.2.0 preview
+
+The [Python backend](https://sanketpatel32.github.io/veilspan/#python-only) runs the Structured rules for individual messages and batches. After installation it needs only Python 3.10 or later.
+
+```python
+from veilspan import Redact
+
+messages = ["Email ana@example.org.", "Age: 34."]
+with Redact(backend="python") as client:
+    results = client.redact_many(messages)
+    assert [r.redacted_text for r in results] == ["Email [EMAIL_1].", "Age: [AGE_1]."]
+    assert [r.restore(r.redacted_text) for r in results] == messages
+```
+
+For a single message, `redact_structured(text)` uses the same rules. They may miss names or places in prose. The Python client can add English detection using the high-recall extra and `RedactionOptions(high_recall=True)`. This requires Presidio, spaCy and an English model. It skips Desert Ant, so the published High Recall measurements do not describe this combination.
 
 ## Ages in the v0.2.0 preview
 

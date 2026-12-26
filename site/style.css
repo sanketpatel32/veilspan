@@ -219,6 +219,7 @@ button:active,
 #modes tbody tr,
 #install,
 #benchmarks,
+#python-only,
 #preview {
   scroll-margin-top: 28px;
 }
@@ -311,8 +312,7 @@ nav a {
   font-weight: 510;
   gap: 3px;
 }
-nav a .icon,
-.requires .icon {
+nav a .icon {
   width: 1em;
   height: 1em;
 }
@@ -892,6 +892,16 @@ summary {
 .mode-setup {
   margin-top: 20px;
   border-block: 1px solid var(--line);
+}
+.mode-setup + .mode-setup {
+  margin-top: 0;
+  border-top: 0;
+}
+#python-only pre {
+  white-space: pre;
+}
+.mode-setup p code {
+  overflow-wrap: anywhere;
 }
 .mode-setup summary {
   font-size: 0.96rem;

@@ -138,7 +138,9 @@
     if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setMenu(false)
   })
   function openTarget() {
-    if (location.hash === "#preview") el("preview").open = true
+    if (location.hash === "#preview" || location.hash === "#python-only") {
+      el(location.hash.slice(1)).open = true
+    }
   }
   window.addEventListener("hashchange", openTarget)
   openTarget()

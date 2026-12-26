@@ -10,12 +10,12 @@
   <link rel="alternate" href="index.md" type="text/markdown" title="Veilspan in Markdown">
   <link rel="icon" href="site/mark.svg">
   <link rel="preload" href="site/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="site/style.css?v=6">
+  <link rel="stylesheet" href="site/style.css?v=7">
   <script>
     if (matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.dataset.theme="dark"
     try { const t = localStorage.getItem("veilspan-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t } catch {}
   </script>
-  <script src="site/examples.js?v=6" defer></script>
+  <script src="site/examples.js?v=7" defer></script>
   <script src="site/leaderboard.js?v=6" defer></script>
   <script src="site/app.js?v=6" defer></script>
 </head>
@@ -53,7 +53,7 @@
             <button class="icon-button copy" aria-label="Copy pip command" data-copy="pip" type="button" hidden><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#copy"/></svg><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#check"/></svg></button>
           </div>
         </div>
-        <p class="requires">Requires Python 3.10+ and the <a href="https://github.com/Desert-Ant-Labs/desert-ant-cli#install">Desert Ant CLI <svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#external"/></svg></a></p>
+        <p class="requires">Python 3.10+ · <a href="#install">v0.1.0 setup</a> · <a href="#python-only">CLI-free preview</a></p>
       </div>
       <section class="demo" id="examples" aria-label="Redaction examples">
         <div class="demo-bar" hidden>
@@ -195,6 +195,31 @@ print(result.redacted_text)
         </table>
       </div>
       <p class="limitation" id="mode-method" role="status">15,752 documents averaging 638 characters. The preview retest used one warm pass on a Windows PC. P95 is the time within which 95% of documents finished.</p>
+      <details class="mode-setup" id="python-only">
+        <summary>Can I run Veilspan without a CLI? <svg class="icon" aria-hidden="true"><use href="site/icons.svg#fold"/></svg></summary>
+        <p><strong>Yes, in the unreleased v0.2.0 preview.</strong> The Python backend runs the Structured rules for logs, forms and batches. After installation it works offline with Python 3.10+ alone.</p>
+        <div class="codebox">
+          <div class="code-header"><span>offline.py · v0.2.0 preview</span>
+            <button class="copy quiet" data-copy="offline-code" aria-label="Copy Python-only example" type="button" hidden><svg class="icon" aria-hidden="true"><use href="site/icons.svg#copy"/></svg><svg class="icon" aria-hidden="true"><use href="site/icons.svg#check"/></svg><span>Copy</span></button>
+          </div>
+          <pre role="region" tabindex="0" aria-label="Batch redaction with Python alone"><code id="offline-code"><b>from</b> veilspan <b>import</b> Redact
+
+<b>with</b> Redact(backend=<i>"python"</i>) <b>as</b> v:
+    batch = v.redact_many([
+        <i>"Email ana@example.org."</i>,
+        <i>"Age: 34."</i>,
+    ])
+
+<b>for</b> item <b>in</b> batch:
+    print(item.redacted_text)
+
+<span class="comment"># Email [EMAIL_1].
+# Age: [AGE_1].</span></code></pre>
+        </div>
+        <p>For one message, use <code>redact_structured(text)</code>. Each result can restore a trusted reply with <code>item.restore(reply)</code>.</p>
+        <p>Rules can miss names and places in prose. For English text, add Presidio and spaCy with the <code>high-recall</code> extra and <code>RedactionOptions(high_recall=True)</code>. This needs an English model and skips Desert Ant. We haven’t benchmarked that combination.</p>
+        <p>The default <code>Redact()</code> still uses Desert Ant. The <a href="#install">current PyPI release, v0.1.0</a>, requires a separate CLI installation.</p>
+      </details>
       <details class="mode-setup">
         <summary>How do I select a mode in Python? <svg class="icon" aria-hidden="true"><use href="site/icons.svg#fold"/></svg></summary>
         <p>These calls require the unreleased v0.2.0 package. For the version available today, follow the <a href="#install">v0.1.0 quickstart</a>.</p>
@@ -350,7 +375,7 @@ print(redact_structured(text).redacted_text)
       <div>
         <h2>Run v0.1.0 locally</h2>
         <ol class="steps">
-          <li><h3>Install the runtime</h3><p>Get the <a href="https://github.com/Desert-Ant-Labs/desert-ant-cli#install">official Desert Ant CLI</a>. Check it with <code>desertant --version</code>.</p></li>
+          <li><h3>Install the v0.1.0 runtime</h3><p>This release requires the <a href="https://github.com/Desert-Ant-Labs/desert-ant-cli#install">official Desert Ant CLI</a>. Check it with <code>desertant --version</code>. The <a href="#python-only">v0.2.0 preview</a> adds a Python-only option.</p></li>
           <li><h3>Add Veilspan to your project</h3><p>Run <code>python -m pip install veilspan</code>. The CLI downloads its model on first use.</p></li>
           <li><h3>Review before sharing</h3><p>Check <code>redacted_text</code> for missed details. Keep the result object private and restore only trusted replies.</p></li>
         </ol>
@@ -397,7 +422,7 @@ print(redact_structured(text).redacted_text)
         </details>
         <details id="preview">
           <summary>What’s in the v0.2.0 preview? <svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#fold"/></svg></summary>
-          <p>v0.1.0 is the published release. The preview adds <a href="#modes">three detection modes</a>. In the preview, installing Veilspan is the only install step for Balanced and Structured. High Recall uses the <code>high-recall</code> extra.</p>
+          <p>v0.1.0 is the published release. The preview adds <a href="#modes">three detection modes</a>. Use the <a href="#python-only">Python backend</a> to skip Desert Ant entirely. Balanced can install its runtime automatically on supported systems. High Recall uses the <code>high-recall</code> extra.</p>
           <p>On Windows x64, Apple Silicon and compatible Linux x64 or ARM64 hosts, the preview checks for an existing CLI before fetching a verified copy from Desert Ant Labs. The first model run can download 19–64 MB for the CLI and about 25 MB of weights. High Recall can add a 13 MB English model. The <a href="https://license.desertant.com/terms">publisher’s terms and license checks</a> still apply.</p>
           <p>With a preview build installed, the optional <code>python -m veilspan setup</code> command prepares the cache using a synthetic email. Add <code>--high-recall</code> to prepare both detectors. Structured works without any downloads.</p>
           <p>The preview adds <a href="#ages">contextual age detection</a>, international phone and address formats, IPv6, labeled identifiers and checks for common credential formats. The <a href="https://github.com/sanketpatel32/veilspan/tree/main/benchmarks#industry-profiles">healthcare and finance profiles</a> recognize additional labeled fields.</p>
