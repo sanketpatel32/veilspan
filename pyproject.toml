@@ -19,6 +19,7 @@ classifiers = [
 ]
 
 [project.urls]
+Homepage = "https://sanketpatel32.github.io/veilspan/"
 Repository = "https://github.com/sanketpatel32/veilspan"
 Issues = "https://github.com/sanketpatel32/veilspan/issues"
 

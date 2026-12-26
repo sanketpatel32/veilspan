@@ -1,5 +1,7 @@
 # Veilspan
 
+[Interactive benchmarks](https://sanketpatel32.github.io/veilspan/#benchmarks) · [PyPI package](https://pypi.org/project/veilspan/) · [Quickstart](https://sanketpatel32.github.io/veilspan/#install)
+
 Mask personal information locally, send only the text you've reviewed, and restore placeholders in a reply. Veilspan is an independent Python wrapper powered by [Desert Ant Labs](https://desertant.com). It uses the official CLI for detection and keeps the mapping in your Python process.
 
 ## Install
