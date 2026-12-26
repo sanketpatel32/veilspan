@@ -1,0 +1,86 @@
+{
+  "dataset": "nvidia/Nemotron-PII",
+  "revision": "b70ffaf5ff39e079776134c5bf4381f00a9fd1ed",
+  "sample": {
+    "count": 5000,
+    "row_index_sha256": "b246c39cff54d70f792c71d930bd02e2a74b6237ef5ce4e99b8ec1981b0fcad6"
+  },
+  "scope": "5,000 separate documents from Nemotron. The same examples informed rule changes. The later age-statistics test below only used the 18 affected documents.",
+  "wheel_sha256": {
+    "before": "534577646fc7cd410a8f0f11751e88c633d9970f9fbedfcc21ebf39d050b0a36",
+    "updated": "f1685c29ca68cb9205c81d12fa5f6efe5b156cf6c9789fe96955b86b028d99a0",
+    "statistics": "63cbdca4d62a6e928f546b682ea5770c72b6d49913fc8daa27ba4a412df08777"
+  },
+  "runs": {
+    "balanced": {
+      "before": {
+        "age_annotations": 491,
+        "fully_hidden": 440,
+        "missed": 51,
+        "exact_age": 432,
+        "age_predictions": 520,
+        "unmatched_age_predictions": 88,
+        "age_precision": 0.8307692307692308,
+        "age_recall": 0.879837067209776,
+        "age_f1": 0.8545994065281899
+      },
+      "updated": {
+        "age_annotations": 491,
+        "fully_hidden": 468,
+        "missed": 23,
+        "exact_age": 460,
+        "age_predictions": 548,
+        "unmatched_age_predictions": 88,
+        "age_precision": 0.8394160583941606,
+        "age_recall": 0.9368635437881874,
+        "age_f1": 0.8854667949951877
+      }
+    },
+    "structured": {
+      "before": {
+        "age_annotations": 491,
+        "fully_hidden": 440,
+        "missed": 51,
+        "exact_age": 432,
+        "age_predictions": 523,
+        "unmatched_age_predictions": 91,
+        "age_precision": 0.8260038240917782,
+        "age_recall": 0.879837067209776,
+        "age_f1": 0.8520710059171598
+      },
+      "updated": {
+        "age_annotations": 491,
+        "fully_hidden": 466,
+        "missed": 25,
+        "exact_age": 458,
+        "age_predictions": 549,
+        "unmatched_age_predictions": 91,
+        "age_precision": 0.8342440801457195,
+        "age_recall": 0.9327902240325866,
+        "age_f1": 0.8807692307692307
+      }
+    }
+  },
+  "original_miss_review": {
+    "documents": 44,
+    "labels": 51,
+    "recovered_exact": {
+      "balanced": 28,
+      "high_recall": 28,
+      "structured": 26
+    }
+  },
+  "targeted_check": {
+    "documents": 18,
+    "labels": 23,
+    "method": "Local rules and saved CLI detections. No new model run.",
+    "recovered_group_statistics": 6,
+    "documents_with_group_statistics": 2,
+    "money": 3,
+    "durations_and_payment_terms": 7,
+    "percentages": 3,
+    "other_measurements_and_counts": 3,
+    "unclear": 1,
+    "other_new_masks": 0
+  }
+}

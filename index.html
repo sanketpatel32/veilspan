@@ -4,20 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Veilspan — Redact personal data in Python</title>
-  <meta name="description" content="Mask names, emails and phone numbers locally before sharing text with an AI assistant. See how to restore a reply in Python and compare six redaction configurations.">
+  <meta name="description" content="Redact personal data locally in Python, then restore it in a reply. Compare six redaction configurations and explore the Veilspan preview’s age detection results.">
   <link rel="canonical" href="https://sanketpatel32.github.io/veilspan/">
   <link rel="describedby" href="llms.txt" type="text/plain">
   <link rel="alternate" href="index.md" type="text/markdown" title="Veilspan in Markdown">
   <link rel="icon" href="site/mark.svg">
   <link rel="preload" href="site/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="site/style.css?v=5">
+  <link rel="stylesheet" href="site/style.css?v=6">
   <script>
     if (matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.dataset.theme="dark"
     try { const t = localStorage.getItem("veilspan-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t } catch {}
   </script>
-  <script src="site/examples.js?v=3" defer></script>
-  <script src="site/leaderboard.js?v=5" defer></script>
-  <script src="site/app.js?v=5" defer></script>
+  <script src="site/examples.js?v=6" defer></script>
+  <script src="site/leaderboard.js?v=6" defer></script>
+  <script src="site/app.js?v=6" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -27,6 +27,7 @@
     <a class="version" href="https://pypi.org/project/veilspan/0.1.0/" aria-label="Veilspan v0.1.0 on PyPI">v0.1.0</a>
     <nav aria-label="Main" id="navigation">
       <a href="#examples">Examples</a>
+      <a href="#ages">Age check</a>
       <a href="#modes">Modes</a>
       <a href="#benchmarks">Leaderboard</a>
       <a href="#install">Quickstart</a>
@@ -89,12 +90,73 @@
     </div>
   </div>
 
+  <section id="ages" class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <h2>When is 34 an age?</h2>
+          <p>The <strong>v0.2.0 preview</strong> masks a person’s age by default. Try including the group average and see which 34 stays visible.</p>
+        </div>
+        <div class="report-links">
+          <a class="quiet" href="https://github.com/sanketpatel32/veilspan/blob/main/benchmarks/age-review.md">Read the age review <svg class="icon" aria-hidden="true"><use href="site/icons.svg#external"/></svg></a>
+          <a class="quiet" download href="benchmarks/age-review-v0.2.0.csv"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#download"/></svg>Age results CSV</a>
+        </div>
+      </div>
+      <div class="age-grid">
+        <div class="age-example">
+          <div class="age-sentence">
+            <h3>Original text <span>Fixed example</span></h3>
+            <p>Age: <mark>34</mark>. Mean age: <span id="age-source">34</span>. Payment: 34%.</p>
+          </div>
+          <div class="age-sentence">
+            <h3>Structured output</h3>
+            <p class="tokens" id="age-output" aria-live="polite" aria-atomic="true">Age: <mark>[AGE_1]</mark>. Mean age: <span id="age-mean">34</span>. Payment: 34%.</p>
+          </div>
+          <div class="age-controls">
+            <label id="age-control" hidden><input id="age-toggle" type="checkbox" aria-controls="age-output age-code">Also mask group averages</label>
+          </div>
+        </div>
+        <div class="age-results">
+          <h3>Balanced on 5,000 Nemotron documents</h3>
+          <p>We revised the rules and retested the same documents. Balanced hid <strong>468 of 491</strong> labeled ages. It matched the exact AGE label and boundaries for 460.</p>
+          <table>
+            <caption class="sr-only">Before and after the personal-age rule changes, with group averages off</caption>
+            <thead><tr><th scope="col">Measure</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Fully hidden</th><td>440</td><td>468</td></tr>
+              <tr><th scope="row">Missed ages</th><td>51</td><td>23</td></tr>
+              <tr><th scope="row">Exact AGE F1</th><td>85.46%</td><td>88.55%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <p class="limitation"><strong>What about the 23 misses?</strong> We found six group averages, 16 values such as amounts and deadlines, and one unclear number. A separate check on the 18 affected documents masked all six averages with the option on. The table keeps the original 23 misses.</p>
+      <details class="mode-setup" id="age-python">
+        <summary>Use age detection in Python <svg class="icon" aria-hidden="true"><use href="site/icons.svg#fold"/></svg></summary>
+        <p>This example requires the unreleased preview. The checkbox changes the Python example and the sample output. The published <a href="#install">v0.1.0 package</a> does not have this option.</p>
+        <div class="codebox">
+          <div class="code-header"><span>ages.py · v0.2.0 preview</span>
+            <button class="copy quiet" data-copy="age-code" aria-label="Copy age detection example" type="button" hidden><svg class="icon" aria-hidden="true"><use href="site/icons.svg#copy"/></svg><svg class="icon" aria-hidden="true"><use href="site/icons.svg#check"/></svg><span>Copy</span></button>
+          </div>
+          <pre role="group" tabindex="0" aria-label="Age detection in Python"><code id="age-code"><b>from</b> veilspan <b>import</b> RedactionOptions, redact_structured
+
+text = <i>"Age: 34. Mean age: 34. Payment: 34%."</i>
+options = RedactionOptions(include_age_statistics=<b id="age-flag">False</b>)
+result = redact_structured(text, options)
+print(result.redacted_text)
+<b>assert</b> result.restore(result.redacted_text) == text</code></pre>
+        </div>
+        <p>Personal ages are on by default. Set <code>include_age_statistics=True</code> to include labeled averages and medians. Repeated values with the same label share a placeholder. If you filter by label, include <code>Label.AGE</code>.</p>
+      </details>
+    </div>
+  </section>
+
   <section id="modes" class="section">
     <div class="wrap">
       <div class="section-head">
         <div>
-          <h2>Choose a Veilspan mode</h2>
-          <p>All three modes belong to the <strong>v0.2.0 preview</strong>. The current PyPI release, v0.1.0, uses the Desert Ant detector on its own.</p>
+          <h2>One SDK, three modes</h2>
+          <p>In the <strong>v0.2.0 preview</strong>, start with <code>Redact()</code>. It uses Balanced by default. The published v0.1.0 package uses the Desert Ant detector alone.</p>
         </div>
         <label id="workload" for="mode-dataset" hidden>Show speeds for
           <select id="mode-dataset" aria-describedby="mode-method"></select>
@@ -115,24 +177,24 @@
               <th scope="row">Balanced<small>Default</small></th>
               <td><strong>Support tickets and email</strong>Start here for mixed text. The Desert Ant model finds names and addresses. Local rules add dates and IDs.</td>
               <td class="tokens"><mark>[GIVEN_NAME_1]</mark> <mark>[SURNAME_1]</mark> from Acme Corp sent an email to <mark>[EMAIL_1]</mark>.</td>
-              <td class="mode-speed"><strong>17.6 docs/s</strong><small>Median 33.909 ms</small><small>P95 155.072 ms</small></td>
+              <td class="mode-speed"><strong>24.8 docs/s</strong><small>Median 30.006 ms</small><small>P95 91.248 ms</small></td>
             </tr>
             <tr id="mode-high_recall">
               <th scope="row">High Recall<small>Extra detection</small></th>
               <td><strong>English text for human review</strong>Use when a miss costs more than an extra mask. Adds Microsoft Presidio to Balanced. It can hide useful context.</td>
               <td class="tokens"><mark>[PERSON_1]</mark> from <mark>[ORG_1]</mark> sent an email to <mark>[EMAIL_1]</mark>.</td>
-              <td class="mode-speed"><strong>15.2 docs/s</strong><small>Median 42.554 ms</small><small>P95 184.801 ms</small></td>
+              <td class="mode-speed"><strong>18.1 docs/s</strong><small>Median 41.594 ms</small><small>P95 130.398 ms</small></td>
             </tr>
             <tr id="mode-structured">
               <th scope="row">Structured<small>Rules only</small></th>
               <td><strong>Logs and predictable fields</strong>Use for emails, IPs and labeled IDs without loading a model. Names and credentials can stay visible.</td>
               <td class="tokens">Maya Chen from Acme Corp sent an email to <mark>[EMAIL_1]</mark>.</td>
-              <td class="mode-speed"><strong>1,746.6 docs/s</strong><small>Median 0.276 ms</small><small>P95 1.854 ms</small></td>
+              <td class="mode-speed"><strong>1,547.6 docs/s</strong><small>Median 0.373 ms</small><small>P95 1.896 ms</small></td>
             </tr>
           </tbody>
         </table>
       </div>
-      <p class="limitation" id="mode-method" role="status">15,752 documents averaging 638 characters. Speeds use three warm runs on one Windows PC. Half the documents finished within the median time and 95% within the P95 time.</p>
+      <p class="limitation" id="mode-method" role="status">15,752 documents averaging 638 characters. The preview retest used one warm pass on a Windows PC. P95 is the time within which 95% of documents finished.</p>
       <details class="mode-setup">
         <summary>How do I select a mode in Python? <svg class="icon" aria-hidden="true"><use href="site/icons.svg#fold"/></svg></summary>
         <p>These calls require the unreleased v0.2.0 package. For the version available today, follow the <a href="#install">v0.1.0 quickstart</a>.</p>
@@ -164,13 +226,14 @@ print(redact_structured(text).redacted_text)
     <div class="wrap">
       <div class="section-head">
         <div><h2>Redaction leaderboard</h2>
-          <p>Compare Veilspan v0.1.0 and its <a href="#modes">three preview modes</a> with Microsoft Presidio and scrubadub. The expanded test covers 15,752 English documents across six datasets, with 81,100 labeled values.</p></div>
+          <p>Compare Veilspan, Microsoft Presidio and scrubadub. The six-dataset retest covers 15,752 English documents and predates the <a href="#ages">age check</a>.</p></div>
         <div class="report-links">
           <a class="quiet" href="https://github.com/sanketpatel32/veilspan/tree/main/benchmarks">Read the method <svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#external"/></svg></a>
-          <a class="quiet" download href="benchmarks/results-expanded-v0.2.0.csv"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#download"/></svg>All datasets CSV</a>
+          <a class="quiet" download href="benchmarks/results-retest-v0.2.0.csv"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#download"/></svg>Retest CSV</a>
         </div>
       </div>
       <p id="study-warning" role="status" hidden></p>
+      <p id="study-context"></p>
       <div class="explorer">
         <div id="views" hidden>
           <div class="segmented" role="radiogroup" aria-label="Benchmark view">
@@ -201,17 +264,17 @@ print(redact_structured(text).redacted_text)
             <div class="links">
               <a id="rank-share" data-share><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#link"/></svg>Copy link</a>
               <a id="rank-csv"><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#download"/></svg>CSV</a>
-              <a download id="rank-json" href="benchmarks/results-expanded-v0.2.0.json"><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#download"/></svg>JSON</a>
+              <a download id="rank-json" href="benchmarks/results-retest-v0.2.0.json"><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#download"/></svg>JSON</a>
             </div>
           </div>
           <details class="how-scored" id="dataset-summary">
             <summary>Who wins on each dataset? <svg class="icon" aria-hidden="true"><use href="site/icons.svg#fold"/></svg></summary>
             <p id="winners-info"></p>
             <table class="winners">
-              <caption class="sr-only">Best observed F1, recall and speed per dataset</caption>
+              <caption class="sr-only">Best observed results per dataset for the selected study</caption>
               <thead><tr>
                 <th scope="col">Dataset</th><th scope="col">Best F1</th>
-                <th scope="col">Best recall</th><th scope="col">Fastest</th>
+                <th scope="col">Best recall</th><th scope="col" id="winner-third">Least exposed</th>
               </tr></thead>
               <tbody id="dataset-winners"></tbody>
             </table>
@@ -220,9 +283,9 @@ print(redact_structured(text).redacted_text)
             <summary>How are winners decided? <svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#fold"/></svg></summary>
             <p>Each column marks the best measured result among the visible configurations. Select a column to rank by that metric. Use Released only to exclude the three Veilspan 0.2 preview modes.</p>
             <p>Precision measures how often a flagged span matches a labeled value exactly. Recall measures how many labeled values the detector found with both boundaries correct. F1 balances the two. We pool counts and ignore category names, so datasets with more labeled values carry more weight.</p>
-            <p>The expanded test uses fresh documents. Earlier holdout and Original sample reproduce the previous two-dataset study. The samples have different text lengths and label policies, so compare tools within the same sample.</p>
-            <p>Higher is better for F1, precision, recall and documents per second. Lower is better for memory and the document miss rate. A document counts as a miss if any part of a labeled value remains visible, even a space.</p>
-            <p>Speed and memory are medians from three runs on one Windows PC. Choose Metric charts for individual fields, latency percentiles and partial misses. <a href="#modes">Compare the Veilspan modes</a>.</p>
+            <p>The preview retest uses the same documents as the three-run study. We updated only the three preview modes and retained the released scores. Earlier holdout and Original sample come from two datasets. Compare tools within the same sample.</p>
+            <p>Higher is better for F1, precision, recall and speed. Lower is better for misses, exposure, extra masking and memory. A document counts as a miss if any part of a labeled value remains visible, even a space. Exposed measures the share of sensitive characters left visible. Extra masking measures the share of other characters hidden.</p>
+            <p><a href="?sample=expanded&amp;sort=docs_s#benchmarks">Compare speed and memory</a> from the original three runs on one Windows PC. The <a href="#modes">mode guide</a> also shows one warm pass for the retested preview.</p>
           </details>
         </div>
         <div id="charts">
@@ -263,13 +326,13 @@ print(redact_structured(text).redacted_text)
             </label>
           </form>
           <div id="report" aria-live="polite" aria-atomic="true"></div>
-          <noscript><p><a href="https://github.com/sanketpatel32/veilspan/tree/main/benchmarks#leaderboard">Read the full leaderboard on GitHub</a>. Enable JavaScript to sort and filter it here.</p></noscript>
+          <noscript><p>Balanced led the preview retest at 59.74% exact F1. <a href="https://github.com/sanketpatel32/veilspan/tree/main/benchmarks#preview-retest">Read the full leaderboard on GitHub</a>. Enable JavaScript to sort and filter it here.</p></noscript>
 
           <div class="notes">
             <span id="hint" hidden></span>
             <a id="share" data-share hidden><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#link"/></svg>Copy link</a>
             <a id="csv" hidden><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#download"/></svg>CSV</a>
-            <a id="chart-json" download href="benchmarks/results-expanded-v0.2.0.json"><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#download"/></svg>JSON</a>
+            <a id="chart-json" download href="benchmarks/results-retest-v0.2.0.json"><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#download"/></svg>JSON</a>
           </div>
           <details id="gaps" hidden>
             <summary>Which fields did Veilspan Balanced miss most often? <svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#fold"/></svg></summary>
@@ -278,7 +341,7 @@ print(redact_structured(text).redacted_text)
           </details>
         </div>
       </div>
-      <p class="limitation"><strong>Review every document.</strong> On the expanded test, even Veilspan High Recall left at least one labeled character visible in 9,774 of 14,320 documents containing target values (68.25%). This includes whitespace. Balanced and Structured missed all 89 labeled API keys on Tamarillo. <a href="https://github.com/sanketpatel32/veilspan/tree/main/benchmarks#where-to-check-the-output">See which fields were missed</a>.</p>
+      <p class="limitation"><strong>Review every document.</strong> In the retest, High Recall left at least one labeled character visible in 7,970 of 14,320 documents with target values (55.66%). This includes spaces. Balanced fully masked 75 of 89 labeled API keys on Tamarillo. Use a dedicated secrets scanner for logs. <a href="https://github.com/sanketpatel32/veilspan/tree/main/benchmarks#preview-retest">See the trade-offs</a>.</p>
     </div>
   </section>
 
@@ -337,7 +400,7 @@ print(redact_structured(text).redacted_text)
           <p>v0.1.0 is the published release. The preview adds <a href="#modes">three detection modes</a>. In the preview, installing Veilspan is the only install step for Balanced and Structured. High Recall uses the <code>high-recall</code> extra.</p>
           <p>On Windows x64, Apple Silicon and compatible Linux x64 or ARM64 hosts, the preview checks for an existing CLI before fetching a verified copy from Desert Ant Labs. The first model run can download 19–64 MB for the CLI and about 25 MB of weights. High Recall can add a 13 MB English model. The <a href="https://license.desertant.com/terms">publisher’s terms and license checks</a> still apply.</p>
           <p>With a preview build installed, the optional <code>python -m veilspan setup</code> command prepares the cache using a synthetic email. Add <code>--high-recall</code> to prepare both detectors. Structured works without any downloads.</p>
-          <p>The <a href="https://github.com/sanketpatel32/veilspan/tree/main/benchmarks#industry-profiles">healthcare and finance profiles</a> recognize additional labeled fields. These fixed examples show the preview output.</p>
+          <p>The preview adds <a href="#ages">contextual age detection</a>, international phone and address formats, IPv6, labeled identifiers and checks for common credential formats. The <a href="https://github.com/sanketpatel32/veilspan/tree/main/benchmarks#industry-profiles">healthcare and finance profiles</a> recognize additional labeled fields.</p>
           <dl class="preview-samples">
             <div><dt>Healthcare</dt><dd>Patient ID: <del>QZ-12901</del> <code>[PATIENT_ID_1]</code></dd></div>
             <div><dt>Finance</dt><dd>Payment ref: <del>PAY-72831</del> <code>[TRANSACTION_ID_1]</code></dd></div>

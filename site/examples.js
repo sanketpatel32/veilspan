@@ -1,4 +1,4 @@
-// Fixed v0.1.0 examples. No model runs in the browser or receives visitor input.
+// Fixed examples only. No model runs in the browser or receives visitor input.
 ;(() => {
   const el = (id) => document.getElementById(id)
   const cases = {
@@ -92,6 +92,21 @@
     el("compare").hidden = document.querySelector(".demo-foot").hidden = python
   }
   showExample()
+
+  const ageToggle = el("age-toggle")
+  function showAgeSetting() {
+    const enabled = ageToggle.checked
+    const value = document.createElement(enabled ? "mark" : "span")
+    const source = value.cloneNode()
+    source.textContent = "34"
+    el("age-source").replaceChildren(source)
+    value.textContent = enabled ? "[AGE_1]" : "34"
+    el("age-mean").replaceChildren(value)
+    el("age-flag").textContent = enabled ? "True" : "False"
+  }
+  ageToggle.onchange = showAgeSetting
+  el("age-control").hidden = false
+  showAgeSetting()
 
   const theme = el("theme")
   theme.hidden = false

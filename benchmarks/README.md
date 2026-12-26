@@ -1,12 +1,51 @@
 # Redaction benchmarks
 
-[Interactive leaderboard](https://sanketpatel32.github.io/veilspan/#benchmarks) · [Mode guide](https://sanketpatel32.github.io/veilspan/#modes) · [Expanded CSV](results-expanded-v0.2.0.csv) · [Expanded JSON](results-expanded-v0.2.0.json) · [Earlier JSON](results-v0.2.0.json)
+[Interactive leaderboard](https://sanketpatel32.github.io/veilspan/#benchmarks) · [Mode guide](https://sanketpatel32.github.io/veilspan/#modes) · [Retest CSV](results-retest-v0.2.0.csv) · [Retest JSON](results-retest-v0.2.0.json) · [Age review](age-review.md)
+
+## Preview retest
+
+Balanced scored **59.74% exact F1** on 15,752 English documents with 81,100 target values. We retested the three unreleased Veilspan modes on six datasets we used during development. The reference rows for Veilspan 0.1.0, Presidio and scrubadub retain the original measurements on those exact records. Use these results to compare behavior on known data. A separate [age review](age-review.md) covers later changes.
+
+| Rank | Configuration | Exact F1 | Precision | Recall | Doc miss rate | Exposed | Extra masking |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | Veilspan Balanced (preview) | **59.74%** | 62.25% | 57.42% | 84.71% | 30.07% | 1.85% |
+| 2 | Veilspan High Recall (preview) | 52.46% | 43.76% | **65.49%** | **55.66%** | **14.92%** | 7.51% |
+| 3 | Veilspan Structured (preview) | 51.09% | **75.53%** | 38.60% | 93.85% | 56.77% | 0.90% |
+| 4 | Veilspan 0.1.0 | 42.64% | 50.50% | 36.89% | 96.03% | 49.21% | 1.19% |
+| 5 | Presidio + spaCy small | 41.85% | 36.48% | 49.07% | 85.43% | 32.58% | 7.11% |
+| 6 | scrubadub | 18.82% | 68.28% | 10.91% | 99.59% | 79.71% | **0.78%** |
+
+F1, precision and recall count exact character boundaries across all categories. Higher is better. Lower is better in the last three columns. Doc miss rate counts positive documents where any sensitive character stayed visible. Exposed measures the share of annotated characters still visible. Extra masking measures the share of other characters hidden. We sum counts across datasets before calculating each rate.
+
+### What changed in the retest
+
+- Balanced improved from 53.46% to 59.74% exact F1. The gain was uneven. On Ylemis India it rose from 38.11% to 63.29%. On Gretel PII it fell from 74.53% to 73.79%. A full name can be masked together when the reference marks first and last names separately.
+- On Tamarillo, Balanced fully masked 75 of 89 labeled API keys, 59 of 73 passwords and 85 of 85 credentialed database URLs. Its earlier build missed all 89 API keys. Continue to use a dedicated secrets scanner.
+- High Recall still left at least one annotated character in 7,970 of 14,320 documents with target values. Of 100 separate synthetic controls with no personal data, Structured flagged 0, Balanced flagged 24 and High Recall flagged 58.
+
+The retested wheel has SHA-256 `534577646fc7cd410a8f0f11751e88c633d9970f9fbedfcc21ebf39d050b0a36`. Each mode was called through the installed Python API. We checked restoration and offsets. The [JSON](results-retest-v0.2.0.json) identifies each row's source, dataset revisions, row-selection digests, field counts and 95% paired document bootstrap intervals for pooled F1. The [CSV](results-retest-v0.2.0.csv) contains rates as fractions, counts and provenance for every workload.
+
+### Preview speed
+
+These timings are from one warm pass on a Windows x64 PC with Python 3.12.10. The preview modes use the same six workloads. Setup and downloads are excluded. The [original speed ranking](https://sanketpatel32.github.io/veilspan/?sample=expanded&sort=docs_s#benchmarks) compares all six configurations using three passes and an earlier preview build.
+
+| Preview mode | Documents/s | Median | P95 |
+| --- | ---: | ---: | ---: |
+| Structured | **1,547.6** | **0.373 ms** | **1.896 ms** |
+| Balanced | 24.8 | 30.006 ms | 91.248 ms |
+| High Recall | 18.1 | 41.594 ms | 130.398 ms |
+
+## Original three-run study
+
+[Original leaderboard](https://sanketpatel32.github.io/veilspan/?sample=expanded#benchmarks) · [Original CSV](results-expanded-v0.2.0.csv) · [Original JSON](results-expanded-v0.2.0.json) · [Earlier JSON](results-v0.2.0.json)
 
 We ran six configurations on **15,752 distinct English documents with 81,100 labeled values** from six datasets. These are fresh records, separate from the [earlier 3,000-document comparison](#earlier-leaderboard). We ran each detector three times and checked that its outputs repeated. The [released-only comparison](https://sanketpatel32.github.io/veilspan/?sample=expanded&released=1#benchmarks) excludes all three preview modes.
 
 Balanced, High Recall and Structured are modes of the same unreleased Veilspan v0.2.0 package. Start with Balanced for mixed text. Use High Recall for review workflows where missing an identifier costs more than masking extra words. Structured uses rules alone for predictable fields in logs and forms. It can leave names visible. [PyPI](https://pypi.org/project/veilspan/) lists the released version.
 
 ## Leaderboard
+
+This table and the workload breakdowns below preserve the original three-run study. See the [preview retest](#preview-retest) for the updated accuracy ranking.
 
 Ranks use pooled exact-match F1. **Bold** marks the best observed result in each column. Lower is better for document miss rate and memory. The sources have different label policies. Give the [per-dataset results](#results-by-dataset) more weight when one workload resembles yours.
 
@@ -75,7 +114,7 @@ These are the two most frequent types left partly or fully visible by Balanced o
 | Mozilla Chat | date of birth (209 of 325) | name (98 of 241) |
 | Tamarillo Agent | name (217 of 237) | API key (89 of 89) |
 
-On Ylemis, Balanced masked part of 1,357 addresses and missed the other 129 entirely. High Recall fully masked 5 of 1,486 addresses. On Tamarillo, both Structured and Balanced left every annotated API key untouched. Use dedicated secrets scanning for logs and review addresses before sharing.
+In this earlier study on Ylemis, Balanced masked part of 1,357 addresses and missed the other 129 entirely. High Recall fully masked 5 of 1,486 addresses. In that run on Tamarillo, both Structured and Balanced left every annotated API key untouched. Use dedicated secrets scanning for logs and review addresses before sharing.
 
 For definitions and limitations, see [scoring](#reading-the-numbers) and [dataset attribution](#datasets-and-attribution). Download the [spreadsheet](results-expanded-v0.2.0.csv) to compare all 42 configuration and workload combinations.
 

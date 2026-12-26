@@ -70,11 +70,27 @@ Balanced, High Recall and Structured are three settings of Veilspan. Presidio an
 
 The [mode guide](https://sanketpatel32.github.io/veilspan/#modes) shows measured speeds and how all three modes handle the same example. In the preview, a model-backed call can download the official CLI if absent on a supported host. The CLI caches its own Redact model. High Recall needs an optional Python extra and can fetch the English model on first use. Structured needs no model or network. None of these preview setup changes applies to PyPI v0.1.0.
 
+## Ages in the v0.2.0 preview
+
+The preview checks survey answers, ages in prose and age columns in simple tables. Balanced and High Recall can use names detected by the model to recognize a following age. The preview leaves group statistics outside the personal-age rules by default.
+
+```python
+from veilspan import RedactionOptions, redact_structured
+
+text = "Age: 34. Mean age: 34. Payment: 34%."
+options = RedactionOptions(include_age_statistics=True)
+result = redact_structured(text, options)
+assert result.redacted_text == "Age: [AGE_1]. Mean age: [AGE_1]. Payment: 34%."
+assert result.restore(result.redacted_text) == text
+```
+
+This requires the unreleased preview. In the [age check](https://sanketpatel32.github.io/veilspan/#ages), Balanced hid 468 of 491 age annotations, up from 440 on the same 5,000 Nemotron documents. We used the misses to improve the rules. A separate replay of 18 affected documents masked six labeled group averages when enabled. [See the review and its limits](https://github.com/sanketpatel32/veilspan/blob/main/benchmarks/age-review.md).
+
 ## Reading the benchmark
 
-The expanded evaluation scores 15,752 distinct English documents and 81,100 labeled values from Gretel, Nemotron, Gretel Finance, Ylemis India, Mozilla and Tamarillo. For each configuration, we measured three passes after warm-up. The [released versions](https://sanketpatel32.github.io/veilspan/?sample=expanded&released=1#benchmarks) filter excludes the three preview modes.
+The [preview retest](https://sanketpatel32.github.io/veilspan/?sample=retest#benchmarks) compares 81,100 labeled values on 15,752 English documents from Gretel, Nemotron, Gretel Finance, Ylemis India, Mozilla and Tamarillo. The three preview modes were rerun on the same records used in development. Scores for the three released configurations come from the original study. Balanced led on exact F1 at 59.74%. High Recall exposed the smallest fraction of sensitive characters, 14.92%, while masking 7.51% of other characters. This retest predates the age review. Download the [retest CSV](https://sanketpatel32.github.io/veilspan/benchmarks/results-retest-v0.2.0.csv) or [retest JSON](https://sanketpatel32.github.io/veilspan/benchmarks/results-retest-v0.2.0.json).
 
-Exact F1 requires both ends of a labeled value to match. Check document miss rate and extra masking as well. A short chat message and a long financial document can take very different amounts of time to process. Compare speed on the same workload. The [CSV](https://sanketpatel32.github.io/veilspan/benchmarks/results-expanded-v0.2.0.csv) includes per-dataset and combined measurements. The [JSON](https://sanketpatel32.github.io/veilspan/benchmarks/results-expanded-v0.2.0.json) also includes per-field counts, per-pass rates and confidence intervals.
+Exact F1 requires both ends of a labeled value to match. Check document miss rate and extra masking as well. The [original three-run study](https://sanketpatel32.github.io/veilspan/?sample=expanded&sort=docs_s#benchmarks) compares speed and memory on the same workloads. The [released versions](https://sanketpatel32.github.io/veilspan/?sample=expanded&released=1#benchmarks) filter excludes preview modes. The [original CSV](https://sanketpatel32.github.io/veilspan/benchmarks/results-expanded-v0.2.0.csv) and [original JSON](https://sanketpatel32.github.io/veilspan/benchmarks/results-expanded-v0.2.0.json) remain available.
 
 ## Limits and licensing
 

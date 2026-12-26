@@ -17,7 +17,9 @@ with Redact() as client:
 
 Veilspan makes no call to a language model for you. Review masked text for missed values before sharing. Keep the result object, original values, mappings and restored replies private. Restore only into trusted destinations. A generated reply can invent placeholders.
 
-Version 0.2.0 is an unreleased preview. Balanced, High Recall and Structured are modes of Veilspan. Balanced pairs the model with rules for mixed text. High Recall adds English Presidio analysis for human-reviewed work. Structured uses rules alone for predictable formats. Do not suggest automatic CLI setup, `redact_structured`, `redact_many`, profiles or the high-recall extra to users of 0.1.0.
+Version 0.2.0 is an unreleased preview. Balanced, High Recall and Structured are settings of one SDK. Balanced is the preview default for mixed text. High Recall adds English Presidio analysis for human review. Structured uses rules alone for predictable formats. Automatic CLI setup, `redact_structured`, `redact_many`, profiles, `include_age_statistics` and the high-recall extra are unavailable in 0.1.0.
+
+In the preview, personal ages are in the AGE category. Labeled means and medians are opt-in with `RedactionOptions(include_age_statistics=True)`. If filtering labels, include `Label.AGE`. A separate 5,000-document review found 468 of 491 labeled ages fully hidden by Balanced after tuning, with 460 exact AGE matches. A later targeted replay on 18 documents found six additional group averages. Keep the reported 23 misses in the original score.
 
 ## Use the released package
 
@@ -30,7 +32,11 @@ Version 0.2.0 is an unreleased preview. Balanced, High Recall and Structured are
 
 - [Which Veilspan mode to use, example outputs and measured speeds](https://sanketpatel32.github.io/veilspan/#modes)
 - [Methods, sample selection and limitations](https://sanketpatel32.github.io/veilspan/benchmarks/README.md)
-- [Expanded study of 15,752 distinct English documents across six datasets](https://sanketpatel32.github.io/veilspan/benchmarks/results-expanded-v0.2.0.json)
+- [Preview accuracy retest on the same 15,752 development documents, before the age review](https://sanketpatel32.github.io/veilspan/benchmarks/results-retest-v0.2.0.json)
+- [Retest accuracy and exposure by workload](https://sanketpatel32.github.io/veilspan/benchmarks/results-retest-v0.2.0.csv)
+- [Age example and review](https://sanketpatel32.github.io/veilspan/#ages)
+- [Age counts, exact scores and follow-up scope](https://sanketpatel32.github.io/veilspan/benchmarks/age-review-v0.2.0.json)
+- [Original three-run study across six datasets](https://sanketpatel32.github.io/veilspan/benchmarks/results-expanded-v0.2.0.json)
 - [Spreadsheet of F1, recall, exposure, throughput and latency by workload](https://sanketpatel32.github.io/veilspan/benchmarks/results-expanded-v0.2.0.csv)
 - [Earlier study of 3,000 documents from Gretel and Nemotron](https://sanketpatel32.github.io/veilspan/benchmarks/results-v0.2.0.json)
 - [Interactive comparison](https://sanketpatel32.github.io/veilspan/#benchmarks)

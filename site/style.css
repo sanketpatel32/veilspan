@@ -214,6 +214,7 @@ button:active,
   background: var(--surface);
 }
 #examples,
+#ages,
 #modes,
 #modes tbody tr,
 #install,
@@ -590,7 +591,8 @@ summary {
   letter-spacing: -0.01em;
   overflow-wrap: anywhere;
 }
-.pane mark {
+.pane mark,
+.age-sentence:first-child mark {
   padding: 0.07em 0.22em;
   background: var(--mark);
   color: var(--source);
@@ -665,6 +667,115 @@ summary {
 }
 .section-head .quiet {
   flex: none;
+}
+/* Age preview and the separate, reviewed sample. */
+.age-grid {
+  display: grid;
+  gap: clamp(28px, 5vw, 70px);
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  align-items: center;
+}
+.age-example {
+  overflow: clip;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.age-sentence {
+  padding: 23px 26px;
+}
+.age-sentence h3 {
+  font: 530 0.78rem/1.4 var(--mono);
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  color: var(--sub);
+  margin-bottom: 9px;
+}
+.age-sentence h3 span {
+  float: right;
+  color: var(--quiet);
+  font: 440 0.81rem/1.25 Geist, Arial, sans-serif;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.age-sentence + .age-sentence {
+  background: var(--subtle);
+  border-block: 1px solid var(--line);
+}
+.age-sentence + .age-sentence h3 {
+  color: var(--accent);
+}
+.age-sentence p {
+  font-size: 1.075rem;
+  color: var(--ink);
+  line-height: 1.85;
+}
+.age-controls {
+  padding: 10px 26px;
+}
+.age-controls label {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  gap: 9px;
+  font-size: 0.9rem;
+  font-weight: 520;
+  color: var(--ink);
+}
+.age-controls input {
+  margin: 0;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+.age-results p {
+  font-size: 0.96rem;
+  margin-block: 9px 18px;
+}
+.age-results table {
+  font-size: 0.92rem;
+}
+.age-results :is(th,td) {
+  padding: 9px 6px;
+  border-top: 0;
+  border-bottom: 1px solid var(--line);
+  font-weight: 490;
+}
+.age-results th:first-child {
+  padding-inline-start: 0;
+}
+.age-results thead th {
+  background: transparent;
+  border-top: 0;
+  color: var(--quiet);
+}
+.age-results tbody td {
+  font: 460 0.88rem/1.5 var(--mono);
+}
+.age-results td:last-child {
+  color: var(--success);
+  font-weight: 640;
+}
+#study-context {
+  font-size: 0.9rem;
+  margin-block: -12px 19px;
+}
+#study-context:empty {
+  display: none;
+}
+@media (max-width: 890px) {
+  .age-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .age-sentence, .age-controls {
+    padding-inline: 18px;
+  }
+}
+@media (max-width: 430px) {
+  .age-results :is(th,td) {
+    padding-inline: 4px;
+    font-size: 0.83rem;
+  }
 }
 /* Each mode uses the same sentence. Keep the example beside the trade-off. */
 .mode-comparison {
@@ -1617,9 +1728,9 @@ details[open] > summary .icon {
     padding-top: 64px;
   }
 }
-@media (min-width: 891px) and (max-width: 980px) {
+@media (min-width: 891px) and (max-width: 1080px) {
   .mast nav {
-    gap: 15px;
+    gap: clamp(10px, 8vw - 61px, 22px);
   }
   .utilities {
     margin-inline-start: 0;

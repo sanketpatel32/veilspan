@@ -10,13 +10,24 @@ function passRates(samples) {
     .sort((a, b) => a - b)
 }
 
-function poolResults(samples, memory, speeds = passRates(samples)) {
+function poolResults(samples, memory, speeds) {
   const sum = (key) => samples.reduce((n, s) => n + s.results[key], 0)
-  return {
+  const quality = {
     f1: (2 * sum("exact")) / (sum("gold") + sum("predicted")),
     precision: sum("exact") / sum("predicted"),
     recall: sum("exact") / sum("gold"),
     leak_rate: sum("leak_docs") / sum("positive_docs"),
+  }
+  if (!samples[0].results.docs_s_by_run) {
+    return {
+      ...quality,
+      exposed_rate: sum("exposed_chars") / sum("sensitive_chars"),
+      extra_rate: sum("extra_chars") / sum("other_chars"),
+    }
+  }
+  speeds ??= passRates(samples)
+  return {
+    ...quality,
     docs_s: speeds[Math.floor(speeds.length / 2)],
     resident_mib: memory,
   }
@@ -33,6 +44,8 @@ function enableScores() {
       "Documents per second, measured one at a time after warm-up. Downloads and setup are excluded.",
     ],
     resident_mib: ["Memory", metrics.resident_mib],
+    exposed_rate: ["Exposed", metrics.exposed_rate],
+    extra_rate: ["Extra masking", metrics.extra_rate],
   }
   const field = $("rank-dataset")
   const sample = $("rank-split")
@@ -71,7 +84,7 @@ function enableScores() {
     return (value * 100).toFixed(2) + "%"
   }
 
-  let rows, documents, annotations, characters
+  let rows, documents, annotations, characters, activeKeys
   function sortRows() {
     choose.value = key
     const sign = higher.has(key) ? -1 : 1
@@ -91,9 +104,8 @@ function enableScores() {
         "version",
         "dataset",
         "sample",
-        ...Object.keys(columns),
-        "min_docs_s",
-        "max_docs_s",
+        ...activeKeys,
+        ...(activeKeys.includes("docs_s") ? ["min_docs_s", "max_docs_s"] : []),
       ],
     ]
     for (const entry of order) {
@@ -102,14 +114,14 @@ function enableScores() {
       const rank = bestFirst.findIndex((item) => item.scores[key] === scores[key]) + 1
       position.textContent = String(rank)
       row.classList.toggle("first", rank === 1)
-      for (const k of Object.keys(columns)) entry.cells[k].classList.toggle("sorted", k === key)
+      for (const k of activeKeys) entry.cells[k].classList.toggle("sorted", k === key)
       tbody.append(row)
       matrix.push([
         rank,
         ...systems[id],
         field.value,
         sample.value,
-        ...Object.values(scores),
+        ...activeKeys.map((k) => scores[k]),
         ...entry.range,
       ])
     }
@@ -119,10 +131,8 @@ function enableScores() {
       previews.has(id) ? systems[id][0] + " (preview)" : systems[id][0],
     )
     const value = scoreText(key, winner.scores[key])
-    const score =
-      key === "resident_mib"
-        ? value
-        : value + " " + (key === "f1" ? "F1" : metricName.toLowerCase())
+    const score = key === "resident_mib" ? value : value + " " +
+      (key === "f1" ? "F1" : key === "exposed_rate" ? "of sensitive characters exposed" : metricName.toLowerCase())
     const detail = node("span", score + " · " + number(documents) + " documents")
     $("leader").replaceChildren(
       leaders.length === 1 ? "Winner · " : "Tied · ",
@@ -134,7 +144,7 @@ function enableScores() {
     if (key === "f1") {
       explanation += " Scored on " + number(annotations) + " labeled values."
       if (field.value === "all") {
-        const bounds = reports.expanded.pooled_uncertainty[winner.id].f1_ci
+        const bounds = reports[sample.value].pooled_uncertainty[winner.id].f1_ci
         explanation +=
           " The winner’s 95% bootstrap interval is " +
           bounds.map((v) => scoreText("f1", v)).join(" to ") +
@@ -184,6 +194,9 @@ function enableScores() {
       " · " +
       (releasedOnly.checked ? "Released versions only. " : "Includes Veilspan preview modes. ") +
       "Select a dataset to see all its scores."
+    const third = sample.value === "retest" ? "exposed_rate" : "docs_s"
+    const thirdLabel = third === "docs_s" ? "Fastest" : "Least exposed"
+    $("winner-third").textContent = thirdLabel
     for (const ds of source) {
       const panel = data.sets[ds + "_" + sample.value]
       const row = winners.insertRow()
@@ -199,13 +212,14 @@ function enableScores() {
       }
       heading.append(button, node("small", number(panel.documents) + " documents"))
       row.append(heading)
-      for (const k of ["f1", "recall", "docs_s"]) {
-        const top = Math.max(...rows.map(({ id }) => panel.results[id][k]))
+      for (const k of ["f1", "recall", third]) {
+        const best = higher.has(k) ? Math.max : Math.min
+        const top = best(...rows.map(({ id }) => panel.results[id][k]))
         const names = rows
           .filter(({ id }) => panel.results[id][k] === top)
           .map(({ id }) => systems[id][0])
         const cell = row.insertCell()
-        const label = node("span", k === "docs_s" ? "Fastest" : columns[k][0])
+        const label = node("span", k === third ? thirdLabel : columns[k][0])
         label.setAttribute("aria-hidden", "true")
         const winner = node("strong", names.join(" & "))
         const score = node("small", scoreText(k, top) + (k === "docs_s" ? " docs/s" : ""))
@@ -216,6 +230,8 @@ function enableScores() {
 
   function calculate() {
     const data = reports[sample.value]
+    const retest = sample.value === "retest"
+    if (!$("leaderboard").hidden) describeStudy(sample.value, field.value)
     const selected = combined(field.value) ? Object.keys(data.datasets) : [field.value]
     const panels = selected.map((ds) => data.sets[ds + "_" + sample.value])
     documents = panels.reduce((sum, panel) => sum + panel.documents, 0)
@@ -228,11 +244,25 @@ function enableScores() {
       const samples = panels.map((panel) => {
         return { documents: panel.documents, results: panel.results[item.id] }
       })
-      const rates = passRates(samples)
-      item.range = [rates[0], rates[rates.length - 1]]
+      const rates = retest ? undefined : passRates(samples)
+      item.range = rates ? [rates[0], rates[rates.length - 1]] : []
       item.scores = poolResults(samples, data.systems[item.id].resident_mib, rates)
     }
-    for (const k of Object.keys(columns)) {
+    activeKeys = Object.keys(rows[0].scores)
+    if (!activeKeys.includes(key)) {
+      key = "f1"
+      reverse = false
+    }
+    for (const h of headers.cells) {
+      if (h.dataset.key) h.hidden = !activeKeys.includes(h.dataset.key)
+    }
+    for (const option of choose.options) {
+      option.disabled = option.hidden = !activeKeys.includes(option.value)
+    }
+    for (const { cells } of rows) {
+      for (const k of Object.keys(columns)) cells[k].hidden = !activeKeys.includes(k)
+    }
+    for (const k of activeKeys) {
       const best = (higher.has(k) ? Math.max : Math.min)(...rows.map((item) => item.scores[k]))
       for (const { cells, scores } of rows) {
         const cell = cells[k]
@@ -287,7 +317,9 @@ function enableScores() {
   function view(chart, sync) {
     $("leaderboard").hidden = $("rank-filters").hidden = chart
     $("charts").hidden = !chart
-    if (sync && chart) {
+    if (!sync) {
+      calculate()
+    } else if (chart) {
       if (previousMetric !== key || Object.hasOwn(columns, metric.value)) {
         metric.value = key
         category.value = ""
@@ -296,7 +328,7 @@ function enableScores() {
       datasetOptions($("dataset"), split.value, combined(field.value) ? dataset() : field.value)
       previousDataset = dataset()
       split.dispatchEvent(new Event("change", { bubbles: true }))
-    } else if (sync) {
+    } else {
       const keepCombined =
         combined(field.value) && dataset() === previousDataset && sample.value === split.value
       sample.value = split.value
@@ -315,7 +347,6 @@ function enableScores() {
     radio.checked = (radio.value === "chart") === initialChart
     radio.onchange = () => view(radio.value === "chart", true)
   }
-  calculate()
   view(initialChart, false)
   $("views").hidden = false
 }

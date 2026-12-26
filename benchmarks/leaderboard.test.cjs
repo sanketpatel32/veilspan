@@ -5,6 +5,8 @@ const path = require("node:path")
 const { poolResults } = require("../site/leaderboard.js")
 const previous = require("./results-v0.2.0.json")
 const expanded = require("./results-expanded-v0.2.0.json")
+const retest = require("./results-retest-v0.2.0.json")
+const ageReview = require("./age-review-v0.2.0.json")
 
 function pool(data, panels, id) {
   const samples = panels.map((panel) => ({
@@ -77,7 +79,7 @@ function checkPublishedTable(data, panels, title) {
   assert.equal(published.length, rows.length)
   rows.forEach(({ id, scores }, index) => {
     const values = Object.entries(scores).map(([metric, value]) => {
-      const best = ["resident_mib", "leak_rate"].includes(metric) ? Math.min : Math.max
+      const best = ["f1", "precision", "recall", "docs_s"].includes(metric) ? Math.max : Math.min
       const text = ["docs_s", "resident_mib"].includes(metric)
         ? value.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 })
         : (100 * value).toFixed(2) + "%"
@@ -103,11 +105,77 @@ test("the expanded leaderboard agrees on ranks, measurements and winners", () =>
   checkPublishedTable(expanded, Object.values(expanded.sets), "## Leaderboard")
 })
 
+test("retest scores are pooled by character and span counts on the same documents", () => {
+  checkPublishedTable(retest, Object.values(retest.sets), "## Preview retest")
+  assert.deepEqual(retest.datasets, expanded.datasets)
+  const csv = readFileSync(path.join(__dirname, "results-retest-v0.2.0.csv"), "utf8")
+    .trim().split(/\r?\n/).slice(1)
+  assert.equal(csv.length, 42)
+  for (const line of csv) {
+    const [ds, id, source, docs, gold, , , precision, recall, f1, , , leak, , , exposed, , , extra] = line.split(",")
+    const panels = ds === "all" ? Object.values(retest.sets) : [retest.sets[ds + "_retest"]]
+    const scores = pool(retest, panels, id)
+    assert.equal(source, retest.systems[id].source)
+    assert.equal(+docs, panels.reduce((n, p) => n + p.documents, 0))
+    assert.equal(+gold, panels.reduce((n, p) => n + p.gold, 0))
+    assert.deepEqual(scores, {
+      f1: +f1, precision: +precision, recall: +recall,
+      leak_rate: +leak, exposed_rate: +exposed, extra_rate: +extra,
+    })
+    assert.ok(Object.values(scores).every(Number.isFinite))
+    if (ds === "all") continue
+    const old = expanded.sets[ds + "_expanded"].results[id]
+    const current = panels[0].results[id]
+    for (const field of ["gold", "positive_docs", "sensitive_chars", "other_chars"]) {
+      assert.equal(current[field], old[field])
+    }
+    assert.equal(current.docs_s_by_run, undefined)
+    assert.equal(current.fully_covered + current.missed + current.partial, current.gold)
+    for (const [type, counts] of Object.entries(current.by_type)) {
+      assert.equal(counts.gold, old.by_type[type].gold)
+    }
+    if (source === "expanded") {
+      for (const k of Object.keys(scores)) assert.equal(current[k], old[k])
+    }
+  }
+})
+
+test("the age follow-up stays separate from the full-sample scores", () => {
+  const { runs, original_miss_review: initial, targeted_check: followUp } = ageReview
+  const read = (name) => readFileSync(path.join(__dirname, name), "utf8")
+  const html = read("../index.html")
+  const csv = read("age-review-v0.2.0.csv").trim().split(/\r?\n/).slice(1)
+  assert.equal(csv.length, 4)
+  assert.equal(ageReview.wheel_sha256.before, retest.preview_wheel_sha256)
+  assert.notEqual(ageReview.wheel_sha256.updated, ageReview.wheel_sha256.statistics)
+  for (const row of csv) {
+    const [mode, build, ...values] = row.split(",")
+    const s = runs[mode][build]
+    assert.deepEqual(Object.values(s), values.map(Number))
+    assert.equal(s.exact_age + s.unmatched_age_predictions, s.age_predictions)
+    assert.equal(s.fully_hidden + s.missed, s.age_annotations)
+    assert.equal(s.age_f1, (2 * s.exact_age) / (s.age_predictions + s.age_annotations))
+    assert.equal(s.age_recall, s.exact_age / s.age_annotations)
+    assert.equal(s.age_precision, s.exact_age / s.age_predictions)
+    assert.ok(read("age-review.md").includes((s.age_f1 * 100).toFixed(2) + "%"))
+  }
+  const { before, updated } = runs.balanced
+  assert.equal(before.missed, initial.labels)
+  assert.equal(initial.labels - initial.recovered_exact.balanced, updated.missed)
+  assert.equal(updated.missed, followUp.labels)
+  assert.equal(followUp.labels, followUp.recovered_group_statistics + followUp.money +
+    followUp.durations_and_payment_terms + followUp.percentages +
+    followUp.other_measurements_and_counts + followUp.unclear)
+  assert.ok(html.includes(updated.fully_hidden + " of " + updated.age_annotations))
+  assert.ok(html.includes((updated.age_f1 * 100).toFixed(2) + "%"))
+  assert.ok(html.includes("What about the " + updated.missed + " misses?"))
+})
+
 test("mode speed labels match the full evaluation before JavaScript loads", () => {
   const html = readFileSync(path.join(__dirname, "../index.html"), "utf8")
   for (const id of ["balanced", "high_recall", "structured"]) {
     const row = html.split('id="mode-' + id + '"')[1].split("</tr>")[0]
-    const timing = expanded.pooled_timing[id]
+    const timing = retest.pooled_timing[id]
     const formatted = timing.docs_s.toLocaleString("en-US", {
       minimumFractionDigits: 1,
       maximumFractionDigits: 1,
@@ -127,4 +195,6 @@ test("the assistant guides stay in sync", () => {
   const read = (file) => readFileSync(path.join(__dirname, "..", file), "utf8")
   assert.equal(read("llms.txt"), read("llm.txt"))
   assert.ok(read("llms.txt").includes("results-expanded-v0.2.0.json"))
+  assert.ok(read("llms.txt").includes("results-retest-v0.2.0.json"))
+  assert.ok(read("llms.txt").includes("age-review-v0.2.0.json"))
 })

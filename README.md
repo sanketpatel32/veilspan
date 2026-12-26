@@ -1,10 +1,10 @@
 # Veilspan
 
-[Interactive leaderboard](https://sanketpatel32.github.io/veilspan/#benchmarks) · [Mode guide](https://sanketpatel32.github.io/veilspan/#modes) · [PyPI package](https://pypi.org/project/veilspan/) · [Quickstart](https://sanketpatel32.github.io/veilspan/#install) · [llms.txt](https://sanketpatel32.github.io/veilspan/llms.txt)
-
-**0.1.0 is the current release.** The examples below use that version. Balanced, High Recall and Structured are three modes of the unreleased Veilspan v0.2.0 preview. The [benchmark report](benchmarks/README.md) compares them with the released package, Microsoft Presidio and scrubadub on 15,752 English documents from six datasets.
+[Interactive leaderboard](https://sanketpatel32.github.io/veilspan/#benchmarks) · [Age check](https://sanketpatel32.github.io/veilspan/#ages) · [Mode guide](https://sanketpatel32.github.io/veilspan/#modes) · [PyPI package](https://pypi.org/project/veilspan/) · [Quickstart](https://sanketpatel32.github.io/veilspan/#install) · [llms.txt](https://sanketpatel32.github.io/veilspan/llms.txt)
 
 Mask personal information locally, send only the text you've reviewed, and restore placeholders in a reply. Veilspan is an independent Python wrapper powered by [Desert Ant Labs](https://desertant.com). It uses the official CLI for detection and keeps the mapping in your Python process.
+
+**0.1.0 is the current release.** The installation and Python examples below use that version. The [v0.2.0 preview](#preview-results) is unreleased.
 
 ## Install
 
@@ -49,6 +49,15 @@ We compared the [three released configurations](https://sanketpatel32.github.io/
 | scrubadub | 18.82% | **68.28%** | 10.91% | 99.59% | **1,235.9** |
 
 These measurements reflect a specific mix of documents and three warm runs on one Windows PC. Check the [results by dataset](benchmarks/README.md#results-by-dataset) or [download the CSV](benchmarks/results-expanded-v0.2.0.csv). Review every output before sharing it. The [original v0.1.0 report](https://github.com/sanketpatel32/veilspan/tree/v0.1.0/benchmarks) remains available.
+
+## Preview results
+
+Balanced combines the model with Python rules and is the preview default. Structured runs without a model. High Recall adds an English analyzer for cases where a reviewer can check extra masks. These are settings of one SDK. [Compare the modes and their speeds](https://sanketpatel32.github.io/veilspan/#modes).
+
+- In the [six-dataset retest](benchmarks/README.md#preview-retest), Balanced reached **59.74% exact F1** on 15,752 documents. These records informed development. About 30% of labeled characters remained visible in Balanced output.
+- In a [separate age review](benchmarks/age-review.md), Balanced hid 468 of 491 labeled ages after we revised the rules. Misses fell from 51 to 23 on those same 5,000 documents. The [interactive example](https://sanketpatel32.github.io/veilspan/#ages) shows when group averages stay visible.
+
+The preview option `RedactionOptions(include_age_statistics=True)` masks explicitly labeled averages and medians. A targeted check caught six group averages across two documents. That follow-up is separate from both benchmark scores.
 
 ## License and privacy
 

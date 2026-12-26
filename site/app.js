@@ -67,15 +67,37 @@ const workloads = {
     "Agent inputs, logs, synthetic credentials and clinical referrals. Use a dedicated scanner for secrets.",
 }
 const studyNames = {
-  expanded: "Expanded test",
+  retest: "Preview retest",
+  expanded: "Three-run study",
   heldout: "Earlier holdout",
   original: "Original sample",
 }
 const reports = {}
 const studyPath = (sample) =>
-  sample === "expanded"
-    ? "benchmarks/results-expanded-v0.2.0.json"
+  sample === "expanded" || sample === "retest"
+    ? "benchmarks/results-" + sample + "-v0.2.0.json"
     : "benchmarks/results-v0.2.0.json"
+// The retest has accuracy by workload, but no per-dataset timings or memory.
+const originalMetrics = new Set([
+  "first_ms", "median_ms", "p95_ms", "p99_ms", "docs_s", "chars_s", "resident_mib", "unlabeled_rate",
+])
+function describeStudy(sample, selected) {
+  const context = $("study-context")
+  if (sample !== "retest") {
+    context.textContent = sample === "expanded"
+      ? "Original six-dataset comparison. All figures, including speed and memory, are from the earlier builds."
+      : "Earlier two-dataset comparison. These builds predate the six-dataset retest."
+    return
+  }
+  context.textContent = "We retested the preview on development data and kept the original scores for released tools."
+  if (reports.expanded) {
+    const params = new URLSearchParams({ sample: "expanded", dataset: selected, sort: "docs_s" })
+    if (releasedOnly.checked) params.set("released", "1")
+    const link = node("a", "Compare speed and memory in the three-run study")
+    link.href = "?" + params + "#benchmarks"
+    context.append(" ", link, ".")
+  }
+}
 const combined = (value) => value === "all" || value === "both"
 function chooseValue(input, value) {
   if ([...input.options].some((o) => o.value === value)) input.value = value
@@ -86,8 +108,8 @@ function datasetOptions(field, sample, selected, includeCombined = false) {
   const options = names.map((id) => new Option(datasets[id], id))
   if (includeCombined) {
     options.unshift(
-      sample === "expanded"
-        ? new Option("All 6 datasets", "all")
+      names.length > 2
+        ? new Option("All " + names.length + " datasets", "all")
         : new Option("Both datasets", "both"),
     )
   }
@@ -294,14 +316,14 @@ function setup() {
   const source = () => reports[split.value].sets[dataset() + "_" + split.value]
   const params = new URL(location.href).searchParams
   releasedOnly.checked = params.get("released") === "1"
+  const requested = params.get("sample") ||
+    (params.get("dataset") === "both" ? "heldout" :
+      originalMetrics.has(params.get("sort") || params.get("metric")) ? "expanded" : null)
   for (const input of [split, $("rank-split")]) {
     for (const id of Object.keys(studyNames)) {
       if (reports[id]) input.add(new Option(studyNames[id], id))
     }
-    chooseValue(
-      input,
-      params.get("sample") || (params.get("dataset") === "both" ? "heldout" : null),
-    )
+    chooseValue(input, requested)
   }
   datasetOptions($("dataset"), split.value, params.get("dataset"))
   chooseValue(metric, params.get("metric"))
@@ -317,10 +339,17 @@ function setup() {
 
   function render() {
     const panel = source()
+    if (!$("charts").hidden) describeStudy(split.value, dataset())
+    for (const option of metric.options) {
+      option.disabled = option.hidden = split.value === "retest" && originalMetrics.has(option.value)
+    }
+    for (const group of metric.querySelectorAll("optgroup")) {
+      group.hidden = !group.querySelector("option:not([hidden])")
+    }
     const withoutTargets = panel.documents - panel.results.stable.positive_docs
     const measured = split.value === "expanded" && withoutTargets > 0
     $("unlabeled-option").disabled = !measured
-    if (!measured && metric.value === "unlabeled_rate") metric.value = "f1"
+    if (metric.selectedOptions[0]?.disabled) metric.value = "f1"
     const key = metric.value
     const global = globals.has(key)
     const unlabeled = key === "unlabeled_rate"
@@ -403,7 +432,7 @@ function setup() {
       node("p", metrics[key] + " " + direction),
       chart(title, key, entries),
     )
-    if (key === "full_recall" && !type && !releasedOnly.checked) {
+    if (key === "full_recall" && !type && !releasedOnly.checked && panel.results.balanced.coverage_delta_ci) {
       const row = panel.results.balanced
       const change = (row.full_recall - panel.results.stable.full_recall) * 100
       const interval = row.coverage_delta_ci.map((n) => (n * 100).toFixed(1)).join(" to ")
@@ -457,13 +486,20 @@ function enableSpeeds(data) {
     query.get("sample") === "expanded" ? query.get("dataset") : "all",
     true,
   )
+  select.options[0].text = "Original · All 6 datasets"
+  if (reports.retest) {
+    select.add(new Option("Retest · All 6 datasets", "retest"), 0)
+    if (query.get("sample") !== "expanded") select.value = "retest"
+  }
   function renderSpeeds() {
-    const all = combined(select.value)
+    const retest = select.value === "retest"
+    const all = retest || combined(select.value)
+    const study = retest ? reports.retest : data
     const chosen = all ? Object.values(data.sets) : [data.sets[select.value + "_expanded"]]
     const count = chosen.reduce((total, panel) => total + panel.documents, 0)
     const chars = chosen.reduce((total, panel) => total + panel.characters, 0)
     for (const id of previews) {
-      const { docs_s, median_ms, p95_ms } = all ? data.pooled_timing[id] : chosen[0].results[id]
+      const { docs_s, median_ms, p95_ms } = all ? study.pooled_timing[id] : chosen[0].results[id]
       const speed = $("mode-" + id).querySelector(".mode-speed")
       const rate = docs_s.toLocaleString("en-US", { maximumFractionDigits: 1 })
       speed.replaceChildren(
@@ -477,9 +513,12 @@ function enableSpeeds(data) {
       number(count) +
       " documents averaging " +
       number(Math.round(chars / count)) +
-      " characters. Speeds use three warm runs on one Windows PC. Half the documents finished within the median time and 95% within the P95 time. "
-    const link = node("a", "See the speed ranking")
-    link.href = "?dataset=" + select.value + "&sample=expanded&sort=docs_s#benchmarks"
+      " characters. " +
+      (retest ? "One warm pass in the preview retest. Individual datasets use the original three-run study. " :
+        "Original study, median of three warm runs on one Windows PC. ") +
+      "P95 is the time within which 95% of documents finished. "
+    const link = node("a", retest ? "See the three-run speed ranking" : "See the speed ranking")
+    link.href = "?dataset=" + (all ? "all" : select.value) + "&sample=expanded&sort=docs_s#benchmarks"
     $("mode-method").append(link)
   }
   select.onchange = renderSpeeds
@@ -497,28 +536,29 @@ async function readStudy(sample) {
 }
 
 report.textContent = "Loading benchmark results…"
-Promise.allSettled([readStudy("expanded"), readStudy("heldout")])
-  .then(([recent, earlier]) => {
+Promise.allSettled([readStudy("expanded"), readStudy("heldout"), readStudy("retest")])
+  .then(([recent, earlier, retest]) => {
+    if (retest.status === "fulfilled") reports.retest = retest.value
     if (recent.status === "fulfilled") reports.expanded = recent.value
     if (earlier.status === "fulfilled") {
       reports.heldout = earlier.value
       reports.original = earlier.value
     }
     if (!Object.keys(reports).length) throw Error("Missing reports")
-    if (!reports.expanded || !reports.heldout) {
-      $("study-warning").textContent = reports.expanded
-        ? "The earlier samples could not be loaded. Showing the expanded test."
-        : "The expanded test could not be loaded. Showing the earlier study."
+    if (!reports.retest || !reports.expanded || !reports.heldout) {
+      const missing = Object.keys(studyNames).filter((id) => !reports[id])
+      $("study-warning").textContent = "Unavailable samples — " + missing.map((id) => studyNames[id]).join(", ") + "."
       $("study-warning").hidden = false
     }
     setup()
   })
   .catch(() => {
     controls.hidden = true
+    $("study-context").hidden = true
     $("views").hidden = $("leaderboard").hidden = true
     $("charts").hidden = false
     $("hint").hidden = $("csv").hidden = $("share").hidden = $("gaps").hidden = true
     const link = node("a", "view the leaderboard on GitHub")
-    link.href = "https://github.com/sanketpatel32/veilspan/tree/main/benchmarks#leaderboard"
+    link.href = "https://github.com/sanketpatel32/veilspan/tree/main/benchmarks#preview-retest"
     report.replaceChildren("Couldn’t load the benchmark data. Reload the page or ", link, ".")
   })
