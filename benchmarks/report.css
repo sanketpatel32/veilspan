@@ -1,0 +1,1231 @@
+/* One primary comparison. Detailed studies open on demand or via a shared link. */
+#benchmarks {
+  padding-block-start: clamp(32px, 5vw, 62px);
+}
+.section-head,
+.links,
+.links a,
+.notes,
+.notes a,
+.rank-note,
+.rank-foot,
+#views,
+.segmented,
+.segmented label,
+.rank-filters {
+  display: flex;
+  align-items: center;
+}
+.links a,
+.notes a,
+.segmented label {
+  justify-content: center;
+  gap: 8px;
+  font-weight: 550;
+  line-height: 1.3;
+  text-decoration: none;
+}
+.section-head,
+#views,
+.notes,
+.rank-note,
+.rank-foot {
+  justify-content: space-between;
+}
+.section-head h1 {
+  font-size: clamp(2rem, 1.3rem + 2.3vw, 3.15rem);
+}
+.section-head h3 {
+  font-size: 1.25rem;
+}
+.section-head {
+  gap: 22px;
+  margin-bottom: 16px;
+  align-items: flex-start;
+}
+.section-head p {
+  margin-top: 10px;
+  max-width: 67ch;
+}
+.section-head .quiet {
+  flex: none;
+}
+.studies {
+  margin-block-start: 46px;
+}
+.studies h2 {
+  margin-bottom: 18px;
+}
+.studies > details {
+  border-top: 1px solid var(--line);
+}
+.studies > details:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.studies > details > summary {
+  font-size: 1.055rem;
+}
+.studies .study {
+  padding-block: 10px 30px;
+}
+.studies > details[open] > summary {
+  color: var(--accent);
+}
+.age-sentence:first-child mark {
+  padding: 0.07em 0.22em;
+  background: var(--mark);
+  color: var(--source);
+  border-radius: 4px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.tokens mark {
+  font: 500 0.84em/1.6 var(--mono);
+  border-radius: 4px;
+  background: var(--active);
+  color: var(--accent);
+  padding: 0.16em 0.28em;
+  white-space: nowrap;
+}
+/* Age preview and the separate, reviewed sample. */
+.age-grid {
+  display: grid;
+  gap: clamp(28px, 5vw, 70px);
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  align-items: center;
+}
+.age-example {
+  overflow: clip;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.age-sentence {
+  padding: 23px 26px;
+}
+.age-sentence h4 {
+  font: 530 0.78rem/1.4 var(--mono);
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  color: var(--sub);
+  margin-bottom: 9px;
+}
+.age-sentence h4 span {
+  float: right;
+  color: var(--quiet);
+  font:
+    440 0.81rem/1.25 Geist,
+    Arial,
+    sans-serif;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.age-sentence + .age-sentence {
+  background: var(--subtle);
+  border-block: 1px solid var(--line);
+}
+.age-sentence + .age-sentence h4 {
+  color: var(--accent);
+}
+.age-sentence p {
+  font-size: 1.075rem;
+  color: var(--ink);
+  line-height: 1.85;
+}
+.age-controls {
+  padding: 10px 26px;
+}
+.age-controls label {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  gap: 9px;
+  font-size: 0.9rem;
+  font-weight: 520;
+  color: var(--ink);
+}
+.age-controls input {
+  margin: 0;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+.age-results p {
+  font-size: 0.96rem;
+  margin-block: 9px 18px;
+}
+.age-results table {
+  font-size: 0.92rem;
+}
+.age-results :is(th, td) {
+  padding: 9px 6px;
+  border-top: 0;
+  border-bottom: 1px solid var(--line);
+  font-weight: 490;
+}
+.age-results th:first-child {
+  padding-inline-start: 0;
+}
+.age-results thead th {
+  background: transparent;
+  border-top: 0;
+  color: var(--quiet);
+}
+.age-results tbody td {
+  font: 460 0.88rem/1.5 var(--mono);
+}
+.age-results td:last-child {
+  color: var(--success);
+  font-weight: 640;
+}
+#study-context {
+  font-size: 0.9rem;
+  margin-block: -12px 19px;
+}
+#study-context:empty {
+  display: none;
+}
+@media (max-width: 890px) {
+  .age-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .age-sentence,
+  .age-controls {
+    padding-inline: 18px;
+  }
+}
+@media (max-width: 430px) {
+  .age-results :is(th, td) {
+    padding-inline: 4px;
+    font-size: 0.83rem;
+  }
+}
+/* Each mode uses the same sentence. Keep the example beside the trade-off. */
+.mode-comparison {
+  container-type: inline-size;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  overflow: clip;
+}
+#workload {
+  display: grid;
+  gap: 5px;
+  color: var(--sub);
+  font-size: 0.84rem;
+  font-weight: 540;
+  min-inline-size: 192px;
+}
+#workload select {
+  color: var(--ink);
+}
+#study-warning {
+  padding-block: 6px 14px;
+  font-size: 0.94rem;
+}
+.report-links {
+  display: flex;
+  gap: 2px 22px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+@media (max-width: 890px) {
+  .report-links {
+    justify-content: flex-start;
+  }
+}
+.mode-input {
+  padding: 19px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  align-items: baseline;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.mode-input span {
+  font: 520 0.76rem/1.4 var(--mono);
+  color: var(--accent);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.modes {
+  table-layout: fixed;
+  text-align: start;
+}
+.modes thead th {
+  text-align: start;
+}
+.modes th,
+.modes td {
+  padding-inline: 18px;
+  vertical-align: top;
+}
+.modes tbody th,
+.modes tbody td {
+  padding-block: 22px;
+}
+.modes th:first-child {
+  width: 17%;
+  padding-inline-start: 24px;
+}
+.modes tr > :last-child {
+  width: 17%;
+  padding-inline-end: 24px;
+  text-align: end;
+}
+.modes tbody tr:target {
+  background: color-mix(in srgb, var(--surface) 52%, var(--active));
+}
+.modes tbody th {
+  font-size: 1.07rem;
+  letter-spacing: -0.02em;
+}
+.modes small {
+  letter-spacing: normal;
+  margin-block-start: 4px;
+  font-size: 0.82rem;
+}
+#mode-balanced th small {
+  color: var(--accent);
+  font-weight: 560;
+}
+.modes td {
+  color: var(--sub);
+  font-size: 0.915rem;
+}
+.modes td strong {
+  display: block;
+  font-size: 0.96rem;
+  margin-block-end: 5px;
+}
+.modes .tokens {
+  color: var(--ink);
+  font-size: 0.97rem;
+  line-height: 1.9;
+}
+.modes .mode-speed strong {
+  font: 580 0.92rem/1.7 var(--mono);
+  white-space: nowrap;
+}
+.modes .mode-speed small {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.mode-setup {
+  margin-top: 20px;
+  border-block: 1px solid var(--line);
+}
+
+#python-only pre {
+  white-space: pre;
+}
+.mode-setup p code {
+  overflow-wrap: anywhere;
+}
+.mode-setup summary {
+  font-size: 0.96rem;
+}
+.mode-setup p {
+  max-width: 83ch;
+  margin-bottom: 20px;
+  font-size: 0.94rem;
+}
+.mode-setup .codebox {
+  margin-bottom: 20px;
+}
+.mode-setup pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@container (max-width: 960px) {
+  .modes,
+  .modes tbody {
+    display: block;
+  }
+  .modes thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .modes tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px 10px;
+    padding: 19px 22px;
+    border-top: 1px solid var(--line);
+  }
+  .modes tbody tr > :is(th:first-child, td:last-child, td) {
+    padding: 0;
+    border: 0;
+    width: auto;
+  }
+  .modes .mode-speed {
+    grid-area: 1 / 2;
+    white-space: nowrap;
+  }
+  .modes td:not(.mode-speed) {
+    grid-column: 1 / -1;
+  }
+  .modes tbody tr > td.tokens {
+    padding: 10px 14px;
+    background: var(--subtle);
+    border-radius: 8px;
+  }
+}
+@container (max-width: 530px) {
+  .modes tbody tr {
+    padding-inline: 15px;
+  }
+  .modes .mode-speed strong {
+    font-size: 0.83rem;
+  }
+  .modes tbody th {
+    font-size: 1rem;
+  }
+  .modes small {
+    font-size: 0.78rem;
+  }
+  .mode-input {
+    padding-inline: 15px;
+    flex-direction: column;
+    font-size: 0.945rem;
+  }
+}
+.explorer {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 3px 10px #10143005;
+}
+#views {
+  border-bottom: 1px solid var(--line);
+  padding: 16px 22px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.segmented {
+  gap: 2px;
+  border-radius: 10px;
+  background: var(--muted);
+  padding: 4px;
+}
+.segmented label {
+  position: relative;
+  min-height: 36px;
+  justify-content: center;
+  border: 1px solid transparent;
+  padding: 0 14px;
+  gap: 6px;
+  border-radius: 7px;
+  font-size: 0.87rem;
+  color: var(--sub);
+}
+.segmented label:has(:checked) {
+  box-shadow: 0 1px 3px #1c1b3426;
+  color: var(--ink);
+  background: var(--surface);
+}
+.rank-filters {
+  gap: 10px;
+}
+.release-filter {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  font-size: 0.875rem;
+  gap: 8px;
+  margin-inline: auto 9px;
+  color: var(--sub);
+  font-weight: 500;
+}
+.release-filter input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+}
+select {
+  border: 1px solid var(--stroke);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 0 10px;
+  min-height: 41px;
+  line-height: 1.3;
+  font-weight: 490;
+  font-size: 0.875rem;
+  border-radius: 8px;
+  width: 100%;
+  min-width: 0;
+}
+.rank-note,
+.rank-foot,
+.notes {
+  padding: 18px 26px;
+  gap: 12px 24px;
+  font-size: 0.875rem;
+  color: var(--sub);
+}
+.rank-note strong {
+  color: var(--ink);
+  font-weight: 630;
+}
+#leader span::before {
+  content: "· ";
+}
+.key {
+  font-size: 0.81rem;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--sub);
+}
+.key span {
+  color: var(--success);
+  padding-right: 4px;
+}
+table {
+  border-spacing: 0;
+  border-collapse: separate;
+  width: 100%;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.rank-choice {
+  display: none;
+}
+.table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  scroll-padding-inline-start: 225px;
+  position: relative;
+}
+#rankings {
+  min-width: 850px;
+  font-size: 0.94rem;
+}
+th,
+td {
+  padding: 14px 16px;
+}
+th:first-child {
+  text-align: start;
+}
+thead th {
+  font-size: 0.81rem;
+  font-weight: 520;
+  white-space: nowrap;
+  color: var(--sub);
+  background: var(--subtle);
+  border-block: 1px solid var(--line);
+  padding-block: 10px;
+}
+tbody th {
+  font-weight: 600;
+}
+tbody tr + tr > * {
+  border-top: 1px solid var(--line);
+}
+#rankings tr {
+  --row: var(--surface);
+}
+#rankings .first {
+  --row: color-mix(in srgb, var(--surface) 55%, var(--active));
+}
+
+#rankings th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  width: 26%;
+  padding-inline-start: 26px;
+}
+#rankings tr > :last-child {
+  padding-inline-end: 26px;
+}
+#rankings thead th {
+  padding-block: 3px;
+}
+#rankings thead button {
+  display: inline-flex;
+  width: 100%;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 5px;
+  font-weight: 550;
+  min-height: 40px;
+}
+#rankings thead button span::after {
+  content: "↕";
+  color: var(--quiet);
+}
+#rankings [aria-sort] {
+  color: var(--accent);
+}
+#rankings [aria-sort="descending"] button span::after {
+  content: "↓";
+  color: inherit;
+}
+#rankings [aria-sort="ascending"] button span::after {
+  content: "↑";
+  color: inherit;
+}
+#rankings tbody th,
+#rankings tbody td {
+  background: var(--row);
+  vertical-align: middle;
+  white-space: nowrap;
+  padding-block: 12px;
+}
+#rankings tbody td {
+  font-family: var(--mono);
+  font-size: 0.89rem;
+}
+#rankings .hash,
+#rankings .position {
+  display: inline-block;
+  width: 35px;
+  font-family: var(--mono);
+  color: var(--quiet);
+  font-size: 0.855rem;
+  font-weight: 500;
+  vertical-align: middle;
+}
+#rankings .first .position {
+  font-weight: 680;
+  color: var(--accent);
+}
+#rankings th span:nth-child(2) {
+  display: inline-block;
+  white-space: normal;
+  max-width: calc(100% - 36px);
+  vertical-align: middle;
+}
+#rankings tbody th a {
+  display: inline-block;
+  min-height: 24px;
+  text-decoration-style: dotted;
+}
+table small {
+  font:
+    420 0.78rem/1.5 Geist,
+    Arial,
+    sans-serif;
+  display: block;
+  color: var(--quiet);
+}
+#rankings .best {
+  color: var(--success);
+  font-weight: 660;
+}
+#rankings .best > span {
+  border-radius: 5px;
+  background: var(--positive);
+  display: inline-block;
+  padding: 3px 7px;
+  margin: -3px -7px;
+  position: relative;
+}
+#rankings .best > span::before {
+  content: "◆";
+  display: inline-block;
+  font-size: 0.7em;
+  margin-inline-end: 6px;
+  vertical-align: 0.13em;
+}
+#rankings .sorted:not(.best) {
+  font-weight: 620;
+}
+.rank-foot,
+.notes {
+  border-top: 1px solid var(--line);
+}
+#definition,
+#hint,
+.limitation,
+#gap-sample,
+.how-scored p {
+  font-size: 0.86rem;
+  line-height: 1.6;
+}
+.links {
+  gap: 17px;
+}
+.links a,
+.notes a {
+  white-space: nowrap;
+  gap: 5px;
+  color: var(--sub);
+  font-size: 0.84rem;
+  min-height: 32px;
+}
+.limitation {
+  margin-top: 18px;
+  max-width: 100ch;
+}
+.how-scored,
+#gaps {
+  border-top: 1px solid var(--line);
+  padding-inline: 26px;
+}
+.how-scored p,
+#gaps p {
+  margin-block: 0 14px;
+  max-width: 80ch;
+}
+.how-scored summary,
+#gaps summary {
+  font-size: 0.93rem;
+  padding-block: 17px;
+}
+#dataset-summary {
+  container-type: inline-size;
+}
+.winners {
+  margin-block-end: 20px;
+  font-size: 0.9rem;
+}
+.winners td,
+.winners th {
+  text-align: start;
+  vertical-align: top;
+}
+.winners button {
+  display: block;
+  text-align: start;
+  min-height: 24px;
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: var(--stroke);
+  text-underline-offset: 0.22em;
+}
+.winners td span {
+  display: none;
+}
+.winners td small {
+  color: var(--sub);
+  font: 500 0.84rem/1.6 var(--mono);
+}
+@container (max-width:780px) {
+  .winners,
+  .winners tbody {
+    display: block;
+  }
+  .winners thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .winners tr {
+    display: grid;
+    gap: 10px;
+    padding-block: 16px;
+    border-top: 1px solid var(--line);
+  }
+  .winners tbody th,
+  .winners tbody td {
+    display: flex;
+    gap: 8px;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    padding: 0;
+    border: 0;
+  }
+  .winners td span {
+    display: block;
+    min-inline-size: 56px;
+    font-size: 0.83rem;
+    color: var(--sub);
+  }
+  .winners td strong {
+    font-size: 0.85rem;
+    margin-inline-end: auto;
+  }
+}
+@container (max-width:340px) {
+  .winners tbody td {
+    display: grid;
+    grid-template-columns: 60px minmax(0, 1fr);
+    gap: 0 6px;
+  }
+  .winners tbody td small {
+    grid-column: 2;
+  }
+}
+#controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.25fr 1.5fr;
+  gap: 15px;
+  padding: 22px 26px 0;
+}
+#controls label,
+legend {
+  font-size: 0.82rem;
+  font-weight: 540;
+}
+#controls > label {
+  min-width: 0;
+}
+#controls select {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-top: 6px;
+}
+input {
+  accent-color: var(--accent);
+}
+select:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+#report:empty {
+  display: none;
+}
+noscript p {
+  padding: 22px;
+}
+#report {
+  padding: 24px 26px;
+  container-type: inline-size;
+}
+#report h3 {
+  font-size: 1.42rem;
+  margin-block: 6px 8px;
+}
+#report p {
+  font-size: 0.95rem;
+  max-width: 85ch;
+}
+#report .sample-info,
+#report .delta {
+  font-size: 0.84rem;
+}
+#report .delta {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+#report table {
+  margin: 20px 0 4px;
+}
+#report th,
+#report td {
+  padding: 10px 0;
+}
+#report thead th {
+  border-top: 0;
+  background: transparent;
+}
+#report th:first-child {
+  width: 185px;
+}
+#report th:nth-child(2) {
+  text-align: start;
+}
+#report th:nth-child(n + 3),
+td.result,
+td.cost {
+  width: 134px;
+}
+td.result,
+td.cost {
+  font-weight: 590;
+  white-space: nowrap;
+}
+td.cost small {
+  display: none;
+}
+td.split-counts small {
+  display: block;
+}
+.track {
+  background: var(--muted);
+  border-radius: 3px;
+  display: block;
+}
+.bar {
+  height: 16px;
+  display: block;
+  background: var(--stroke);
+  border-radius: 3px;
+}
+.top-score .bar {
+  background: var(--success);
+}
+.top-score .result {
+  color: var(--success);
+}
+.notes {
+  flex-wrap: wrap;
+}
+.notes span {
+  margin-inline-end: auto;
+}
+#gap-list {
+  list-style: none;
+  max-width: 650px;
+  padding-bottom: 15px;
+}
+#gap-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+}
+#gap-list button {
+  padding: 10px 0;
+  color: var(--accent);
+  text-align: left;
+  font-size: 0.93rem;
+  font-weight: 530;
+}
+#gap-list span {
+  font-size: 0.86rem;
+  white-space: nowrap;
+  color: var(--sub);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .segmented label:hover,
+  #gap-list button:hover,
+  #rankings thead button:hover {
+    color: var(--accent);
+  }
+  #rankings tbody tr:not(.first):hover {
+    --row: var(--subtle);
+  }
+  #gap-list button:hover {
+    text-decoration: underline;
+  }
+}
+@media (forced-colors: active) {
+  .track,
+  .bar {
+    border: 1px solid CanvasText;
+  }
+}
+@media (max-width: 1040px) {
+  #controls {
+    grid-template-columns: 1fr 1fr;
+  }
+  #rankings th:first-child {
+    box-shadow: 1px 0 var(--line);
+    padding-left: 16px;
+    width: 213px;
+  }
+  #rankings .position,
+  #rankings .hash {
+    width: 26px;
+  }
+  #rankings th span:nth-child(2) {
+    max-width: calc(100% - 26px);
+  }
+  #rankings th,
+  #rankings td {
+    padding-inline: 10px;
+  }
+  #rankings {
+    min-width: 0;
+  }
+  #rankings tr > :last-child {
+    padding-inline-end: 16px;
+  }
+  .rank-foot {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+@media (max-width: 890px) {
+  #benchmarks .report-links {
+    display: none;
+  }
+  .section-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  #workload {
+    width: 100%;
+    margin-top: 12px;
+  }
+  .rank-filters {
+    width: 100%;
+  }
+  .rank-filters label {
+    flex: 1;
+    min-width: 0;
+  }
+  #views {
+    padding: 16px 20px;
+  }
+}
+@container (max-width:670px) {
+  #report td,
+  #report th {
+    font-size: 0.88rem;
+  }
+  #report th:first-child {
+    width: 126px;
+  }
+  #report td.result,
+  #report td.cost,
+  #report th:nth-child(n + 3) {
+    width: 94px;
+  }
+  #report table small {
+    font-size: 0.78rem;
+    line-height: 1.25;
+  }
+  .bar {
+    height: 13px;
+  }
+}
+@container (max-width:440px) {
+  #report table,
+  #report tbody {
+    display: block;
+  }
+  #report thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  #report tbody tr {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    padding: 12px 0;
+    row-gap: 7px;
+  }
+  #report tbody tr + tr {
+    border-top: 1px solid var(--line);
+  }
+  #report tbody th,
+  #report tbody td {
+    padding: 0;
+    border: 0;
+  }
+  #report tbody th:first-child {
+    width: auto;
+  }
+  #report td.result,
+  #report td.cost {
+    width: auto;
+    padding-left: 10px;
+  }
+  #report td.cost small {
+    display: block;
+  }
+  #report tbody td:nth-child(2) {
+    grid-row: 2;
+    grid-column: 1/-1;
+  }
+  .bar {
+    height: 10px;
+  }
+}
+@media (max-width: 710px) {
+  .rank-note {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .release-filter {
+    margin: 0;
+    min-height: 32px;
+  }
+  .segmented {
+    flex-grow: 1;
+  }
+  .segmented label {
+    flex: 1;
+    gap: 6px;
+    padding-inline: 6px;
+  }
+  .rank-filters label {
+    min-width: 0;
+  }
+  .rank-note,
+  .rank-foot,
+  .notes {
+    padding: 15px 18px;
+  }
+  .rank-note {
+    gap: 4px;
+  }
+  #rankings th:first-child {
+    width: 151px;
+    padding-left: 12px;
+  }
+  #rankings .position,
+  #rankings .hash {
+    width: 21px;
+  }
+  #rankings tbody th {
+    font-size: 0.87rem;
+  }
+  #rankings thead th {
+    font-size: 0.79rem;
+  }
+  #rankings tbody td {
+    font-size: 0.825rem;
+  }
+  #rankings th,
+  #rankings td {
+    padding-inline: 10px;
+  }
+  #rankings small {
+    font-size: 0.73rem;
+  }
+  .table-wrap {
+    scroll-padding-inline-start: 151px;
+  }
+  .table-wrap:focus-visible {
+    outline-offset: -3px;
+  }
+  .how-scored,
+  #gaps {
+    padding-inline: 18px;
+  }
+  #controls {
+    gap: 14px;
+    padding: 16px 16px 0;
+  }
+  select,
+  #controls select,
+  .rank-filters select {
+    font-size: 1rem;
+  }
+  .rank-filters select {
+    padding-inline: 6px;
+  }
+  #report {
+    padding: 18px;
+  }
+  .notes {
+    gap: 8px 22px;
+  }
+  .notes span {
+    width: 100%;
+  }
+}
+@media (max-width: 530px) {
+  #controls {
+    grid-template-columns: 1fr;
+  }
+  .segmented label {
+    font-size: 0.84rem;
+  }
+  #views {
+    padding: 12px;
+    gap: 10px;
+  }
+  .release-filter {
+    font-size: 0.82rem;
+    gap: 6px;
+  }
+  .segmented .icon {
+    display: none;
+  }
+}
+@media (max-width: 380px) {
+  #views {
+    gap: 8px;
+  }
+  .segmented label {
+    padding-inline: 4px;
+    font-size: 0.8rem;
+  }
+  .rank-filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  #report {
+    padding: 14px;
+  }
+}
+
+@media (max-width: 890px) {
+  .rank-choice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+    justify-content: space-between;
+    font-size: 0.86rem;
+    color: var(--sub);
+    font-weight: 530;
+    padding: 14px 18px 0;
+  }
+  #rank-metric {
+    width: 72%;
+    max-width: 260px;
+    color: var(--ink);
+  }
+  #rankings {
+    width: 100%;
+    min-width: 0;
+  }
+  #rankings th:first-child {
+    width: auto;
+    position: static;
+    box-shadow: none;
+  }
+  #rankings th:not(:first-child):not([aria-sort]),
+  #rankings td:not(.sorted) {
+    display: none;
+  }
+  #rankings th[aria-sort],
+  #rankings td.sorted {
+    padding-inline-end: 18px;
+  }
+  .rank-note {
+    padding-top: 10px;
+  }
+  #leader span {
+    display: block;
+  }
+  #leader span::before,
+  .key {
+    display: none;
+  }
+}
+@media (max-width: 380px) {
+  #rank-metric {
+    padding-inline: 5px;
+  }
+  #rankings th:first-child {
+    padding-inline: 8px 0;
+  }
+  #rankings .hash,
+  #rankings .position {
+    width: 17px;
+  }
+  #rankings th[aria-sort],
+  #rankings td.sorted {
+    padding-inline: 2px 12px;
+  }
+  #rankings th[aria-sort] button {
+    font-size: 0.76rem;
+  }
+  #rankings .best > span {
+    padding: 3px 4px;
+    margin: -3px -4px;
+  }
+  #rankings tbody th {
+    font-size: 0.81rem;
+  }
+  #rankings small {
+    font-size: 0.695rem;
+  }
+  #leader {
+    font-size: 0.8rem;
+  }
+}

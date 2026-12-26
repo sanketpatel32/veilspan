@@ -143,7 +143,7 @@ test("retest scores are pooled by character and span counts on the same document
 test("the age follow-up stays separate from the full-sample scores", () => {
   const { runs, original_miss_review: initial, targeted_check: followUp } = ageReview
   const read = (name) => readFileSync(path.join(__dirname, name), "utf8")
-  const html = read("../index.html")
+  const html = read("index.html")
   const csv = read("age-review-v0.2.0.csv").trim().split(/\r?\n/).slice(1)
   assert.equal(csv.length, 4)
   assert.equal(ageReview.wheel_sha256.before, retest.preview_wheel_sha256)
@@ -172,7 +172,7 @@ test("the age follow-up stays separate from the full-sample scores", () => {
 })
 
 test("mode speed labels match the full evaluation before JavaScript loads", () => {
-  const html = readFileSync(path.join(__dirname, "../index.html"), "utf8")
+  const html = readFileSync(path.join(__dirname, "index.html"), "utf8")
   for (const id of ["balanced", "high_recall", "structured"]) {
     const row = html.split('id="mode-' + id + '"')[1].split("</tr>")[0]
     const timing = retest.pooled_timing[id]

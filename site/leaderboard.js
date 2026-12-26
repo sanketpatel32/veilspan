@@ -38,13 +38,13 @@ function enableScores() {
     f1: ["F1", "Exact F1 balances precision and recall. A match needs both boundaries correct."],
     precision: ["Precision", metrics.precision],
     recall: ["Recall", metrics.recall],
-    leak_rate: ["Doc miss rate", metrics.leak_rate],
+    leak_rate: ["Docs with misses", metrics.leak_rate],
     docs_s: [
       "Docs/s",
       "Documents per second, measured one at a time after warm-up. Downloads and setup are excluded.",
     ],
     resident_mib: ["Memory", metrics.resident_mib],
-    exposed_rate: ["Exposed", metrics.exposed_rate],
+    exposed_rate: ["Text exposed", metrics.exposed_rate],
     extra_rate: ["Extra masking", metrics.extra_rate],
   }
   const field = $("rank-dataset")
@@ -133,7 +133,9 @@ function enableScores() {
     const value = scoreText(key, winner.scores[key])
     const score = key === "resident_mib" ? value : value + " " +
       (key === "f1" ? "F1" : key === "exposed_rate" ? "of sensitive characters exposed" : metricName.toLowerCase())
-    const detail = node("span", score + " · " + number(documents) + " documents")
+    const detail = node("span", key === "resident_mib"
+      ? score + " after warm-up"
+      : score + " · " + number(documents) + " documents")
     $("leader").replaceChildren(
       leaders.length === 1 ? "Winner · " : "Tied · ",
       node("strong", names.join(" & ")),
@@ -308,6 +310,10 @@ function enableScores() {
   }
   field.onchange = calculate
   sample.onchange = () => {
+    if (sample.value === "expanded") {
+      key = "docs_s"
+      reverse = false
+    }
     datasetOptions(field, sample.value, field.value, true)
     calculate()
   }

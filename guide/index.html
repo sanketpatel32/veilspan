@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Python guide — Veilspan</title>
+  <meta name="description" content="Install Veilspan for Python, redact personal data with the released package and restore a trusted reply.">
+  <link rel="canonical" href="https://sanketpatel32.github.io/veilspan/guide/">
+  <link rel="icon" href="../site/mark.svg">
+  <link rel="describedby" href="../llms.txt" type="text/plain">
+  <link rel="preload" href="../site/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <script src="../site/theme.js?v=2"></script>
+  <link rel="stylesheet" href="../site/style.css?v=9">
+  <script src="../site/controls.js?v=2" defer></script>
+  <link rel="stylesheet" href="guide.css?v=1">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast">
+  <div class="wrap mast-inner">
+    <a class="brand" href="../" aria-label="Veilspan home"><img width="32" height="32" src="../site/mark.svg" alt="">Veilspan</a>
+    <nav id="navigation" aria-label="Main">
+      <a href="../">Playground</a>
+      <a href="../guide/" aria-current="page">Python guide</a>
+      <a href="../benchmarks/">Benchmarks</a>
+    </nav>
+    <div class="utilities">
+      <button class="icon-button" id="theme" type="button" aria-label="Switch color theme" title="Switch color theme" hidden><svg aria-hidden="true" class="icon sun"><use href="../site/icons.svg#sun"/></svg> <svg aria-hidden="true" class="icon moon"><use href="../site/icons.svg#moon"/></svg></button>
+      <a class="github" href="https://github.com/sanketpatel32/veilspan" aria-label="View Veilspan on GitHub"><svg aria-hidden="true" class="icon"><use href="../site/icons.svg#github"/></svg><span>GitHub</span></a>
+    </div>
+  </div>
+</header>
+<main class="wrap guide" id="main">
+  <header class="page-title" id="install">
+    <h1>Use Veilspan in Python</h1>
+    <p>Install the current <a href="https://pypi.org/project/veilspan/0.1.0/">v0.1.0 release</a> with Python 3.10 or later. The <a href="../">browser demo</a> uses a newer preview.</p>
+  </header>
+  <section class="walkthrough" aria-label="Quickstart">
+    <div class="step">
+      <h2>Install the Desert Ant CLI</h2>
+      <p>Follow the <a href="https://github.com/Desert-Ant-Labs/desert-ant-cli#install">instructions for your system</a>, then check that the command works in a terminal.</p>
+      <div class="terminal">
+        <code id="check-cli">desertant --version</code>
+        <button type="button" class="copy quiet" data-copy="check-cli" aria-label="Copy CLI command" hidden><svg aria-hidden="true" class="icon"><use href="../site/icons.svg#copy"/></svg> <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#check"/></svg><span>Copy</span></button>
+      </div>
+    </div>
+    <div class="step">
+      <h2>Install Veilspan</h2>
+      <div class="terminal">
+        <code id="pip">pip install veilspan</code>
+        <button type="button" class="copy quiet" data-copy="pip" aria-label="Copy install command" hidden><svg aria-hidden="true" class="icon"><use href="../site/icons.svg#copy"/></svg> <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#check"/></svg><span>Copy</span></button>
+      </div>
+      <p>The first run downloads the model. Detection runs locally and is powered by <a href="https://desertant.com">Desert Ant Labs</a>.</p>
+    </div>
+    <div class="step">
+      <h2>Redact a message and restore a reply</h2>
+      <p>Keep the result private. It holds the original values for this message. Use <code>redacted_text</code> for review and <code>restore()</code> to put details back in a trusted reply.</p>
+      <div class="codebox">
+        <div class="code-header"><span>example.py</span>
+          <button type="button" class="copy quiet" data-copy="quick-code" aria-label="Copy example.py" hidden><svg aria-hidden="true" class="icon"><use href="../site/icons.svg#copy"/></svg> <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#check"/></svg><span>Copy</span></button>
+        </div>
+        <pre role="region" aria-label="example.py" tabindex="0"><code id="quick-code"><b>from</b> veilspan <b>import</b> Redact
+
+<b>with</b> Redact() <b>as</b> client:
+    result = client.redaction(
+        <i>"Email Anna at anna@example.org."</i>
+    )
+    print(result.redacted_text)
+
+    draft = <i>"Sent to [EMAIL_1]."</i>
+    print(result.restore(draft))</code></pre>
+      </div>
+      <div class="console"><span>Example output</span><samp>Email [GIVEN_NAME_1] at [EMAIL_1].<br>Sent to anna@example.org.</samp></div>
+      <p>The draft is a sample. Veilspan makes no AI request. Check every redaction and restored reply before sharing.</p>
+    </div>
+  </section>
+  <section class="more" id="guide">
+    <h2>Common questions</h2>
+    <details>
+      <summary>What if Python can’t find the CLI? <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#fold"/></svg></summary>
+      <p>Check <code>desertant --version</code> in the same terminal that runs Python. If the executable is outside your PATH, set <code>VEILSPAN_CLI</code> to its full path before starting Python.</p>
+    </details>
+    <details>
+      <summary>Can I choose which fields to redact? <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#fold"/></svg></summary>
+      <p>Pass a set of labels to <code>RedactionOptions</code>. Everything outside those categories can stay visible.</p>
+      <div class="codebox">
+        <div class="code-header"><span>Select email and phone numbers</span>
+          <button type="button" class="copy quiet" data-copy="fields-code" aria-label="Copy Select email and phone numbers" hidden><svg aria-hidden="true" class="icon"><use href="../site/icons.svg#copy"/></svg> <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#check"/></svg><span>Copy</span></button>
+        </div>
+        <pre role="region" aria-label="Select email and phone numbers" tabindex="0"><code id="fields-code"><b>from</b> veilspan <b>import</b> Label, Redact, RedactionOptions
+
+options = RedactionOptions(
+    labels=frozenset({Label.EMAIL, Label.PHONE})
+)
+<b>with</b> Redact(default_options=options) <b>as</b> client:
+    result = client.redaction(<i>"Email Lee at lee@example.net"</i>)
+    print(result.redacted_text)</code></pre>
+      </div>
+    </details>
+    <details>
+      <summary>What leaves my machine? <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#fold"/></svg></summary>
+      <p>In v0.1.0 the CLI runs inference locally, downloads its model and sends licensing metadata. Keep the result object and mappings private. Do not log them or send them to an AI service.</p>
+      <p>The CLI integration is for one user. See <a href="https://github.com/sanketpatel32/veilspan#license-and-privacy">license and privacy notes</a> before using the model in production.</p>
+    </details>
+  </section>
+  <section class="more">
+    <h2>Browser preview</h2>
+    <p>The playground runs Structured rules from v0.2.0. These examples require a preview build and won’t run on the PyPI release.</p>
+    <details class="mode-setup" id="python-only">
+      <summary>Can I run Veilspan without a CLI? <svg class="icon" aria-hidden="true"><use href="../site/icons.svg#fold"/></svg></summary>
+      <p><strong>Yes, in the unreleased v0.2.0 preview.</strong> The <a href="../">live playground</a> runs the same Structured rules as the Python backend for logs, forms and batches. After installation it works offline with Python 3.10+ alone.</p>
+      <div class="codebox">
+        <div class="code-header"><span>offline.py · v0.2.0 preview</span>
+          <button class="copy quiet" data-copy="offline-code" aria-label="Copy Python-only example" type="button" hidden><svg class="icon" aria-hidden="true"><use href="../site/icons.svg#copy"/></svg><svg class="icon" aria-hidden="true"><use href="../site/icons.svg#check"/></svg><span>Copy</span></button>
+        </div>
+        <pre role="region" tabindex="0" aria-label="Batch redaction with Python alone"><code id="offline-code"><b>from</b> veilspan <b>import</b> Redact
+
+<b>with</b> Redact(backend=<i>"python"</i>) <b>as</b> v:
+    batch = v.redact_many([
+      <i>"Email ana@example.org."</i>,
+      <i>"Age: 34."</i>,
+    ])
+
+<b>for</b> item <b>in</b> batch:
+    print(item.redacted_text)
+
+<span class="comment"># Email [EMAIL_1].
+# Age: [AGE_1].</span></code></pre>
+      </div>
+      <p>For one message, use <code>redact_structured(text)</code>. Each result can restore a trusted reply with <code>item.restore(reply)</code>.</p>
+      <p>Rules can miss names and places in prose. For English text, add Presidio and spaCy with the <code>high-recall</code> extra and <code>RedactionOptions(high_recall=True)</code>. This needs an English model and skips Desert Ant. We haven’t benchmarked that combination.</p>
+      <p>The <a href="#install">current PyPI release</a> still needs the CLI.</p>
+    </details>
+    <details class="mode-setup">
+      <summary>How do I choose a mode in the preview? <svg class="icon" aria-hidden="true"><use href="../site/icons.svg#fold"/></svg></summary>
+      <p>These calls require the unreleased v0.2.0 package. For the version available today, follow the <a href="#install">v0.1.0 quickstart</a>.</p>
+      <div class="codebox">
+        <div class="code-header"><span>modes.py · v0.2.0 preview</span>
+          <button class="copy quiet" data-copy="modes-code" aria-label="Copy preview mode examples" type="button" hidden><svg class="icon" aria-hidden="true"><use href="../site/icons.svg#copy"/></svg><svg class="icon" aria-hidden="true"><use href="../site/icons.svg#check"/></svg><span>Copy</span></button>
+        </div>
+        <pre role="group" tabindex="0" aria-label="Python examples for all three preview modes"><code id="modes-code"><b>from</b> veilspan <b>import</b> Redact, RedactionOptions, redact_structured
+
+text = <i>"Maya Chen from Acme Corp sent an email to maya@example.org."</i>
+
+<span class="comment"># Structured runs without a model.</span>
+print(redact_structured(text).redacted_text)
+
+<b>with</b> Redact() <b>as</b> client:
+    <span class="comment"># Balanced is the default.</span>
+    print(client.redaction(text).redacted_text)
+
+    <span class="comment"># High Recall needs the high-recall extra.</span>
+    options = RedactionOptions(high_recall=True)
+    print(client.redaction(text, options).redacted_text)</code></pre>
+      </div>
+      <p>The preview fetches a missing official CLI on supported systems when you first use a model. The CLI caches Redact. High Recall also fetches the English spaCy model if needed. All detection runs locally. <a href="#preview">See preview setup details</a>.</p>
+    </details>
+    <details id="preview">
+      <summary>What’s in the v0.2.0 preview? <svg class="icon" aria-hidden="true" width="20" height="20"><use href="../site/icons.svg#fold"/></svg></summary>
+      <p>v0.1.0 is the published release. The preview adds <a href="../benchmarks/#modes">three detection modes</a>. Use the <a href="#python-only">Python backend</a> to skip Desert Ant entirely. Balanced can install its runtime automatically on supported systems. High Recall uses the <code>high-recall</code> extra.</p>
+      <p>On Windows x64, Apple Silicon and compatible Linux x64 or ARM64 hosts, the preview checks for an existing CLI before fetching a verified copy from Desert Ant Labs. The first model run can download 19–64 MB for the CLI and about 25 MB of weights. High Recall can add a 13 MB English model. The <a href="https://license.desertant.com/terms">publisher’s terms and license checks</a> still apply.</p>
+      <p>With a preview build installed, the optional <code>python -m veilspan setup</code> command prepares the cache using a synthetic email. Add <code>--high-recall</code> to prepare both detectors. Structured works without any downloads.</p>
+      <p>The preview adds <a href="../benchmarks/#ages">contextual age detection</a>, international phone and address formats, IPv6, labeled identifiers and checks for common credential formats. The <a href="https://github.com/sanketpatel32/veilspan/tree/main/benchmarks#industry-profiles">healthcare and finance profiles</a> recognize additional labeled fields.</p>
+      <dl class="preview-samples">
+        <div><dt>Healthcare</dt><dd>Patient ID: <del>QZ-12901</del> <code>[PATIENT_ID_1]</code></dd></div>
+        <div><dt>Finance</dt><dd>Payment ref: <del>PAY-72831</del> <code>[TRANSACTION_ID_1]</code></dd></div>
+      </dl>
+      <p>The batch API reuses exact repeats within a single call. In our <a href="https://github.com/sanketpatel32/veilspan/tree/main/benchmarks#repeated-records">100-record test</a> it was twice as fast with half the inputs repeated and about 4% slower with all unique inputs.</p>
+    </details>
+  </section>
+</main>
+<footer>
+  <div class="wrap foot-inner">
+    <span>Veilspan · <a href="https://github.com/sanketpatel32/veilspan/blob/main/LICENSE">Apache 2.0</a></span>
+    <nav aria-label="Resources">
+      <a href="https://pypi.org/project/veilspan/">PyPI</a>
+      <a href="../llms.txt">llms.txt</a>
+      <a href="../index.md">Markdown</a>
+      <a href="https://github.com/sanketpatel32/veilspan/issues">Report an issue</a>
+    </nav>
+  </div>
+</footer>
+<div class="status" role="status" id="status"></div>
+</body>
+</html>

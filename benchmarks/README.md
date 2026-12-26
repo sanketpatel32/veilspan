@@ -1,6 +1,6 @@
 # Redaction benchmarks
 
-[Interactive leaderboard](https://sanketpatel32.github.io/veilspan/#benchmarks) · [Mode guide](https://sanketpatel32.github.io/veilspan/#modes) · [Retest CSV](results-retest-v0.2.0.csv) · [Retest JSON](results-retest-v0.2.0.json) · [Age review](age-review.md)
+[Interactive leaderboard](https://sanketpatel32.github.io/veilspan/benchmarks/) · [Mode guide](https://sanketpatel32.github.io/veilspan/benchmarks/#modes) · [Retest CSV](results-retest-v0.2.0.csv) · [Retest JSON](results-retest-v0.2.0.json) · [Age review](age-review.md)
 
 ## Preview retest
 
@@ -27,7 +27,7 @@ The retested wheel has SHA-256 `534577646fc7cd410a8f0f11751e88c633d9970f9fbedfcc
 
 ### Preview speed
 
-These timings are from one warm pass on a Windows x64 PC with Python 3.12.10. The preview modes use the same six workloads. Setup and downloads are excluded. The [original speed ranking](https://sanketpatel32.github.io/veilspan/?sample=expanded&sort=docs_s#benchmarks) compares all six configurations using three passes and an earlier preview build.
+These timings are from one warm pass on a Windows x64 PC with Python 3.12.10. The preview modes use the same six workloads. Setup and downloads are excluded. The [original speed ranking](https://sanketpatel32.github.io/veilspan/benchmarks/?sample=expanded&sort=docs_s#benchmarks) compares all six configurations using three passes and an earlier preview build.
 
 | Preview mode | Documents/s | Median | P95 |
 | --- | ---: | ---: | ---: |
@@ -37,9 +37,9 @@ These timings are from one warm pass on a Windows x64 PC with Python 3.12.10. Th
 
 ## Original three-run study
 
-[Original leaderboard](https://sanketpatel32.github.io/veilspan/?sample=expanded#benchmarks) · [Original CSV](results-expanded-v0.2.0.csv) · [Original JSON](results-expanded-v0.2.0.json) · [Earlier JSON](results-v0.2.0.json)
+[Original leaderboard](https://sanketpatel32.github.io/veilspan/benchmarks/?sample=expanded#benchmarks) · [Original CSV](results-expanded-v0.2.0.csv) · [Original JSON](results-expanded-v0.2.0.json) · [Earlier JSON](results-v0.2.0.json)
 
-We ran six configurations on **15,752 distinct English documents with 81,100 labeled values** from six datasets. These are fresh records, separate from the [earlier 3,000-document comparison](#earlier-leaderboard). We ran each detector three times and checked that its outputs repeated. The [released-only comparison](https://sanketpatel32.github.io/veilspan/?sample=expanded&released=1#benchmarks) excludes all three preview modes.
+We ran six configurations on **15,752 distinct English documents with 81,100 labeled values** from six datasets. These are fresh records, separate from the [earlier 3,000-document comparison](#earlier-leaderboard). We ran each detector three times and checked that its outputs repeated. The [released-only comparison](https://sanketpatel32.github.io/veilspan/benchmarks/?sample=expanded&released=1#benchmarks) excludes all three preview modes.
 
 Balanced, High Recall and Structured are modes of the same unreleased Veilspan v0.2.0 package. Start with Balanced for mixed text. Use High Recall for review workflows where missing an identifier costs more than masking extra words. Structured uses rules alone for predictable fields in logs and forms. It can leave names visible. [PyPI](https://pypi.org/project/veilspan/) lists the released version.
 
@@ -68,12 +68,12 @@ The following table shows exact F1 on each dataset. Select a dataset for all its
 
 | Dataset | Docs | Labels | v0.1.0 | Balanced | High Recall | Structured | Presidio | scrubadub |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Gretel](https://sanketpatel32.github.io/veilspan/?dataset=gretel&sample=expanded#benchmarks) | 2,000 | 8,614 | 49.64% | **74.53%** | 65.37% | 63.03% | 49.87% | 24.08% |
-| [Nemotron](https://sanketpatel32.github.io/veilspan/?dataset=nemotron&sample=expanded#benchmarks) | 5,000 | 42,739 | 56.85% | **69.17%** | 59.19% | 40.97% | 52.33% | 18.86% |
-| [Gretel Finance](https://sanketpatel32.github.io/veilspan/?dataset=finance&sample=expanded#benchmarks) | 2,891 | 12,853 | 13.78% | 25.28% | 23.95% | **25.76%** | 19.86% | 6.39% |
-| [Ylemis India](https://sanketpatel32.github.io/veilspan/?dataset=ylemis&sample=expanded#benchmarks) | 3,655 | 14,858 | 37.53% | 38.11% | **53.95%** | 11.31% | 49.57% | 28.13% |
-| [Mozilla Chat](https://sanketpatel32.github.io/veilspan/?dataset=mozilla&sample=expanded#benchmarks) | 1,895 | 1,016 | 34.87% | 42.24% | **45.08%** | 28.59% | 41.94% | 6.50% |
-| [Tamarillo Agent](https://sanketpatel32.github.io/veilspan/?dataset=tamarillo&sample=expanded#benchmarks) | 311 | 1,020 | 14.12% | 19.21% | **21.53%** | 20.60% | 20.44% | 10.47% |
+| [Gretel](https://sanketpatel32.github.io/veilspan/benchmarks/?dataset=gretel&sample=expanded#benchmarks) | 2,000 | 8,614 | 49.64% | **74.53%** | 65.37% | 63.03% | 49.87% | 24.08% |
+| [Nemotron](https://sanketpatel32.github.io/veilspan/benchmarks/?dataset=nemotron&sample=expanded#benchmarks) | 5,000 | 42,739 | 56.85% | **69.17%** | 59.19% | 40.97% | 52.33% | 18.86% |
+| [Gretel Finance](https://sanketpatel32.github.io/veilspan/benchmarks/?dataset=finance&sample=expanded#benchmarks) | 2,891 | 12,853 | 13.78% | 25.28% | 23.95% | **25.76%** | 19.86% | 6.39% |
+| [Ylemis India](https://sanketpatel32.github.io/veilspan/benchmarks/?dataset=ylemis&sample=expanded#benchmarks) | 3,655 | 14,858 | 37.53% | 38.11% | **53.95%** | 11.31% | 49.57% | 28.13% |
+| [Mozilla Chat](https://sanketpatel32.github.io/veilspan/benchmarks/?dataset=mozilla&sample=expanded#benchmarks) | 1,895 | 1,016 | 34.87% | 42.24% | **45.08%** | 28.59% | 41.94% | 6.50% |
+| [Tamarillo Agent](https://sanketpatel32.github.io/veilspan/benchmarks/?dataset=tamarillo&sample=expanded#benchmarks) | 311 | 1,020 | 14.12% | 19.21% | **21.53%** | 20.60% | 20.44% | 10.47% |
 
 ### Speed after warm-up
 
@@ -120,7 +120,7 @@ For definitions and limitations, see [scoring](#reading-the-numbers) and [datase
 
 ## Earlier leaderboard
 
-The tables below describe the earlier two-dataset study. [Compare the earlier holdout](https://sanketpatel32.github.io/veilspan/?sample=heldout&dataset=both#benchmarks) or [inspect the original v0.1.0 report](https://github.com/sanketpatel32/veilspan/tree/v0.1.0/benchmarks). Changes in text length, system load and task mix make direct speed comparisons between studies unreliable.
+The tables below describe the earlier two-dataset study. [Compare the earlier holdout](https://sanketpatel32.github.io/veilspan/benchmarks/?sample=heldout&dataset=both#benchmarks) or [inspect the original v0.1.0 report](https://github.com/sanketpatel32/veilspan/tree/v0.1.0/benchmarks). Changes in text length, system load and task mix make direct speed comparisons between studies unreliable.
 
 Ranked by exact-match F1 across 2,000 held-out documents with 12,777 labeled values. **Bold** marks the best observed result in each column. Higher is better except for document miss rate and memory use.
 
@@ -133,7 +133,7 @@ Ranked by exact-match F1 across 2,000 held-out documents with 12,777 labeled val
 | 5 | Veilspan Structured (preview) | 49.46% | **85.79%** | 34.74% | 95.75% | **3,655.3** | **26.2** |
 | 6 | scrubadub | 20.69% | 79.21% | 11.90% | 99.75% | 2,846.8 | 150.1 |
 
-Among the [released configurations on the earlier holdout](https://sanketpatel32.github.io/veilspan/?sample=heldout&released=1#benchmarks), Veilspan 0.1.0 leads on F1 and precision. Presidio has the highest recall and fewest documents with misses. Scrubadub is fastest.
+Among the [released configurations on the earlier holdout](https://sanketpatel32.github.io/veilspan/benchmarks/?sample=heldout&released=1#benchmarks), Veilspan 0.1.0 leads on F1 and precision. Presidio has the highest recall and fewest documents with misses. Scrubadub is fastest.
 
 We pool counts from 1,000 Gretel and 1,000 Nemotron documents. A document counts as a miss if any annotated character remains visible, including whitespace. For throughput, we divide the total document count by the combined time of both datasets in each pass, then take the median of three passes. Memory is a separate post-warm-up measurement. See [how we score the results](#reading-the-numbers) and [what the detectors missed](#exact-spans-and-missed-values).
 

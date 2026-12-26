@@ -4,14 +4,14 @@
 
 Base URL: https://sanketpatel32.github.io/veilspan/
 
-For an interactive demonstration, use the [live playground](https://sanketpatel32.github.io/veilspan/try/). Its browser worker runs the actual v0.2.0 Structured rules using Pyodide. It loads only static assets and does not submit the message or draft to a service. Use fictional text only. Free-form names can stay visible. The playground does not run Balanced, High Recall or any AI service. Its browser timings exclude startup. It does not change the package available on PyPI.
+For an interactive demonstration, use the [live playground](https://sanketpatel32.github.io/veilspan/). Its browser worker runs the actual v0.2.0 Structured rules using Pyodide. It loads only static assets and does not submit the message or draft to a service. Use fictional text only. Free-form names can stay visible. The playground does not run Balanced, High Recall or any AI service. Its browser timings exclude startup. It does not change the package available on PyPI.
 
 Share only these fixed sample links. Do not put text, originals or mappings in links.
 
-- [Support ticket](https://sanketpatel32.github.io/veilspan/try/#support)
-- [Bug report](https://sanketpatel32.github.io/veilspan/try/#bug)
-- [Intake form](https://sanketpatel32.github.io/veilspan/try/#intake)
-- [Meeting notes](https://sanketpatel32.github.io/veilspan/try/#notes)
+- [Support ticket](https://sanketpatel32.github.io/veilspan/#support)
+- [Bug report](https://sanketpatel32.github.io/veilspan/#bug)
+- [Intake form](https://sanketpatel32.github.io/veilspan/#intake)
+- [Meeting notes](https://sanketpatel32.github.io/veilspan/#notes)
 
 The published version is 0.1.0. Use Python 3.10 or later. Install the official Desert Ant CLI separately, then run `python -m pip install veilspan`. The model is downloaded on first use. This integration supports single-user CLI use.
 
@@ -28,7 +28,7 @@ Veilspan makes no call to a language model for you. Review masked text for misse
 
 Version 0.2.0 is an unreleased preview. Balanced, High Recall and Structured are settings of one SDK. Balanced is the preview default for mixed text. High Recall adds English Presidio analysis for human review. Structured uses rules alone for predictable formats. Automatic CLI setup, the `backend` argument, `redact_structured`, `redact_many`, profiles, `include_age_statistics` and the high-recall extra are unavailable in 0.1.0.
 
-For the [CLI-free preview](https://sanketpatel32.github.io/veilspan/#python-only), use `Redact(backend="python")` for batches or `redact_structured(text)` for one record. These use the same Structured rules and need only Python after installation. They can miss names in prose. The Python client can add the optional English analyzer with `RedactionOptions(high_recall=True)` and the high-recall extra. This requires the English model and skips Desert Ant. The published High Recall scores include Desert Ant and do not apply to that combination. Plain `Redact()` still uses Desert Ant.
+For the [CLI-free preview](https://sanketpatel32.github.io/veilspan/guide/#python-only), use `Redact(backend="python")` for batches or `redact_structured(text)` for one record. These use the same Structured rules and need only Python after installation. They can miss names in prose. The Python client can add the optional English analyzer with `RedactionOptions(high_recall=True)` and the high-recall extra. This requires the English model and skips Desert Ant. The published High Recall scores include Desert Ant and do not apply to that combination. Plain `Redact()` still uses Desert Ant.
 
 In the preview, personal ages are in the AGE category. Labeled means and medians are opt-in with `RedactionOptions(include_age_statistics=True)`. If filtering labels, include `Label.AGE`. A separate 5,000-document review found 468 of 491 labeled ages fully hidden by Balanced after tuning, with 460 exact AGE matches. A later targeted replay on 18 documents found six additional group averages. Keep the reported 23 misses in the original score.
 
@@ -41,16 +41,16 @@ In the preview, personal ages are in the AGE category. Labeled means and medians
 
 ## Evaluation and limits
 
-- [Which Veilspan mode to use, example outputs and measured speeds](https://sanketpatel32.github.io/veilspan/#modes)
+- [Which Veilspan mode to use, example outputs and measured speeds](https://sanketpatel32.github.io/veilspan/benchmarks/#modes)
 - [Methods, sample selection and limitations](https://sanketpatel32.github.io/veilspan/benchmarks/README.md)
 - [Preview accuracy retest on the same 15,752 development documents, before the age review](https://sanketpatel32.github.io/veilspan/benchmarks/results-retest-v0.2.0.json)
 - [Retest accuracy and exposure by workload](https://sanketpatel32.github.io/veilspan/benchmarks/results-retest-v0.2.0.csv)
-- [Age example and review](https://sanketpatel32.github.io/veilspan/#ages)
+- [Age example and review](https://sanketpatel32.github.io/veilspan/benchmarks/#ages)
 - [Age counts, exact scores and follow-up scope](https://sanketpatel32.github.io/veilspan/benchmarks/age-review-v0.2.0.json)
 - [Original three-run study across six datasets](https://sanketpatel32.github.io/veilspan/benchmarks/results-expanded-v0.2.0.json)
 - [Spreadsheet of F1, recall, exposure, throughput and latency by workload](https://sanketpatel32.github.io/veilspan/benchmarks/results-expanded-v0.2.0.csv)
 - [Earlier study of 3,000 documents from Gretel and Nemotron](https://sanketpatel32.github.io/veilspan/benchmarks/results-v0.2.0.json)
-- [Interactive comparison](https://sanketpatel32.github.io/veilspan/#benchmarks)
+- [Interactive comparison](https://sanketpatel32.github.io/veilspan/benchmarks/)
 
 ## Licenses
 

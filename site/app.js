@@ -67,16 +67,16 @@ const workloads = {
     "Agent inputs, logs, synthetic credentials and clinical referrals. Use a dedicated scanner for secrets.",
 }
 const studyNames = {
-  retest: "Preview retest",
-  expanded: "Three-run study",
+  retest: "Accuracy retest",
+  expanded: "Speed study",
   heldout: "Earlier holdout",
   original: "Original sample",
 }
 const reports = {}
 const studyPath = (sample) =>
   sample === "expanded" || sample === "retest"
-    ? "benchmarks/results-" + sample + "-v0.2.0.json"
-    : "benchmarks/results-v0.2.0.json"
+    ? "results-" + sample + "-v0.2.0.json"
+    : "results-v0.2.0.json"
 // The retest has accuracy by workload, but no per-dataset timings or memory.
 const originalMetrics = new Set([
   "first_ms", "median_ms", "p95_ms", "p99_ms", "docs_s", "chars_s", "resident_mib", "unlabeled_rate",
@@ -85,15 +85,17 @@ function describeStudy(sample, selected) {
   const context = $("study-context")
   if (sample !== "retest") {
     context.textContent = sample === "expanded"
-      ? "Original six-dataset comparison. All figures, including speed and memory, are from the earlier builds."
-      : "Earlier two-dataset comparison. These builds predate the six-dataset retest."
+      ? "Speed and memory come from the original builds, tested on one Windows PC."
+      : "This earlier study used two datasets and older builds."
     return
   }
-  context.textContent = "We retested the preview on development data and kept the original scores for released tools."
+  context.textContent = releasedOnly.checked
+    ? "Released tools show their original scores."
+    : "Only preview modes were retested on development data."
   if (reports.expanded) {
     const params = new URLSearchParams({ sample: "expanded", dataset: selected, sort: "docs_s" })
     if (releasedOnly.checked) params.set("released", "1")
-    const link = node("a", "Compare speed and memory in the three-run study")
+    const link = node("a", "Compare speed and memory")
     link.href = "?" + params + "#benchmarks"
     context.append(" ", link, ".")
   }
@@ -462,6 +464,13 @@ function setup() {
 
   categories(params.get("type"))
   if (category.value) metric.value = "full_recall"
+  // Switching from Ranking also updates the study, but keeps the chosen metric.
+  split.oninput = () => {
+    if (split.value === "expanded") {
+      metric.value = "docs_s"
+      category.value = ""
+    }
+  }
   controls.onchange = (e) => {
     if (e.target === split) datasetOptions($("dataset"), split.value, dataset())
     if (e.target.name === "dataset" || e.target === split) categories(category.value)

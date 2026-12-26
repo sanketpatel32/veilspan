@@ -4,16 +4,16 @@
 
 ## Live browser playground
 
-[Try your own text](https://sanketpatel32.github.io/veilspan/try/). The playground runs the v0.2.0 preview’s Structured Python rules in a browser worker, without the CLI or a model. It downloads the runtime, keeps the message and mapping in this tab and does not upload them. Use fictional data only. It can miss names and other details in prose.
+[Try your own text](https://sanketpatel32.github.io/veilspan/). The playground runs the v0.2.0 preview’s Structured Python rules in a browser worker, without the CLI or a model. It downloads the runtime, keeps the message and mapping in this tab and does not upload them. Use fictional data only. It can miss names and other details in prose.
 
-Edit an example, review the masked text, choose **Try a reply** and edit the sample draft. Choose **Restore details** to fill in known placeholders locally. Clear all removes the current message, reply and mapping from the playground. It leaves your clipboard alone.
+Edit an example, review the masked text, choose **Restore a reply** and edit the sample draft. Choose **Restore details** to fill in known placeholders locally. Clear removes the current message, reply and mapping from the playground. It leaves your clipboard alone.
 
 ## When to use it
 
-- **[Support replies](https://sanketpatel32.github.io/veilspan/try/#support).** Mask the customer’s phone and email before asking an AI assistant to draft a response. Restore the placeholders in the draft locally.
-- **[Meeting notes](https://sanketpatel32.github.io/veilspan/try/#notes).** Turn a deadline and contact address into placeholders, then restore them in an action item.
-- **[Bug reports](https://sanketpatel32.github.io/veilspan/try/#bug).** Replace emails and IP addresses before sharing a diagnostic log. Leave the shared copy masked.
-- **[Intake forms](https://sanketpatel32.github.io/veilspan/try/#intake).** Check a synthetic patient ID, age and birth date using the healthcare profile.
+- **[Support replies](https://sanketpatel32.github.io/veilspan/#support).** Mask the customer’s phone and email before asking an AI assistant to draft a response. Restore the placeholders in the draft locally.
+- **[Meeting notes](https://sanketpatel32.github.io/veilspan/#notes).** Turn a deadline and contact address into placeholders, then restore them in an action item.
+- **[Bug reports](https://sanketpatel32.github.io/veilspan/#bug).** Replace emails and IP addresses before sharing a diagnostic log. Leave the shared copy masked.
+- **[Intake forms](https://sanketpatel32.github.io/veilspan/#intake).** Check a synthetic patient ID, age and birth date using the healthcare profile.
 
 Use this when you want to retain the relationship between a person and the surrounding text. A placeholder can still reveal context. Review the output before disclosing it.
 
@@ -67,7 +67,7 @@ Only share the text you have checked. The original text, `result.items`, `result
 
 ## Choosing a mode in the v0.2.0 preview
 
-Balanced, High Recall and Structured are three settings of Veilspan. Presidio and scrubadub are separate libraries in the [leaderboard](https://sanketpatel32.github.io/veilspan/#benchmarks). The stable package above uses the Desert Ant detector alone.
+Balanced, High Recall and Structured are three settings of Veilspan. Presidio and scrubadub are separate libraries in the [leaderboard](https://sanketpatel32.github.io/veilspan/benchmarks/). The stable package above uses the Desert Ant detector alone.
 
 | Preview mode | When to use it | Trade-off |
 | --- | --- | --- |
@@ -75,11 +75,11 @@ Balanced, High Recall and Structured are three settings of Veilspan. Presidio an
 | High Recall | Add English Presidio detection when missing a value is costly and a person can review the result. | More false alarms, memory and processing time. |
 | Structured | Use rules alone on predictable fields like emails, IP addresses and labeled IDs in logs. | Names and organizations can pass through. |
 
-The [mode guide](https://sanketpatel32.github.io/veilspan/#modes) shows measured speeds and how all three modes handle the same example. In the preview, the default `Redact()` can download the official CLI if absent on a supported host. The CLI caches its own Redact model. High Recall needs an optional Python extra and can fetch the English model on first use. Structured needs no model or network. None of these preview setup changes applies to PyPI v0.1.0.
+The [mode guide](https://sanketpatel32.github.io/veilspan/benchmarks/#modes) shows measured speeds and how all three modes handle the same example. In the preview, the default `Redact()` can download the official CLI if absent on a supported host. The CLI caches its own Redact model. High Recall needs an optional Python extra and can fetch the English model on first use. Structured needs no model or network. None of these preview setup changes applies to PyPI v0.1.0.
 
 ## Running without a CLI in the v0.2.0 preview
 
-The [Python backend](https://sanketpatel32.github.io/veilspan/#python-only) runs the Structured rules for individual messages and batches. After installation it needs only Python 3.10 or later.
+The [Python backend](https://sanketpatel32.github.io/veilspan/guide/#python-only) runs the Structured rules for individual messages and batches. After installation it needs only Python 3.10 or later.
 
 ```python
 from veilspan import Redact
@@ -107,13 +107,13 @@ assert result.redacted_text == "Age: [AGE_1]. Mean age: [AGE_1]. Payment: 34%."
 assert result.restore(result.redacted_text) == text
 ```
 
-This requires the unreleased preview. In the [age check](https://sanketpatel32.github.io/veilspan/#ages), Balanced hid 468 of 491 age annotations, up from 440 on the same 5,000 Nemotron documents. We used the misses to improve the rules. A separate replay of 18 affected documents masked six labeled group averages when enabled. [See the review and its limits](https://github.com/sanketpatel32/veilspan/blob/main/benchmarks/age-review.md).
+This requires the unreleased preview. In the [age check](https://sanketpatel32.github.io/veilspan/benchmarks/#ages), Balanced hid 468 of 491 age annotations, up from 440 on the same 5,000 Nemotron documents. We used the misses to improve the rules. A separate replay of 18 affected documents masked six labeled group averages when enabled. [See the review and its limits](https://github.com/sanketpatel32/veilspan/blob/main/benchmarks/age-review.md).
 
 ## Reading the benchmark
 
-The [preview retest](https://sanketpatel32.github.io/veilspan/?sample=retest#benchmarks) compares 81,100 labeled values on 15,752 English documents from Gretel, Nemotron, Gretel Finance, Ylemis India, Mozilla and Tamarillo. The three preview modes were rerun on the same records used in development. Scores for the three released configurations come from the original study. Balanced led on exact F1 at 59.74%. High Recall exposed the smallest fraction of sensitive characters, 14.92%, while masking 7.51% of other characters. This retest predates the age review. Download the [retest CSV](https://sanketpatel32.github.io/veilspan/benchmarks/results-retest-v0.2.0.csv) or [retest JSON](https://sanketpatel32.github.io/veilspan/benchmarks/results-retest-v0.2.0.json).
+The [preview retest](https://sanketpatel32.github.io/veilspan/benchmarks/?sample=retest#benchmarks) compares 81,100 labeled values on 15,752 English documents from Gretel, Nemotron, Gretel Finance, Ylemis India, Mozilla and Tamarillo. The three preview modes were rerun on the same records used in development. Scores for the three released configurations come from the original study. Balanced led on exact F1 at 59.74%. High Recall exposed the smallest fraction of sensitive characters, 14.92%, while masking 7.51% of other characters. This retest predates the age review. Download the [retest CSV](https://sanketpatel32.github.io/veilspan/benchmarks/results-retest-v0.2.0.csv) or [retest JSON](https://sanketpatel32.github.io/veilspan/benchmarks/results-retest-v0.2.0.json).
 
-Exact F1 requires both ends of a labeled value to match. Check document miss rate and extra masking as well. The [original three-run study](https://sanketpatel32.github.io/veilspan/?sample=expanded&sort=docs_s#benchmarks) compares speed and memory on the same workloads. The [released versions](https://sanketpatel32.github.io/veilspan/?sample=expanded&released=1#benchmarks) filter excludes preview modes. The [original CSV](https://sanketpatel32.github.io/veilspan/benchmarks/results-expanded-v0.2.0.csv) and [original JSON](https://sanketpatel32.github.io/veilspan/benchmarks/results-expanded-v0.2.0.json) remain available.
+Exact F1 requires both ends of a labeled value to match. Check document miss rate and extra masking as well. The [original three-run study](https://sanketpatel32.github.io/veilspan/benchmarks/?sample=expanded&sort=docs_s#benchmarks) compares speed and memory on the same workloads. The [released versions](https://sanketpatel32.github.io/veilspan/benchmarks/?sample=expanded&released=1#benchmarks) filter excludes preview modes. The [original CSV](https://sanketpatel32.github.io/veilspan/benchmarks/results-expanded-v0.2.0.csv) and [original JSON](https://sanketpatel32.github.io/veilspan/benchmarks/results-expanded-v0.2.0.json) remain available.
 
 ## Limits and licensing
 

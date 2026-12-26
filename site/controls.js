@@ -11,25 +11,25 @@
       localStorage.setItem("veilspan-theme", value)
     } catch {}
   }
-  const menu = el("menu")
-  document.documentElement.classList.add("js")
-  menu.hidden = false
-  function setMenu(expanded) {
-    menu.setAttribute("aria-expanded", String(expanded))
-    el("navigation").classList.toggle("expanded", expanded)
-    if (expanded) el("navigation").querySelector("a").focus()
-  }
-  menu.onclick = () => setMenu(menu.getAttribute("aria-expanded") !== "true")
-  el("navigation").onclick = () => setMenu(false)
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && menu.getAttribute("aria-expanded") === "true") {
-      setMenu(false)
-      menu.focus()
+  // Section links can target a closed disclosure or a row inside it.
+  function showLinkedSection() {
+    const target = document.getElementById(location.hash.slice(1))
+    if (!target) return
+    let opened = false
+    for (
+      let section = target.closest("details");
+      section;
+      section = section.parentElement.closest("details")
+    ) {
+      if (!section.open) {
+        section.open = true
+        opened = true
+      }
     }
-  })
-  document.querySelector(".mast").addEventListener("focusout", (e) => {
-    if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setMenu(false)
-  })
+    if (opened) target.scrollIntoView({ block: "start" })
+  }
+  showLinkedSection()
+  window.addEventListener("hashchange", showLinkedSection)
   let reset
   const status = el("status")
   function notify(message) {
@@ -60,7 +60,7 @@
       try {
         await navigator.clipboard.writeText(source.textContent)
         button.classList.add("done")
-        notify(source.id === "pip" ? "Install command copied" : "Python code copied")
+        notify(source.closest(".terminal") ? "Command copied" : "Python code copied")
       } catch {
         window.getSelection().selectAllChildren(source)
         notify("Text selected. Use your device’s Copy command.")

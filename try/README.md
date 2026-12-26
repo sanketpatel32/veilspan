@@ -1,20 +1,20 @@
 # Veilspan browser playground
 
-[Open the live playground](https://sanketpatel32.github.io/veilspan/try/) to edit a fictional [support ticket](https://sanketpatel32.github.io/veilspan/try/#support), [bug report](https://sanketpatel32.github.io/veilspan/try/#bug), [intake form](https://sanketpatel32.github.io/veilspan/try/#intake) or [meeting note](https://sanketpatel32.github.io/veilspan/try/#notes). Review the output, select **Try a reply**, edit the draft, then select **Restore details**. No AI service is connected.
+[Open the live playground](https://sanketpatel32.github.io/veilspan/) to edit a fictional [support ticket](https://sanketpatel32.github.io/veilspan/#support), [bug report](https://sanketpatel32.github.io/veilspan/#bug), [intake form](https://sanketpatel32.github.io/veilspan/#intake) or [meeting note](https://sanketpatel32.github.io/veilspan/#notes). Review the output, select **Restore a reply**, edit the draft, then select **Restore details**. No AI service is connected.
 
 This is a documentation demo of the **v0.2.0 preview**. The current PyPI version is [v0.1.0](https://pypi.org/project/veilspan/0.1.0/). Installing it does not give you the preview API.
 
 ## Data handling and limits
 
 - Use invented examples only. The playground runs Structured rules. It can miss free-form names, credentials and unexpected formats. It does not run Balanced, High Recall or the Desert Ant CLI.
-- A dedicated worker loads static assets from this site, then calls `redact_structured` from the pinned preview wheel. Intake uses the healthcare profile. Other examples use general rules. The timer covers that single call and excludes downloads, startup and rendering.
+- A dedicated worker loads static assets from this site, then calls `redact_structured` from the pinned preview wheel. Intake uses the healthcare profile. Other examples use general rules. The timer covers that single call and excludes downloads, startup and rendering. The initial result comes from a saved example. Selecting another example before loading Python also shows its saved output.
 - The page passes plain strings to Python functions. Input never becomes source code, markup or a URL. The worker holds the mapping. Only the masked output and its display data come back until someone explicitly restores a draft. Edited messages and replies are never submitted to a server. The saved theme preference contains no message content.
-- Editing replaces the previous mapping and hides any restored draft. **Clear all** terminates the worker and clears the text fields. It cannot clear your system clipboard. A draft can include fabricated placeholders, so review a restored reply before using it.
+- Editing replaces the previous mapping and hides any restored draft. **Clear** terminates the worker and clears the text fields. It cannot clear your system clipboard. A draft can include fabricated placeholders, so review a restored reply before using it.
 - Each message and draft has a 2,000-character limit. The page reports longer inputs without truncating them. If the runtime fails, the page labels saved examples and disables copying and restoration until the retry succeeds.
 
 ## Runtime and licenses
 
-The homepage uses [fixed samples](../site/samples.js). The playground loads about 13.6 MB of assets before compression on a first visit. The files are hosted together to avoid third-party runtime calls. [SHA-256 checksums](vendor/SHA256SUMS) cover the delivered copies.
+The homepage starts with [verified sample output](../site/samples.js). On the first edit or reply, the playground loads about 13.6 MB of assets before compression. The files are hosted together to avoid third-party runtime calls. [SHA-256 checksums](vendor/SHA256SUMS) cover the delivered copies.
 
 | Component | Version and source | Notices |
 | --- | --- | --- |

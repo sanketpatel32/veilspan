@@ -1,6 +1,7 @@
 // Saved outputs of the Structured preview. Only fictional samples reach the code snippets.
 const playgroundSamples = {
   support: {
+    hint: "Put the email and phone number back into a draft.",
     title: "Support ticket",
     goal: "Ask an assistant to draft a return email without sharing the customer’s contact details.",
     masked: "My order arrived damaged. Email [EMAIL_1] or call [PHONE_1].",
@@ -9,6 +10,7 @@ const playgroundSamples = {
     evidence: "gretel",
   },
   bug: {
+    hint: "Put the account details back into a private troubleshooting note.",
     title: "Bug report",
     goal: "File a bug report with the HTTP error intact and the account details masked.",
     masked: "Upload failed for [EMAIL_1] from [IP_ADDRESS_1]. HTTP 403.",
@@ -17,6 +19,7 @@ const playgroundSamples = {
     evidence: "tamarillo",
   },
   intake: {
+    hint: "Restore the patient ID and birth date in a private copy.",
     title: "Intake form",
     goal: "Prepare a fictional case for review. The healthcare profile also recognizes labeled patient IDs.",
     masked: "Patient ID: [PATIENT_ID_1]. Age: [AGE_1]. DOB: [DATE_1].",
@@ -26,6 +29,7 @@ const playgroundSamples = {
     evidence: "nemotron",
   },
   notes: {
+    hint: "Put the recipient and deadline back into an action item.",
     title: "Meeting notes",
     goal: "Turn notes into action items without sending an email address or a deadline.",
     masked: "Send the revised proposal to [EMAIL_1] by [DATE_1].",

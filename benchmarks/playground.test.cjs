@@ -44,12 +44,82 @@ test("the runtime files match the recorded checksums", () => {
   }
 })
 
-test("the worker pins the wheel and both pages expose the same use cases", () => {
+test("the worker pins the wheel and the homepage offers every verified example", () => {
   const digest = createHash("sha256").update(wheel).digest("base64")
   assert.ok(read("worker.js").includes("sha256-" + digest))
-  for (const file of ["index.html", "../index.html"]) {
-    const keys = Array.from(read(file).matchAll(/name="example" value="(\w+)"/g), (m) => m[1])
-    assert.deepEqual(keys, Object.keys(samples))
+  const keys = Array.from(
+    read("../index.html").matchAll(/name="example" value="(\w+)"/g),
+    (m) => m[1],
+  )
+  assert.deepEqual(keys, Object.keys(samples))
+})
+
+function follow(path) {
+  const root = "https://example.org/veilspan/"
+  const location = new URL(path, root)
+  let destination
+  location.replace = (url) => {
+    destination = String(url).slice(root.length)
+  }
+  vm.runInNewContext(read("../site/routes.js"), {
+    URL,
+    URLSearchParams,
+    location,
+    window: { addEventListener() {} },
+  })
+  return destination
+}
+
+test("old sample links reach the editor without forwarding arbitrary text", () => {
+  for (const key of Object.keys(samples)) {
+    assert.equal(follow("try/#" + key), "#" + key)
+    assert.equal(follow("try/index.html#" + key), "#" + key)
+    assert.equal(follow("#" + key), undefined)
+  }
+  assert.equal(follow("try/?text=hello#private-content"), "")
+  assert.equal(follow("#examples"), undefined)
+  assert.equal(follow(""), undefined)
+})
+
+test("published installation and study links preserve destinations and filters", () => {
+  for (const id of ["install", "guide", "preview", "python-only", "modes-code"]) {
+    assert.equal(follow("#" + id), "guide/#" + id)
+    assert.ok(read("../guide/index.html").includes('id="' + id + '"'))
+  }
+  for (const id of [
+    "ages",
+    "age-python",
+    "modes",
+    "mode-high_recall",
+    "mode-balanced",
+    "mode-structured",
+    "dataset-summary",
+  ]) {
+    assert.equal(follow("#" + id), "benchmarks/#" + id)
+    assert.ok(read("../benchmarks/index.html").includes('id="' + id + '"'))
+  }
+  const filters = "?sample=expanded&dataset=tamarillo&sort=docs_s&reverse=1&released=1"
+  assert.equal(follow(filters + "&text=abc#benchmarks"), "benchmarks/" + filters)
+  assert.equal(
+    follow("?metric=full_recall&type=api_key"),
+    "benchmarks/?metric=full_recall&type=api_key",
+  )
+})
+
+test("all three pages link back to each other under the GitHub project path", () => {
+  const root = "https://example.org/veilspan/"
+  const paths = ["", "guide/", "benchmarks/"]
+  for (const page of paths) {
+    const html = read("../" + page + "index.html")
+    const nav = html.match(/<nav id="navigation"[^>]*>([\s\S]*?)<\/nav>/)[1]
+    const links = Array.from(nav.matchAll(/<a href="([^"]+)"([^>]*)>/g), ([, href, attrs]) => ({
+      url: new URL(href, root + page).href,
+      current: attrs.includes('aria-current="page"'),
+    }))
+    assert.deepEqual(
+      links,
+      paths.map((p) => ({ url: root + p, current: p === page })),
+    )
   }
 })
 

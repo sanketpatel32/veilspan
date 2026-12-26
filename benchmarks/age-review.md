@@ -1,6 +1,6 @@
 # Age detection in the Veilspan preview
 
-[Try the fixed example](https://sanketpatel32.github.io/veilspan/#ages) · [Results CSV](age-review-v0.2.0.csv) · [Counts and methodology JSON](age-review-v0.2.0.json) · [Six-dataset retest](README.md#preview-retest)
+[Try the fixed example](https://sanketpatel32.github.io/veilspan/benchmarks/#ages) · [Results CSV](age-review-v0.2.0.csv) · [Counts and methodology JSON](age-review-v0.2.0.json) · [Six-dataset retest](README.md#preview-retest)
 
 Balanced hid **468 of 491** labeled ages in 5,000 English Nemotron documents after we reviewed misses and updated the rules. This was a regression check on those same documents. They are separate from the six-dataset comparison. All changes described here are in the unreleased v0.2.0 preview.
 
