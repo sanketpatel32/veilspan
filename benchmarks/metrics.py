@@ -58,7 +58,9 @@ def score(rows, detections):
                 total["partial"] += 1
                 bucket["partial"] += 1
         total["fully_covered"] += n_full
-        per_doc.append((len(gold), n_full))
+        per_doc.append(
+            (len(gold), n_full, len(predicted), len(predicted & gold.keys()))
+        )
     tp, n, m = total["exact"], total["gold"], total["predicted"]
     stats = dict(
         total,
@@ -88,6 +90,33 @@ def delta_ci(baseline, comparison):
     diffs = comparison[:, 1] - baseline[:, 1]
     delta = diffs[samples].sum(axis=1) / denom
     return np.quantile(delta, [0.025, 0.975]).tolist()
+
+
+def f1_intervals(counts, sets, systems):
+    """Paired bootstrap with the same number of documents from each source."""
+    rng = np.random.default_rng(20261226)
+    # Score counts rather than averaging F1 percentages over documents.
+    totals = np.zeros((2000, len(systems), 2), dtype=np.int64)
+    for key in sets:
+        per_system = []
+        for system in systems:
+            gold, _, predicted, exact = counts[key, system].T
+            per_system.append(np.stack((2 * exact, gold + predicted), axis=1))
+        values = np.stack(per_system, axis=1)
+        for start in range(0, len(totals), 50):
+            sample = rng.integers(0, len(values), size=(50, len(values)))
+            totals[start : start + 50] += values[sample].sum(axis=1)
+    scores = totals[:, :, 0] / totals[:, :, 1]
+    baseline = scores[:, list(systems).index("stable")]
+    return {
+        system: {
+            "f1_ci": np.quantile(scores[:, i], [0.025, 0.975]).tolist(),
+            "delta_vs_stable_ci": np.quantile(
+                scores[:, i] - baseline, [0.025, 0.975]
+            ).tolist(),
+        }
+        for i, system in enumerate(systems)
+    }
 
 
 def timing(passes, characters):

@@ -97,6 +97,13 @@ def main():
                     )
                 spans.append(raw)
             out["sets"][name] = {"ns": durations, "spans": spans}
+            if name.endswith("_expanded"):
+                print(
+                    f"  {name}: {len(texts):,} documents, "
+                    f"{len(texts) * 1e9 / sum(durations):.1f} docs/s",
+                    file=sys.stderr,
+                    flush=True,
+                )
     json.dump(out, sys.stdout, separators=(",", ":"))
 
 

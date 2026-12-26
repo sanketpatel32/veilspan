@@ -10,6 +10,8 @@ const metrics = {
     "The share of sensitive characters left visible. An exposed character counts even when the rest of the value was masked.",
   extra_rate:
     "The share of characters outside annotated values that were also masked. Some unannotated text can still be sensitive.",
+  unlabeled_rate:
+    "Share of documents without target labels where the detector marked something. Incomplete labels can make a valid detection look like a false alarm.",
   f1: "The harmonic mean of exact precision and recall. Only matches with both boundaries correct count.",
   precision: "Of all spans the tool flagged, the share matching an annotation exactly.",
   recall: "Of all annotated spans, the share detected with both boundaries correct.",
@@ -47,7 +49,51 @@ const higher = new Set([
   "docs_s",
   "chars_s",
 ])
-const datasets = { gretel: "Gretel", nemotron: "Nemotron" }
+const datasets = {
+  gretel: "Gretel",
+  nemotron: "Nemotron",
+  finance: "Gretel Finance",
+  ylemis: "Ylemis India",
+  mozilla: "Mozilla Chat",
+  tamarillo: "Tamarillo Agent",
+}
+const workloads = {
+  gretel: "Short English messages and forms with personal and medical identifiers.",
+  nemotron: "Longer forms and prose from a range of industries.",
+  finance: "Financial documents, including company names and overlapping labels.",
+  ylemis: "Indian English business text with local addresses and identity numbers.",
+  mozilla: "Short chat messages, including examples where public names should remain visible.",
+  tamarillo:
+    "Agent inputs, logs, synthetic credentials and clinical referrals. Use a dedicated scanner for secrets.",
+}
+const studyNames = {
+  expanded: "Expanded test",
+  heldout: "Earlier holdout",
+  original: "Original sample",
+}
+const reports = {}
+const studyPath = (sample) =>
+  sample === "expanded"
+    ? "benchmarks/results-expanded-v0.2.0.json"
+    : "benchmarks/results-v0.2.0.json"
+const combined = (value) => value === "all" || value === "both"
+function chooseValue(input, value) {
+  if ([...input.options].some((o) => o.value === value)) input.value = value
+}
+
+function datasetOptions(field, sample, selected, includeCombined = false) {
+  const names = Object.keys(reports[sample].datasets)
+  const options = names.map((id) => new Option(datasets[id], id))
+  if (includeCombined) {
+    options.unshift(
+      sample === "expanded"
+        ? new Option("All 6 datasets", "all")
+        : new Option("Both datasets", "both"),
+    )
+  }
+  field.replaceChildren(...options)
+  chooseValue(field, selected)
+}
 const labels = {
   ipv4: "IPv4",
   ipv6: "IPv6",
@@ -66,6 +112,18 @@ const labels = {
   http_cookie: "HTTP cookie",
   credit_debit_card: "Credit or debit card",
   date_time: "Date and time",
+  iban: "IBAN",
+  bban: "BBAN",
+  ip: "IP address",
+  ip_address: "IP address",
+  pan: "PAN",
+  ifsc: "IFSC",
+  gstin: "GSTIN",
+  upi_id: "UPI ID",
+  account_id: "Account ID",
+  url_token: "URL token",
+  database_uri: "Database URI",
+  id_in_context: "ID in context",
 }
 function describe(key) {
   return labels[key] || key[0].toUpperCase() + key.slice(1).replaceAll("_", " ")
@@ -76,7 +134,7 @@ const category = $("category")
 const split = $("split")
 const metric = $("metric")
 const report = $("report")
-const dataset = () => controls.elements.namedItem("dataset").value
+const dataset = () => $("dataset").value
 const number = (value) => value.toLocaleString("en-US")
 const node = (tag, text) => {
   const element = document.createElement(tag)
@@ -137,7 +195,10 @@ function chart(title, key, entries) {
     const cell = row.insertCell()
     cell.className = "result"
     cell.textContent = formatted(key, value)
-    if (count !== undefined) cell.append(node("small", number(count) + " masked"))
+    if (count !== undefined)
+      cell.append(
+        node("small", number(count) + (key === "unlabeled_rate" ? " flagged" : " masked")),
+      )
     if (compareExtra) {
       const cost = row.insertCell()
       cost.className = "cost"
@@ -165,7 +226,7 @@ function exportChart(entries, key, scope, type) {
       "metric",
       "value",
       "unit",
-      "fully_masked",
+      key === "unlabeled_rate" ? "unlabeled_docs_flagged" : "fully_masked",
       "extra_fraction",
       "partly_masked",
       "fully_missed",
@@ -229,16 +290,21 @@ function showGaps(panel) {
   $("gaps").hidden = missed.length === 0
 }
 
-function setup(data) {
-  const source = () => data.sets[dataset() + "_" + split.value]
+function setup() {
+  const source = () => reports[split.value].sets[dataset() + "_" + split.value]
   const params = new URL(location.href).searchParams
   releasedOnly.checked = params.get("released") === "1"
-  const select = (input, value) => {
-    if ([...input.options].some((o) => o.value === value)) input.value = value
+  for (const input of [split, $("rank-split")]) {
+    for (const id of Object.keys(studyNames)) {
+      if (reports[id]) input.add(new Option(studyNames[id], id))
+    }
+    chooseValue(
+      input,
+      params.get("sample") || (params.get("dataset") === "both" ? "heldout" : null),
+    )
   }
-  if (Object.hasOwn(datasets, params.get("dataset"))) $(params.get("dataset")).checked = true
-  select(split, params.get("sample"))
-  select(metric, params.get("metric"))
+  datasetOptions($("dataset"), split.value, params.get("dataset"))
+  chooseValue(metric, params.get("metric"))
 
   function categories(selected) {
     const keys = Object.keys(source().results.balanced.by_type)
@@ -246,27 +312,42 @@ function setup(data) {
       new Option("All categories", ""),
       ...keys.map((k) => new Option(describe(k), k)),
     )
-    select(category, selected)
+    chooseValue(category, selected)
   }
 
   function render() {
+    const panel = source()
+    const withoutTargets = panel.documents - panel.results.stable.positive_docs
+    const measured = split.value === "expanded" && withoutTargets > 0
+    $("unlabeled-option").disabled = !measured
+    if (!measured && metric.value === "unlabeled_rate") metric.value = "f1"
     const key = metric.value
     const global = globals.has(key)
-    const panel = source()
+    const unlabeled = key === "unlabeled_rate"
     const type = category.value
     const count = type
       ? panel.results.balanced.by_type[type].gold
       : key === "direct_recall"
         ? panel.results.balanced.direct_gold
         : panel.gold
-    $("gretel").disabled = $("nemotron").disabled = split.disabled = category.disabled = global
-    $("hint").textContent = global
-      ? "This check applies across datasets."
-      : "Selecting a data type switches to full coverage."
+    $("dataset").disabled = global
+    category.disabled = global || unlabeled
+    $("chart-json").href = studyPath(split.value)
+    $("hint").textContent = unlabeled
+      ? "Only documents without target labels are included."
+      : global
+        ? "This check applies across datasets."
+        : "Selecting a data type switches to full coverage."
     const entries = Object.keys(systems)
       .filter(visibleSystem)
       .map((id) => {
         const result = panel.results[id]
+        if (unlabeled)
+          return {
+            id,
+            value: result.unlabeled_changed / withoutTargets,
+            count: result.unlabeled_changed,
+          }
         if (type) {
           const bucket = result.by_type[type]
           return {
@@ -279,7 +360,7 @@ function setup(data) {
         }
         return {
           id,
-          value: global ? data.systems[id][key] : result[key],
+          value: global ? reports[split.value].systems[id][key] : result[key],
           extra: key === "full_recall" ? result.extra_rate : undefined,
           count:
             key === "full_recall"
@@ -298,17 +379,23 @@ function setup(data) {
         : higher.has(key)
           ? "Higher is better."
           : "Lower is better."
-    const sample = global
-      ? "Separate check · " +
-        (key === "clean_changed" ? "100 control messages" : "Windows x64 · median of three runs")
-      : datasets[dataset()] +
-        " · " +
-        number(panel.documents) +
-        " documents · " +
-        number(count) +
-        " annotated " +
-        (count === 1 ? "value" : "values")
-    const note = node("p", sample + (type && count < 30 ? " · Small sample" : ""))
+    const sample = unlabeled
+      ? datasets[dataset()] + " · " + number(withoutTargets) + " documents without target labels"
+      : global
+        ? "Separate check · " +
+          (key === "clean_changed" ? "100 control messages" : "Windows x64 · median of three runs")
+        : datasets[dataset()] +
+          " · " +
+          number(panel.documents) +
+          " documents · " +
+          number(count) +
+          " annotated " +
+          (count === 1 ? "value" : "values")
+    const note = node(
+      "p",
+      sample +
+        ((type && count < 30) || (unlabeled && withoutTargets < 30) ? " · Small sample" : ""),
+    )
     note.className = "sample-info"
     report.replaceChildren(
       note,
@@ -339,14 +426,15 @@ function setup(data) {
     link.hash = "benchmarks"
     $("share").href = link.href
     $("share").hidden = false
-    exportChart(entries, key, global ? "separate" : dataset() + "_" + split.value, type)
-    if (global || releasedOnly.checked) $("gaps").hidden = true
+    exportChart(entries, key, (global ? "separate" : dataset()) + "_" + split.value, type)
+    if (global || unlabeled || releasedOnly.checked) $("gaps").hidden = true
     else showGaps(panel)
   }
 
   categories(params.get("type"))
   if (category.value) metric.value = "full_recall"
   controls.onchange = (e) => {
+    if (e.target === split) datasetOptions($("dataset"), split.value, dataset())
     if (e.target.name === "dataset" || e.target === split) categories(category.value)
     if (e.target === category && category.value) metric.value = "full_recall"
     if (e.target === metric && metric.value !== "full_recall") category.value = ""
@@ -356,15 +444,75 @@ function setup(data) {
   render()
   controls.hidden = false
   $("hint").hidden = false
-  enableScores(data)
+  enableScores()
+  if (reports.expanded) enableSpeeds(reports.expanded)
 }
+
+function enableSpeeds(data) {
+  const select = $("mode-dataset")
+  const query = new URL(location.href).searchParams
+  datasetOptions(
+    select,
+    "expanded",
+    query.get("sample") === "expanded" ? query.get("dataset") : "all",
+    true,
+  )
+  function renderSpeeds() {
+    const all = combined(select.value)
+    const chosen = all ? Object.values(data.sets) : [data.sets[select.value + "_expanded"]]
+    const count = chosen.reduce((total, panel) => total + panel.documents, 0)
+    const chars = chosen.reduce((total, panel) => total + panel.characters, 0)
+    for (const id of previews) {
+      const { docs_s, median_ms, p95_ms } = all ? data.pooled_timing[id] : chosen[0].results[id]
+      const speed = $("mode-" + id).querySelector(".mode-speed")
+      const rate = docs_s.toLocaleString("en-US", { maximumFractionDigits: 1 })
+      speed.replaceChildren(
+        node("strong", rate + " docs/s"),
+        node("small", "Median " + formatted("median_ms", median_ms)),
+        node("small", "P95 " + formatted("p95_ms", p95_ms)),
+      )
+    }
+    $("mode-method").textContent =
+      (all ? "" : workloads[select.value] + " ") +
+      number(count) +
+      " documents averaging " +
+      number(Math.round(chars / count)) +
+      " characters. Speeds use three warm runs on one Windows PC. Half the documents finished within the median time and 95% within the P95 time. "
+    const link = node("a", "See the speed ranking")
+    link.href = "?dataset=" + select.value + "&sample=expanded&sort=docs_s#benchmarks"
+    $("mode-method").append(link)
+  }
+  select.onchange = renderSpeeds
+  renderSpeeds()
+  $("workload").hidden = false
+}
+
+async function readStudy(sample) {
+  const response = await fetch(studyPath(sample))
+  if (!response.ok) throw Error("Study unavailable")
+  const data = await response.json()
+  if (!data.sets || !data.datasets || !data.systems || !Object.keys(data.sets).length)
+    throw Error("No results")
+  return data
+}
+
 report.textContent = "Loading benchmark results…"
-fetch("benchmarks/results-v0.2.0.json")
-  .then((r) => {
-    if (!r.ok) throw Error()
-    return r.json()
+Promise.allSettled([readStudy("expanded"), readStudy("heldout")])
+  .then(([recent, earlier]) => {
+    if (recent.status === "fulfilled") reports.expanded = recent.value
+    if (earlier.status === "fulfilled") {
+      reports.heldout = earlier.value
+      reports.original = earlier.value
+    }
+    if (!Object.keys(reports).length) throw Error("Missing reports")
+    if (!reports.expanded || !reports.heldout) {
+      $("study-warning").textContent = reports.expanded
+        ? "The earlier samples could not be loaded. Showing the expanded test."
+        : "The expanded test could not be loaded. Showing the earlier study."
+      $("study-warning").hidden = false
+    }
+    setup()
   })
-  .then(setup)
   .catch(() => {
     controls.hidden = true
     $("views").hidden = $("leaderboard").hidden = true

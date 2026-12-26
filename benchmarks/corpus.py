@@ -43,12 +43,12 @@ DIRECT = {
 }
 
 
-def dataset_path(name):
-    repo, revision, checksum = DATA[name]
-    path = Path(".cache") / f"{name}.parquet"
+def dataset_path(name, source=None, filename="data/test-00000-of-00001.parquet"):
+    repo, revision, checksum = source or DATA[name]
+    path = Path(".cache") / (name + Path(filename).suffix)
     path.parent.mkdir(exist_ok=True)
     if not path.exists():
-        url = f"https://huggingface.co/datasets/{repo}/resolve/{revision}/data/test-00000-of-00001.parquet"
+        url = f"https://huggingface.co/datasets/{repo}/resolve/{revision}/{filename}"
         urllib.request.urlretrieve(url, path)
     with path.open("rb") as f:
         if hashlib.file_digest(f, "sha256").hexdigest() != checksum:
@@ -81,14 +81,14 @@ def annotations(row, name):
     return text, gold
 
 
-def load(name, smoke=False):
+def load(name, smoke=False, *, fresh=None, exclude=None):
     """Reserve a new set after the original, pilot and initial validation records."""
     key = "entities" if name == "gretel" else "spans"
     path = dataset_path(name)
     prior = next(
         pq.ParquetFile(path).iter_batches(1000, columns=["uid", "text", key])
     ).to_pylist()
-    if smoke:
+    if smoke and fresh is None:
         return {"original": [annotations(r, name) for r in prior[:30]]}, {}
     original = [annotations(r, name) for r in prior[:500]]
     seen = {r["uid"] for r in prior}
@@ -108,7 +108,17 @@ def load(name, smoke=False):
     table = pq.read_table(path, columns=["text", key])
     used = [indices[u] for u in order[:1000]]
     texts.update(table["text"].take(used).to_pylist())
-    order = order[1000:2500]
+    if fresh is not None:
+        # The published holdout used the next 1,000 IDs without skips. Also
+        # exclude all its texts, in case a different ID points to the same text.
+        prior_indices = [indices[u] for u in order[1000:2000]]
+        texts.update(table["text"].take(prior_indices).to_pylist())
+        if exclude is not None:
+            exclude.update(texts)
+            texts = exclude
+        order = order[2000 : 2000 + fresh]
+    else:
+        order = order[1000:2500]
     rows = table.take([indices[u] for u in order])
     skipped = Counter()
     selected = []
@@ -131,12 +141,15 @@ def load(name, smoke=False):
         selected.append(indices[uid])
         held.append(example)
         texts.add(row["text"])
-        if len(held) == 1000:
+        if fresh is None and len(held) == 1000:
             break
-    if len(held) != 1000:
+    if fresh is None and len(held) != 1000:
         raise RuntimeError("Insufficient scorable documents")
     digest = hashlib.sha256(",".join(map(str, selected)).encode()).hexdigest()
-    return {"original": original, "heldout": held}, {
+    groups = (
+        {"original": original, "heldout": held} if fresh is None else {"expanded": held}
+    )
+    return groups, {
         "skipped": dict(skipped),
         "row_index_sha256": digest,
     }

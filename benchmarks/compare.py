@@ -12,7 +12,8 @@ from pathlib import Path
 from statistics import median
 
 from corpus import DATA, DIRECT, clean_texts, load
-from metrics import delta_ci, score, timing
+from expanded import panels as expanded_panels
+from metrics import delta_ci, f1_intervals, score, timing
 
 HERE = Path(__file__).resolve().parent
 SYSTEMS = ["stable", "balanced", "presidio", "high_recall", "scrubadub", "structured"]
@@ -28,13 +29,21 @@ def run_worker(python, system, texts):
     return json.loads(run.stdout)
 
 
-def compare(baseline, smoke):
-    rows, texts, metadata, sets = {}, {}, {}, {}
+def initial_panels(smoke):
     for name, (repo, revision, checksum) in DATA.items():
         groups, selection = load(name, smoke=smoke)
-        metadata[name] = dict(
-            repo=repo, revision=revision, sha256=checksum, **selection
+        yield (
+            name,
+            dict(repo=repo, revision=revision, sha256=checksum, **selection),
+            groups,
         )
+
+
+def compare(baseline, smoke, expanded=False):
+    rows, texts, metadata, sets = {}, {}, {}, {}
+    panels = expanded_panels if expanded else initial_panels
+    for name, source, groups in panels(smoke):
+        metadata[name] = source
         for split, examples in groups.items():
             key = f"{name}_{split}"
             rows[key] = examples
@@ -45,6 +54,7 @@ def compare(baseline, smoke):
                 "gold": sum(len(g) for _, g in examples),
                 "results": {},
             }
+            print(f"{key}: {len(examples):,} documents", flush=True)
     texts["clean"] = clean_texts()
     systems = {}
     document_counts = {}
@@ -98,15 +108,33 @@ def compare(baseline, smoke):
                 timing_runs[pair].append(raw["ns"])
                 if run == 0:
                     stats, doc_counts = score(rows[key], spans)
+                    if expanded:
+                        stats["unlabeled_changed"] = sum(
+                            not gold and bool(matches)
+                            for (_, gold), matches in zip(rows[key], spans, strict=True)
+                        )
                     sets[key]["results"][system] = stats
                     document_counts[pair] = doc_counts
                     print(
                         f"  {key}: coverage {stats['full_recall']:.1%}, F1 {stats['f1']:.1%}, extra {stats['extra_rate']:.2%}",
                         flush=True,
                     )
+    if expanded:
+        report["pooled_timing"] = {}
+        report["pooled_uncertainty"] = f1_intervals(document_counts, sets, systems)
     for system, info in systems.items():
         info["first_ms"] = median(info["first_ms_by_run"])
         info["resident_mib"] = median(info["resident_mib_by_run"])
+        if expanded:
+            # Percentiles must use all single-document latencies. Averaging
+            # p95s across datasets does not recover the combined p95.
+            report["pooled_timing"][system] = timing(
+                [
+                    [ns for key in sets for ns in timing_runs[key, system][run]]
+                    for run in range(passes)
+                ],
+                sum(panel["characters"] for panel in sets.values()),
+            )
         for key, panel in sets.items():
             stats = panel["results"][system]
             stats.update(timing(timing_runs[key, system], panel["characters"]))
@@ -121,14 +149,21 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--baseline-python", required=True, type=Path)
     parser.add_argument(
+        "--expanded",
+        action="store_true",
+        help="Run the separate six-corpus evaluation.",
+    )
+    parser.add_argument(
         "--smoke",
         action="store_true",
         help="Check the first 30 rows only. Does not write a report.",
     )
     args = parser.parse_args()
-    results = compare(args.baseline_python, args.smoke)
+    results = compare(args.baseline_python, args.smoke, args.expanded)
     if not args.smoke:
-        output = HERE / "results-v0.2.0.json"
+        output = HERE / (
+            "results-expanded-v0.2.0.json" if args.expanded else "results-v0.2.0.json"
+        )
         output.write_text(
             json.dumps(results, indent=2, allow_nan=False) + "\n", encoding="utf-8"
         )

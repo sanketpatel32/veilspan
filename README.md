@@ -1,8 +1,8 @@
 # Veilspan
 
-[Interactive benchmarks](https://sanketpatel32.github.io/veilspan/#benchmarks) · [PyPI package](https://pypi.org/project/veilspan/) · [Quickstart](https://sanketpatel32.github.io/veilspan/#install)
+[Interactive leaderboard](https://sanketpatel32.github.io/veilspan/#benchmarks) · [Mode guide](https://sanketpatel32.github.io/veilspan/#modes) · [PyPI package](https://pypi.org/project/veilspan/) · [Quickstart](https://sanketpatel32.github.io/veilspan/#install) · [llms.txt](https://sanketpatel32.github.io/veilspan/llms.txt)
 
-**0.1.0 is the current release.** The [0.2.0 preview report](benchmarks/README.md) compares an unreleased build with 0.1.0, Microsoft Presidio and scrubadub on 3,000 synthetic documents. The examples below use the stable package.
+**0.1.0 is the current release.** The examples below use that version. Balanced, High Recall and Structured are three modes of the unreleased Veilspan v0.2.0 preview. The [benchmark report](benchmarks/README.md) compares them with the released package, Microsoft Presidio and scrubadub on 15,752 English documents from six datasets.
 
 Mask personal information locally, send only the text you've reviewed, and restore placeholders in a reply. Veilspan is an independent Python wrapper powered by [Desert Ant Labs](https://desertant.com). It uses the official CLI for detection and keeps the mapping in your Python process.
 
@@ -40,18 +40,15 @@ Filtering leaves other categories visible. The CLI applies a default neural conf
 
 ## How often does it miss sensitive information?
 
-Across 1,000 synthetic English documents, Veilspan had the highest exact-span F1 of the three configurations tested. Presidio covered more annotated values. For example, on Gretel, Veilspan fully masked all 110 annotated emails but **none of 271 medical record numbers**. The datasets include categories beyond the model's scope.
+We compared the [three released configurations](https://sanketpatel32.github.io/veilspan/?sample=expanded&released=1#benchmarks) across 81,100 labeled values. Exact F1 rewards correct boundaries. Document miss rate counts documents with any labeled character left visible, among documents with at least one target value.
 
-| Test set | Detector | Exact F1 | Fully masked | Median time |
-| --- | --- | ---: | ---: | ---: |
-| Gretel | Veilspan | 50.3% | 38.8% | 13.44 ms |
-| | Presidio + spaCy small | 46.2% | 64.7% | 9.37 ms |
-| | scrubadub | 22.0% | 13.0% | 0.21 ms |
-| Nemotron | Veilspan | 55.6% | 44.0% | 20.33 ms |
-| | Presidio + spaCy small | 52.2% | 66.3% | 18.64 ms |
-| | scrubadub | 17.4% | 12.3% | 0.45 ms |
+| Released tool | Exact F1 | Precision | Recall | Doc miss rate | Docs/s |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Veilspan 0.1.0 | **42.64%** | 50.50% | 36.89% | 96.03% | 19.6 |
+| Presidio + spaCy small | 41.85% | 36.48% | **49.07%** | **85.43%** | 25.8 |
+| scrubadub | 18.82% | **68.28%** | 10.91% | 99.59% | **1,235.9** |
 
-[Full results, dataset credits and reproduction steps](https://github.com/sanketpatel32/veilspan/tree/v0.1.0/benchmarks) include precision, recall, p95 latency and per-category coverage. These are sample results from one machine. Review output before sharing anything sensitive.
+These measurements reflect a specific mix of documents and three warm runs on one Windows PC. Check the [results by dataset](benchmarks/README.md#results-by-dataset) or [download the CSV](benchmarks/results-expanded-v0.2.0.csv). Review every output before sharing it. The [original v0.1.0 report](https://github.com/sanketpatel32/veilspan/tree/v0.1.0/benchmarks) remains available.
 
 ## License and privacy
 

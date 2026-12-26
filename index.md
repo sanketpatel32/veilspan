@@ -70,6 +70,12 @@ Balanced, High Recall and Structured are three settings of Veilspan. Presidio an
 
 The [mode guide](https://sanketpatel32.github.io/veilspan/#modes) shows measured speeds and how all three modes handle the same example. In the preview, a model-backed call can download the official CLI if absent on a supported host. The CLI caches its own Redact model. High Recall needs an optional Python extra and can fetch the English model on first use. Structured needs no model or network. None of these preview setup changes applies to PyPI v0.1.0.
 
+## Reading the benchmark
+
+The expanded evaluation scores 15,752 distinct English documents and 81,100 labeled values from Gretel, Nemotron, Gretel Finance, Ylemis India, Mozilla and Tamarillo. For each configuration, we measured three passes after warm-up. The [released versions](https://sanketpatel32.github.io/veilspan/?sample=expanded&released=1#benchmarks) filter excludes the three preview modes.
+
+Exact F1 requires both ends of a labeled value to match. Check document miss rate and extra masking as well. A short chat message and a long financial document can take very different amounts of time to process. Compare speed on the same workload. The [CSV](https://sanketpatel32.github.io/veilspan/benchmarks/results-expanded-v0.2.0.csv) includes per-dataset and combined measurements. The [JSON](https://sanketpatel32.github.io/veilspan/benchmarks/results-expanded-v0.2.0.json) also includes per-field counts, per-pass rates and confidence intervals.
+
 ## Limits and licensing
 
 This is reversible masking. Detectors can miss sensitive values or hide useful text. See the [benchmark report](https://sanketpatel32.github.io/veilspan/benchmarks/README.md) for results by dataset and version. The 0.2.0 modes, industry profiles and batch API are preview measurements only.

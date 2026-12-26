@@ -674,6 +674,32 @@ summary {
   background: var(--surface);
   overflow: clip;
 }
+#workload {
+  display: grid;
+  gap: 5px;
+  color: var(--sub);
+  font-size: 0.84rem;
+  font-weight: 540;
+  min-inline-size: 192px;
+}
+#workload select {
+  color: var(--ink);
+}
+#study-warning {
+  padding-block: 6px 14px;
+  font-size: 0.94rem;
+}
+.report-links {
+  display: flex;
+  gap: 2px 22px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+@media (max-width: 890px) {
+  .report-links {
+    justify-content: flex-start;
+  }
+}
 .mode-input {
   padding: 19px 24px;
   display: flex;
@@ -746,6 +772,10 @@ summary {
 }
 .modes .mode-speed strong {
   font: 580 0.92rem/1.7 var(--mono);
+  white-space: nowrap;
+}
+.modes .mode-speed small {
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 .mode-setup {
@@ -875,8 +905,7 @@ summary {
   height: 17px;
   margin: 0;
 }
-select,
-.switch {
+select {
   border: 1px solid var(--stroke);
   background: var(--surface);
   color: var(--ink);
@@ -1108,9 +1137,86 @@ table small {
   font-size: 0.93rem;
   padding-block: 17px;
 }
+#dataset-summary {
+  container-type: inline-size;
+}
+.winners {
+  margin-block-end: 20px;
+  font-size: 0.9rem;
+}
+.winners td,
+.winners th {
+  text-align: start;
+  vertical-align: top;
+}
+.winners button {
+  display: block;
+  text-align: start;
+  min-height: 24px;
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: var(--stroke);
+  text-underline-offset: 0.22em;
+}
+.winners td span {
+  display: none;
+}
+.winners td small {
+  color: var(--sub);
+  font: 500 0.84rem/1.6 var(--mono);
+}
+@container (max-width:780px) {
+  .winners,
+  .winners tbody {
+    display: block;
+  }
+  .winners thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .winners tr {
+    display: grid;
+    gap: 10px;
+    padding-block: 16px;
+    border-top: 1px solid var(--line);
+  }
+  .winners tbody th,
+  .winners tbody td {
+    display: flex;
+    gap: 8px;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    padding: 0;
+    border: 0;
+  }
+  .winners td span {
+    display: block;
+    min-inline-size: 56px;
+    font-size: 0.83rem;
+    color: var(--sub);
+  }
+  .winners td strong {
+    font-size: 0.85rem;
+    margin-inline-end: auto;
+  }
+}
+@container (max-width:340px) {
+  .winners tbody td {
+    display: grid;
+    grid-template-columns: 60px minmax(0, 1fr);
+    gap: 0 6px;
+  }
+  .winners tbody td small {
+    grid-column: 2;
+  }
+}
 #controls {
   display: grid;
-  grid-template-columns: auto 1fr 1.35fr 1.35fr;
+  grid-template-columns: 1fr 1fr 1.25fr 1.5fr;
   gap: 15px;
   padding: 22px 26px 0;
 }
@@ -1122,7 +1228,6 @@ legend {
 #controls > label {
   min-width: 0;
 }
-.switch,
 #controls select {
   display: flex;
   gap: 12px;
@@ -1132,16 +1237,6 @@ legend {
 input {
   accent-color: var(--accent);
 }
-.switch label {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  min-height: 36px;
-}
-.switch input {
-  margin: 0;
-}
-.switch label:has(:disabled),
 select:disabled {
   cursor: default;
   opacity: 0.65;
@@ -1479,10 +1574,6 @@ details[open] > summary .icon {
   #controls {
     grid-template-columns: 1fr 1fr;
   }
-  .switch label {
-    flex: 1;
-    justify-content: center;
-  }
   #rankings th:first-child {
     box-shadow: 1px 0 var(--line);
     padding-left: 16px;
@@ -1620,6 +1711,10 @@ details[open] > summary .icon {
     align-items: flex-start;
     gap: 8px;
     margin-bottom: 18px;
+  }
+  #workload {
+    width: 100%;
+    margin-top: 12px;
   }
   .rank-filters {
     width: 100%;
@@ -1977,9 +2072,6 @@ details[open] > summary .icon {
   #controls {
     grid-template-columns: 1fr;
   }
-  .rank-filters label:first-child {
-    flex: 1.14;
-  }
   .segmented label {
     font-size: 0.84rem;
   }
@@ -2025,11 +2117,9 @@ details[open] > summary .icon {
   .pane:first-child {
     padding-inline: 14px;
   }
-  .rank-filters label:first-child {
-    flex: 1.4;
-  }
-  .rank-filters select {
-    font-size: 0.87rem;
+  .rank-filters {
+    flex-direction: column;
+    align-items: stretch;
   }
   #report {
     padding: 14px;

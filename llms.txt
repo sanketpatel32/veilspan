@@ -30,7 +30,9 @@ Version 0.2.0 is an unreleased preview. Balanced, High Recall and Structured are
 
 - [Which Veilspan mode to use, example outputs and measured speeds](https://sanketpatel32.github.io/veilspan/#modes)
 - [Methods, sample selection and limitations](https://sanketpatel32.github.io/veilspan/benchmarks/README.md)
-- [Machine-readable measurements for stable and preview builds](https://sanketpatel32.github.io/veilspan/benchmarks/results-v0.2.0.json)
+- [Expanded study of 15,752 distinct English documents across six datasets](https://sanketpatel32.github.io/veilspan/benchmarks/results-expanded-v0.2.0.json)
+- [Spreadsheet of F1, recall, exposure, throughput and latency by workload](https://sanketpatel32.github.io/veilspan/benchmarks/results-expanded-v0.2.0.csv)
+- [Earlier study of 3,000 documents from Gretel and Nemotron](https://sanketpatel32.github.io/veilspan/benchmarks/results-v0.2.0.json)
 - [Interactive comparison](https://sanketpatel32.github.io/veilspan/#benchmarks)
 
 ## Licenses

@@ -10,21 +10,21 @@
   <link rel="alternate" href="index.md" type="text/markdown" title="Veilspan in Markdown">
   <link rel="icon" href="site/mark.svg">
   <link rel="preload" href="site/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="site/style.css?v=4">
+  <link rel="stylesheet" href="site/style.css?v=5">
   <script>
     if (matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.dataset.theme="dark"
     try { const t = localStorage.getItem("veilspan-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t } catch {}
   </script>
   <script src="site/examples.js?v=3" defer></script>
-  <script src="site/leaderboard.js?v=4" defer></script>
-  <script src="site/app.js?v=4" defer></script>
+  <script src="site/leaderboard.js?v=5" defer></script>
+  <script src="site/app.js?v=5" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="mast">
   <div class="wrap mast-inner">
     <a class="brand" href="./"><img width="33" height="33" src="site/mark.svg" alt="">Veilspan</a>
-    <a class="version" href="https://pypi.org/project/veilspan/0.1.0/" aria-label="Veilspan 0.1.0 on PyPI">v0.1.0</a>
+    <a class="version" href="https://pypi.org/project/veilspan/0.1.0/" aria-label="Veilspan v0.1.0 on PyPI">v0.1.0</a>
     <nav aria-label="Main" id="navigation">
       <a href="#examples">Examples</a>
       <a href="#modes">Modes</a>
@@ -79,7 +79,7 @@
           <div class="code-header"><span id="file-label">support.py</span>
             <button type="button" class="copy quiet" data-copy="sample-code" aria-label="Copy example code"><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#copy"/></svg><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#check"/></svg><span>Copy</span></button>
           </div>
-          <pre tabindex="0" aria-label="Python for the selected example"><code id="sample-code"></code></pre>
+          <pre role="group" tabindex="0" aria-label="Python for the selected example"><code id="sample-code"></code></pre>
         </div>
         <div class="demo-foot">
           <div class="demo-info"><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#lock"/></svg><span id="state">3 values masked</span><span class="sample-tag">Fixed example</span></div>
@@ -96,7 +96,9 @@
           <h2>Choose a Veilspan mode</h2>
           <p>All three modes belong to the <strong>v0.2.0 preview</strong>. The current PyPI release, v0.1.0, uses the Desert Ant detector on its own.</p>
         </div>
-        <a class="quiet" href="#benchmarks">Compare all tools <svg class="icon" aria-hidden="true"><use href="site/icons.svg#arrow"/></svg></a>
+        <label id="workload" for="mode-dataset" hidden>Show speeds for
+          <select id="mode-dataset" aria-describedby="mode-method"></select>
+        </label>
       </div>
       <div class="mode-comparison">
         <p class="mode-input"><span>Sample input</span> Maya Chen from Acme Corp sent an email to maya@example.org.</p>
@@ -113,24 +115,24 @@
               <th scope="row">Balanced<small>Default</small></th>
               <td><strong>Support tickets and email</strong>Start here for mixed text. The Desert Ant model finds names and addresses. Local rules add dates and IDs.</td>
               <td class="tokens"><mark>[GIVEN_NAME_1]</mark> <mark>[SURNAME_1]</mark> from Acme Corp sent an email to <mark>[EMAIL_1]</mark>.</td>
-              <td class="mode-speed"><strong>48.5 docs/s</strong><small>20.61 ms/doc</small></td>
+              <td class="mode-speed"><strong>17.6 docs/s</strong><small>Median 33.909 ms</small><small>P95 155.072 ms</small></td>
             </tr>
             <tr id="mode-high_recall">
               <th scope="row">High Recall<small>Extra detection</small></th>
               <td><strong>English text for human review</strong>Use when a miss costs more than an extra mask. Adds Microsoft Presidio to Balanced. It can hide useful context.</td>
               <td class="tokens"><mark>[PERSON_1]</mark> from <mark>[ORG_1]</mark> sent an email to <mark>[EMAIL_1]</mark>.</td>
-              <td class="mode-speed"><strong>32.1 docs/s</strong><small>31.13 ms/doc</small></td>
+              <td class="mode-speed"><strong>15.2 docs/s</strong><small>Median 42.554 ms</small><small>P95 184.801 ms</small></td>
             </tr>
             <tr id="mode-structured">
               <th scope="row">Structured<small>Rules only</small></th>
-              <td><strong>Logs and predictable fields</strong>Use for known formats like emails, IPs and labeled IDs. Runs without a model. Names can stay visible.</td>
+              <td><strong>Logs and predictable fields</strong>Use for emails, IPs and labeled IDs without loading a model. Names and credentials can stay visible.</td>
               <td class="tokens">Maya Chen from Acme Corp sent an email to <mark>[EMAIL_1]</mark>.</td>
-              <td class="mode-speed"><strong>3,655.3 docs/s</strong><small>0.27 ms/doc</small></td>
+              <td class="mode-speed"><strong>1,746.6 docs/s</strong><small>Median 0.276 ms</small><small>P95 1.854 ms</small></td>
             </tr>
           </tbody>
         </table>
       </div>
-      <p class="limitation" id="mode-method">Speeds use 2,000 held-out Gretel and Nemotron documents on one Windows PC. We show the median throughput of three warm runs and the corresponding mean time per document. The example above shows actual results on one fixed sentence.</p>
+      <p class="limitation" id="mode-method" role="status">15,752 documents averaging 638 characters. Speeds use three warm runs on one Windows PC. Half the documents finished within the median time and 95% within the P95 time.</p>
       <details class="mode-setup">
         <summary>How do I select a mode in Python? <svg class="icon" aria-hidden="true"><use href="site/icons.svg#fold"/></svg></summary>
         <p>These calls require the unreleased v0.2.0 package. For the version available today, follow the <a href="#install">v0.1.0 quickstart</a>.</p>
@@ -138,7 +140,7 @@
           <div class="code-header"><span>modes.py · v0.2.0 preview</span>
             <button class="copy quiet" data-copy="modes-code" aria-label="Copy preview mode examples" type="button" hidden><svg class="icon" aria-hidden="true"><use href="site/icons.svg#copy"/></svg><svg class="icon" aria-hidden="true"><use href="site/icons.svg#check"/></svg><span>Copy</span></button>
           </div>
-          <pre tabindex="0" aria-label="Python examples for all three preview modes"><code id="modes-code"><b>from</b> veilspan <b>import</b> Redact, RedactionOptions, redact_structured
+          <pre role="group" tabindex="0" aria-label="Python examples for all three preview modes"><code id="modes-code"><b>from</b> veilspan <b>import</b> Redact, RedactionOptions, redact_structured
 
 text = <i>"Maya Chen from Acme Corp sent an email to maya@example.org."</i>
 
@@ -162,9 +164,13 @@ print(redact_structured(text).redacted_text)
     <div class="wrap">
       <div class="section-head">
         <div><h2>Redaction leaderboard</h2>
-          <p>Compare Veilspan v0.1.0 and its <a href="#modes">three preview modes</a> with Microsoft Presidio and scrubadub. The default ranks exact F1 on 2,000 held-out documents from a 3,000-document study.</p></div>
-        <a class="quiet" href="https://github.com/sanketpatel32/veilspan/tree/main/benchmarks">Read the method <svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#external"/></svg></a>
+          <p>Compare Veilspan v0.1.0 and its <a href="#modes">three preview modes</a> with Microsoft Presidio and scrubadub. The expanded test covers 15,752 English documents across six datasets, with 81,100 labeled values.</p></div>
+        <div class="report-links">
+          <a class="quiet" href="https://github.com/sanketpatel32/veilspan/tree/main/benchmarks">Read the method <svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#external"/></svg></a>
+          <a class="quiet" download href="benchmarks/results-expanded-v0.2.0.csv"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#download"/></svg>All datasets CSV</a>
+        </div>
       </div>
+      <p id="study-warning" role="status" hidden></p>
       <div class="explorer">
         <div id="views" hidden>
           <div class="segmented" role="radiogroup" aria-label="Benchmark view">
@@ -173,15 +179,8 @@ print(redact_structured(text).redacted_text)
           </div>
           <label class="release-filter" for="released-only"><input id="released-only" type="checkbox">Released only</label>
           <div class="rank-filters" id="rank-filters">
-            <label><span class="sr-only">Leaderboard dataset</span><select id="rank-dataset">
-              <option value="both">Both datasets</option>
-              <option value="gretel">Gretel</option>
-              <option value="nemotron">Nemotron</option>
-            </select></label>
-            <label><span class="sr-only">Leaderboard sample</span><select id="rank-split">
-              <option value="heldout">Held out</option>
-              <option value="original">Original</option>
-            </select></label>
+            <label for="rank-split"><span class="sr-only">Leaderboard sample</span><select id="rank-split"></select></label>
+            <label for="rank-dataset"><span class="sr-only">Leaderboard dataset</span><select id="rank-dataset"></select></label>
           </div>
         </div>
         <div id="leaderboard" hidden>
@@ -202,33 +201,35 @@ print(redact_structured(text).redacted_text)
             <div class="links">
               <a id="rank-share" data-share><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#link"/></svg>Copy link</a>
               <a id="rank-csv"><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#download"/></svg>CSV</a>
-              <a download href="benchmarks/results-v0.2.0.json"><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#download"/></svg>JSON</a>
+              <a download id="rank-json" href="benchmarks/results-expanded-v0.2.0.json"><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#download"/></svg>JSON</a>
             </div>
           </div>
+          <details class="how-scored" id="dataset-summary">
+            <summary>Who wins on each dataset? <svg class="icon" aria-hidden="true"><use href="site/icons.svg#fold"/></svg></summary>
+            <p id="winners-info"></p>
+            <table class="winners">
+              <caption class="sr-only">Best observed F1, recall and speed per dataset</caption>
+              <thead><tr>
+                <th scope="col">Dataset</th><th scope="col">Best F1</th>
+                <th scope="col">Best recall</th><th scope="col">Fastest</th>
+              </tr></thead>
+              <tbody id="dataset-winners"></tbody>
+            </table>
+          </details>
           <details class="how-scored">
             <summary>How are winners decided? <svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#fold"/></svg></summary>
             <p>Each column marks the best measured result among the visible configurations. Select a column to rank by that metric. Use Released only to exclude the three Veilspan 0.2 preview modes.</p>
-            <p>Precision measures how often a flagged span matches a labeled value exactly. Recall measures how many labeled values the detector found with both boundaries correct. F1 balances the two. We pool the counts across datasets, ignoring category names.</p>
+            <p>Precision measures how often a flagged span matches a labeled value exactly. Recall measures how many labeled values the detector found with both boundaries correct. F1 balances the two. We pool counts and ignore category names, so datasets with more labeled values carry more weight.</p>
+            <p>The expanded test uses fresh documents. Earlier holdout and Original sample reproduce the previous two-dataset study. The samples have different text lengths and label policies, so compare tools within the same sample.</p>
             <p>Higher is better for F1, precision, recall and documents per second. Lower is better for memory and the document miss rate. A document counts as a miss if any part of a labeled value remains visible, even a space.</p>
             <p>Speed and memory are medians from three runs on one Windows PC. Choose Metric charts for individual fields, latency percentiles and partial misses. <a href="#modes">Compare the Veilspan modes</a>.</p>
           </details>
         </div>
         <div id="charts">
           <form id="controls" aria-label="Benchmark filters" hidden>
-            <fieldset>
-              <legend>Test dataset</legend>
-              <div class="switch">
-                <label><input type="radio" name="dataset" value="gretel" id="gretel" checked>Gretel</label>
-                <label><input type="radio" name="dataset" value="nemotron" id="nemotron">Nemotron</label>
-              </div>
-            </fieldset>
-            <label>Sample
-              <select id="split">
-                <option value="heldout">Held out · 1,000</option>
-                <option value="original">Original · 500</option>
-              </select>
-            </label>
-            <label>Metric
+            <label for="split">Sample<select id="split"></select></label>
+            <label for="dataset">Test dataset<select name="dataset" id="dataset"></select></label>
+            <label for="metric">Metric
               <select id="metric">
                 <optgroup label="What stays private">
                   <option value="full_recall">Full coverage</option>
@@ -236,6 +237,7 @@ print(redact_structured(text).redacted_text)
                   <option value="leak_rate">Documents with misses</option>
                   <option value="exposed_rate">Exposed characters</option>
                   <option value="extra_rate">Extra masking</option>
+                  <option value="unlabeled_rate" id="unlabeled-option">Masking without labels</option>
                 </optgroup>
                 <optgroup label="Exact matches">
                   <option value="f1" selected>Exact F1 score</option>
@@ -252,11 +254,11 @@ print(redact_structured(text).redacted_text)
                 <optgroup label="Separate checks">
                   <option value="first_ms">First result</option>
                   <option value="resident_mib">Memory in use</option>
-                  <option value="clean_changed">False alarms</option>
+                  <option value="clean_changed">False alarms on controls</option>
                 </optgroup>
               </select>
             </label>
-            <label>Data type
+            <label for="category">Data type
               <select id="category" aria-describedby="hint"><option value="">All categories</option></select>
             </label>
           </form>
@@ -267,7 +269,7 @@ print(redact_structured(text).redacted_text)
             <span id="hint" hidden></span>
             <a id="share" data-share hidden><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#link"/></svg>Copy link</a>
             <a id="csv" hidden><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#download"/></svg>CSV</a>
-            <a download href="benchmarks/results-v0.2.0.json"><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#download"/></svg>JSON</a>
+            <a id="chart-json" download href="benchmarks/results-expanded-v0.2.0.json"><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#download"/></svg>JSON</a>
           </div>
           <details id="gaps" hidden>
             <summary>Which fields did Veilspan Balanced miss most often? <svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#fold"/></svg></summary>
@@ -276,7 +278,7 @@ print(redact_structured(text).redacted_text)
           </details>
         </div>
       </div>
-      <p class="limitation"><strong>Check each document.</strong> Veilspan High Recall left at least one annotated character exposed in 44.9% of held-out Gretel documents and 74.5% of Nemotron documents. This includes spaces and categories outside the detectors’ scope.</p>
+      <p class="limitation"><strong>Review every document.</strong> On the expanded test, even Veilspan High Recall left at least one labeled character visible in 9,774 of 14,320 documents containing target values (68.25%). This includes whitespace. Balanced and Structured missed all 89 labeled API keys on Tamarillo. <a href="https://github.com/sanketpatel32/veilspan/tree/main/benchmarks#where-to-check-the-output">See which fields were missed</a>.</p>
     </div>
   </section>
 
@@ -295,7 +297,7 @@ print(redact_structured(text).redacted_text)
           <div class="code-header"><span>quickstart.py</span>
             <button class="copy quiet" data-copy="quick-code" aria-label="Copy quickstart code" type="button" hidden><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#copy"/></svg><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#check"/></svg><span>Copy</span></button>
           </div>
-          <pre tabindex="0" aria-label="Python quickstart"><code id="quick-code"><b>from</b> veilspan <b>import</b> Redact
+          <pre role="group" tabindex="0" aria-label="Python quickstart"><code id="quick-code"><b>from</b> veilspan <b>import</b> Redact
 
 <b>with</b> Redact() <b>as</b> client:
     result = client.redaction(
@@ -334,6 +336,7 @@ print(redact_structured(text).redacted_text)
           <summary>What’s in the v0.2.0 preview? <svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#fold"/></svg></summary>
           <p>v0.1.0 is the published release. The preview adds <a href="#modes">three detection modes</a>. In the preview, installing Veilspan is the only install step for Balanced and Structured. High Recall uses the <code>high-recall</code> extra.</p>
           <p>On Windows x64, Apple Silicon and compatible Linux x64 or ARM64 hosts, the preview checks for an existing CLI before fetching a verified copy from Desert Ant Labs. The first model run can download 19–64 MB for the CLI and about 25 MB of weights. High Recall can add a 13 MB English model. The <a href="https://license.desertant.com/terms">publisher’s terms and license checks</a> still apply.</p>
+          <p>With a preview build installed, the optional <code>python -m veilspan setup</code> command prepares the cache using a synthetic email. Add <code>--high-recall</code> to prepare both detectors. Structured works without any downloads.</p>
           <p>The <a href="https://github.com/sanketpatel32/veilspan/tree/main/benchmarks#industry-profiles">healthcare and finance profiles</a> recognize additional labeled fields. These fixed examples show the preview output.</p>
           <dl class="preview-samples">
             <div><dt>Healthcare</dt><dd>Patient ID: <del>QZ-12901</del> <code>[PATIENT_ID_1]</code></dd></div>

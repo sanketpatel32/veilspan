@@ -1,14 +1,17 @@
 // Shares display helpers with app.js. Only the six measured configurations participate.
-function poolResults(samples, memory) {
-  const sum = (key) => samples.reduce((n, s) => n + s.results[key], 0)
+function passRates(samples) {
   const documents = samples.reduce((n, s) => n + s.documents, 0)
   // Reconstruct the elapsed time for each pass before taking the median.
-  const speeds = samples[0].results.docs_s_by_run
+  return samples[0].results.docs_s_by_run
     .map((_, i) => {
       const seconds = samples.reduce((n, s) => n + s.documents / s.results.docs_s_by_run[i], 0)
       return documents / seconds
     })
     .sort((a, b) => a - b)
+}
+
+function poolResults(samples, memory, speeds = passRates(samples)) {
+  const sum = (key) => samples.reduce((n, s) => n + s.results[key], 0)
   return {
     f1: (2 * sum("exact")) / (sum("gold") + sum("predicted")),
     precision: sum("exact") / sum("predicted"),
@@ -19,7 +22,7 @@ function poolResults(samples, memory) {
   }
 }
 
-function enableScores(data) {
+function enableScores() {
   const columns = {
     f1: ["F1", "Exact F1 balances precision and recall. A match needs both boundaries correct."],
     precision: ["Precision", metrics.precision],
@@ -27,7 +30,7 @@ function enableScores(data) {
     leak_rate: ["Doc miss rate", metrics.leak_rate],
     docs_s: [
       "Docs/s",
-      "Median throughput across three runs after warm-up. The structured mode uses rules alone.",
+      "Documents per second, measured one at a time after warm-up. Downloads and setup are excluded.",
     ],
     resident_mib: ["Memory", metrics.resident_mib],
   }
@@ -38,9 +41,7 @@ function enableScores(data) {
   const tbody = table.tBodies[0]
   const headers = table.tHead.rows[0]
   const query = new URL(location.href).searchParams
-  if (["both", "gretel", "nemotron"].includes(query.get("dataset")))
-    field.value = query.get("dataset")
-  if (query.get("sample") === "original") sample.value = "original"
+  datasetOptions(field, sample.value, query.get("dataset"), true)
   let key = Object.hasOwn(columns, query.get("sort")) ? query.get("sort") : "f1"
   let reverse = query.get("reverse") === "1"
   const allRows = Object.keys(systems).map((id) => {
@@ -70,7 +71,7 @@ function enableScores(data) {
     return (value * 100).toFixed(2) + "%"
   }
 
-  let rows, documents
+  let rows, documents, annotations, characters
   function sortRows() {
     choose.value = key
     const sign = higher.has(key) ? -1 : 1
@@ -84,7 +85,16 @@ function enableScores(data) {
     }
     const order = reverse ? [...bestFirst].reverse() : bestFirst
     const matrix = [
-      ["rank", "configuration", "version", "dataset", "sample", ...Object.keys(columns)],
+      [
+        "rank",
+        "configuration",
+        "version",
+        "dataset",
+        "sample",
+        ...Object.keys(columns),
+        "min_docs_s",
+        "max_docs_s",
+      ],
     ]
     for (const entry of order) {
       const { id, position, row, scores } = entry
@@ -94,7 +104,14 @@ function enableScores(data) {
       row.classList.toggle("first", rank === 1)
       for (const k of Object.keys(columns)) entry.cells[k].classList.toggle("sorted", k === key)
       tbody.append(row)
-      matrix.push([rank, ...systems[id], field.value, sample.value, ...Object.values(scores)])
+      matrix.push([
+        rank,
+        ...systems[id],
+        field.value,
+        sample.value,
+        ...Object.values(scores),
+        ...entry.range,
+      ])
     }
     const metricName = columns[key][0]
     const leaders = bestFirst.filter((item) => item.scores[key] === winner.scores[key])
@@ -113,8 +130,27 @@ function enableScores(data) {
       " ",
       detail,
     )
+    let explanation = columns[key][1] + (sign < 0 ? " Higher is better." : " Lower is better.")
+    if (key === "f1") {
+      explanation += " Scored on " + number(annotations) + " labeled values."
+      if (field.value === "all") {
+        const bounds = reports.expanded.pooled_uncertainty[winner.id].f1_ci
+        explanation +=
+          " The winner’s 95% bootstrap interval is " +
+          bounds.map((v) => scoreText("f1", v)).join(" to ") +
+          "."
+      }
+    }
+    if (key === "docs_s") {
+      explanation +=
+        " Average input length was " + number(Math.round(characters / documents)) + " characters."
+      explanation +=
+        " The fastest configuration ranged from " +
+        winner.range.map((rate) => scoreText("docs_s", rate)).join(" to ") +
+        " docs/s."
+    }
     $("definition").textContent =
-      columns[key][1] + (sign < 0 ? " Higher is better." : " Lower is better.")
+      (combined(field.value) ? "" : workloads[field.value] + " ") + explanation
     const link = new URL(location.href)
     link.search = new URLSearchParams({ dataset: field.value, sample: sample.value, sort: key })
     if (releasedOnly.checked) link.searchParams.set("released", "1")
@@ -139,17 +175,62 @@ function enableScores(data) {
       ].join("-") + ".csv"
   }
 
+  function showWinners(data) {
+    const winners = $("dataset-winners")
+    winners.replaceChildren()
+    const source = Object.keys(data.datasets)
+    $("winners-info").textContent =
+      studyNames[sample.value] +
+      " · " +
+      (releasedOnly.checked ? "Released versions only. " : "Includes Veilspan preview modes. ") +
+      "Select a dataset to see all its scores."
+    for (const ds of source) {
+      const panel = data.sets[ds + "_" + sample.value]
+      const row = winners.insertRow()
+      const heading = node("th", "")
+      heading.scope = "row"
+      const button = node("button", datasets[ds])
+      button.type = "button"
+      button.onclick = () => {
+        field.value = ds
+        calculate()
+        field.focus()
+        field.scrollIntoView({ block: "center" })
+      }
+      heading.append(button, node("small", number(panel.documents) + " documents"))
+      row.append(heading)
+      for (const k of ["f1", "recall", "docs_s"]) {
+        const top = Math.max(...rows.map(({ id }) => panel.results[id][k]))
+        const names = rows
+          .filter(({ id }) => panel.results[id][k] === top)
+          .map(({ id }) => systems[id][0])
+        const cell = row.insertCell()
+        const label = node("span", k === "docs_s" ? "Fastest" : columns[k][0])
+        label.setAttribute("aria-hidden", "true")
+        const winner = node("strong", names.join(" & "))
+        const score = node("small", scoreText(k, top) + (k === "docs_s" ? " docs/s" : ""))
+        cell.append(label, winner, score)
+      }
+    }
+  }
+
   function calculate() {
-    const selected = field.value === "both" ? Object.keys(datasets) : [field.value]
+    const data = reports[sample.value]
+    const selected = combined(field.value) ? Object.keys(data.datasets) : [field.value]
     const panels = selected.map((ds) => data.sets[ds + "_" + sample.value])
     documents = panels.reduce((sum, panel) => sum + panel.documents, 0)
+    annotations = panels.reduce((sum, panel) => sum + panel.gold, 0)
+    characters = panels.reduce((sum, panel) => sum + panel.characters, 0)
+    $("rank-json").href = studyPath(sample.value)
     rows = allRows.filter((item) => visibleSystem(item.id))
     tbody.replaceChildren()
     for (const item of rows) {
       const samples = panels.map((panel) => {
         return { documents: panel.documents, results: panel.results[item.id] }
       })
-      item.scores = poolResults(samples, data.systems[item.id].resident_mib)
+      const rates = passRates(samples)
+      item.range = [rates[0], rates[rates.length - 1]]
+      item.scores = poolResults(samples, data.systems[item.id].resident_mib, rates)
     }
     for (const k of Object.keys(columns)) {
       const best = (higher.has(k) ? Math.max : Math.min)(...rows.map((item) => item.scores[k]))
@@ -166,6 +247,7 @@ function enableScores(data) {
       }
     }
     sortRows()
+    showWinners(data)
   }
 
   for (const [k, [label]] of Object.entries(columns)) {
@@ -194,7 +276,11 @@ function enableScores(data) {
     reverse = false
     sortRows()
   }
-  field.onchange = sample.onchange = calculate
+  field.onchange = calculate
+  sample.onchange = () => {
+    datasetOptions(field, sample.value, field.value, true)
+    calculate()
+  }
   releasedOnly.addEventListener("change", calculate)
   let previousDataset = dataset()
   let previousMetric = key
@@ -202,17 +288,19 @@ function enableScores(data) {
     $("leaderboard").hidden = $("rank-filters").hidden = chart
     $("charts").hidden = !chart
     if (sync && chart) {
-      if (field.value !== "both") $(field.value).checked = true
-      previousDataset = dataset()
       if (previousMetric !== key || Object.hasOwn(columns, metric.value)) {
         metric.value = key
         category.value = ""
       }
       split.value = sample.value
+      datasetOptions($("dataset"), split.value, combined(field.value) ? dataset() : field.value)
+      previousDataset = dataset()
       split.dispatchEvent(new Event("change", { bubbles: true }))
     } else if (sync) {
+      const keepCombined =
+        combined(field.value) && dataset() === previousDataset && sample.value === split.value
       sample.value = split.value
-      if (dataset() !== previousDataset || field.value !== "both") field.value = dataset()
+      datasetOptions(field, sample.value, keepCombined ? field.value : dataset(), true)
       if (Object.hasOwn(columns, metric.value) && key !== metric.value) {
         key = metric.value
         reverse = false
