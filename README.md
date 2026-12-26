@@ -17,6 +17,23 @@ No installation needed. Edit a [support ticket](https://sanketpatel32.github.io/
 
 The [playground](try/README.md) uses rules from the v0.2.0 preview. Your message stays in the browser. Use fictional data and check for missed names and other details before sharing.
 
+## How fast is redaction?
+
+We timed the complete Python call from a message to masked text. On **120 short messages**, the Structured preview was fastest. Among released tools, scrubadub was fastest and Microsoft Presidio found the most labeled values.
+
+| Tool | Messages/s | Median | P95 | Recall | Exact F1 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Veilspan Structured (preview) | **7,533.5** | **0.107 ms** | **0.344 ms** | 50.81% | 59.35% |
+| scrubadub 2.0.1 | 3,068.1 | 0.189 ms | 1.441 ms | 10.90% | 18.91% |
+| Microsoft Presidio + spaCy small | 114.4 | 8.122 ms | 20.648 ms | 48.49% | 38.60% |
+| Veilspan Balanced (preview) | 70.5 | 12.337 ms | 23.294 ms | 62.65% | **59.73%** |
+| Veilspan 0.1.0 | 60.8 | 13.867 ms | 30.478 ms | 31.55% | 34.92% |
+| Veilspan High Recall (preview) | 52.2 | 18.283 ms | 37.298 ms | **71.93%** | 53.73% |
+
+These are three warm passes on one Windows PC. Messages averaged 275 characters. P95 is the time 95% of calls finished within. Recall measures exact matches across 431 labels. High Recall found 310, compared with Structured’s 219. Browser and startup times can differ.
+
+[Sort the speed results](https://sanketpatel32.github.io/veilspan/benchmarks/?sample=short) · [Released tools only](https://sanketpatel32.github.io/veilspan/benchmarks/?sample=short&released=1) · [Test method and downloads](benchmarks/README.md#short-message-speed)
+
 ## Install
 
 [PyPI v0.1.0](https://pypi.org/project/veilspan/) is the current release. It uses the official Desert Ant CLI. The browser preview has a different API.
@@ -73,7 +90,7 @@ In our six-dataset study, Veilspan v0.1.0 had the highest exact F1 of the three 
 | Presidio + spaCy small | 41.85% | 36.48% | **49.07%** | **85.43%** | 25.8 |
 | scrubadub | 18.82% | **68.28%** | 10.91% | 99.59% | **1,235.9** |
 
-These measurements reflect a specific mix of documents and three warm runs on one Windows PC. Check the [results by dataset](benchmarks/README.md#results-by-dataset) or [download the CSV](benchmarks/results-expanded-v0.2.0.csv). Review every output before sharing it. The [original v0.1.0 report](https://github.com/sanketpatel32/veilspan/tree/v0.1.0/benchmarks) remains available.
+This older study included longer inputs. Presidio and scrubadub returned detection positions only. Use the [short-message comparison](#how-fast-is-redaction) above for complete masking times. Check the [results by dataset](benchmarks/README.md#results-by-dataset) or [download the CSV](benchmarks/results-expanded-v0.2.0.csv). Review every output before sharing it. The [original v0.1.0 report](https://github.com/sanketpatel32/veilspan/tree/v0.1.0/benchmarks) remains available.
 
 </details>
 

@@ -41,13 +41,16 @@ In the preview, personal ages are in the AGE category. Labeled means and medians
 
 ## Evaluation and limits
 
+- [Time to masked text in Python](https://sanketpatel32.github.io/veilspan/benchmarks/?sample=short) compares 120 short English messages across six sources. Median throughput over three warm passes was 7,533.5 messages/s for the Structured preview, 3,068.1 for scrubadub, 114.4 for Presidio with Anonymizer, 70.5 for Balanced, 60.8 for Veilspan v0.1.0 and 52.2 for High Recall. These are local Python timings. Browser and startup costs are excluded.
+- [Short-message rates, median and P95 latency, exact precision and recall](https://sanketpatel32.github.io/veilspan/benchmarks/short-text.csv)
+- [Short-message measurements, versions and source revisions](https://sanketpatel32.github.io/veilspan/benchmarks/short-text.json)
 - [Which Veilspan mode to use, example outputs and measured speeds](https://sanketpatel32.github.io/veilspan/benchmarks/#modes)
 - [Methods, sample selection and limitations](https://sanketpatel32.github.io/veilspan/benchmarks/README.md)
 - [Preview accuracy retest on the same 15,752 development documents, before the age review](https://sanketpatel32.github.io/veilspan/benchmarks/results-retest-v0.2.0.json)
 - [Retest accuracy and exposure by workload](https://sanketpatel32.github.io/veilspan/benchmarks/results-retest-v0.2.0.csv)
 - [Age example and review](https://sanketpatel32.github.io/veilspan/benchmarks/#ages)
 - [Age counts, exact scores and follow-up scope](https://sanketpatel32.github.io/veilspan/benchmarks/age-review-v0.2.0.json)
-- [Original three-run study across six datasets](https://sanketpatel32.github.io/veilspan/benchmarks/results-expanded-v0.2.0.json)
+- [Original three-run study across six datasets](https://sanketpatel32.github.io/veilspan/benchmarks/results-expanded-v0.2.0.json) timed detection positions for Presidio and scrubadub. Do not combine its rates with the short-message study.
 - [Spreadsheet of F1, recall, exposure, throughput and latency by workload](https://sanketpatel32.github.io/veilspan/benchmarks/results-expanded-v0.2.0.csv)
 - [Earlier study of 3,000 documents from Gretel and Nemotron](https://sanketpatel32.github.io/veilspan/benchmarks/results-v0.2.0.json)
 - [Interactive comparison](https://sanketpatel32.github.io/veilspan/benchmarks/)

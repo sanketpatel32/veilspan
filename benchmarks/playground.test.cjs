@@ -134,8 +134,12 @@ for (const [key, sample] of Object.entries(samples)) {
       reply,
       sample.draft.replace(/\[([A-Z_]+_\d+)\]/g, (_, k) => sample.values[k]),
     )
+    // The elapsed time can legitimately contain the digits of the sample age.
+    const { ms, ...payload } = value
+    assert.ok(Number.isFinite(ms) && ms >= 0)
+    assert.deepEqual(Object.keys(payload).sort(), ["counts", "parts", "tail"])
     for (const secret of Object.values(sample.values)) {
-      assert.ok(!JSON.stringify(value).includes(secret))
+      assert.ok(!JSON.stringify(payload).includes(secret))
     }
     assert.equal(py.runPython(code(sample) + "\nresult.redacted_text"), sample.masked)
     assert.equal(py.runPython("result.restore(draft)"), reply)

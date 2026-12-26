@@ -9,6 +9,20 @@ from time import perf_counter_ns
 import psutil
 
 
+def presidio_engine():
+    """Use identical English recognizers for detection and full text masking."""
+    from presidio_analyzer import AnalyzerEngine
+    from presidio_analyzer.nlp_engine import NlpEngineProvider
+
+    engine = NlpEngineProvider(
+        nlp_configuration={
+            "nlp_engine_name": "spacy",
+            "models": [{"lang_code": "en", "model_name": "en_core_web_sm"}],
+        }
+    ).create_engine()
+    return AnalyzerEngine(nlp_engine=engine)
+
+
 def load_detector(system, stack, metadata):
     if system == "scrubadub":
         import scrubadub
@@ -21,16 +35,7 @@ def load_detector(system, stack, metadata):
         for dist in ("presidio-analyzer", "spacy", "en-core-web-sm"):
             metadata[dist] = version(dist)
     if system == "presidio":
-        from presidio_analyzer import AnalyzerEngine
-        from presidio_analyzer.nlp_engine import NlpEngineProvider
-
-        engine = NlpEngineProvider(
-            nlp_configuration={
-                "nlp_engine_name": "spacy",
-                "models": [{"lang_code": "en", "model_name": "en_core_web_sm"}],
-            }
-        ).create_engine()
-        analyzer = AnalyzerEngine(nlp_engine=engine)
+        analyzer = presidio_engine()
         return lambda text: [
             (i.start, i.end) for i in analyzer.analyze(text=text, language="en")
         ]

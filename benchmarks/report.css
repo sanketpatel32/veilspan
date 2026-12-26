@@ -540,7 +540,7 @@ tbody tr + tr > * {
   width: 26%;
   padding-inline-start: 26px;
 }
-#rankings tr > :last-child {
+#rankings tr > :nth-last-child(1 of :not([hidden])) {
   padding-inline-end: 26px;
 }
 #rankings thead th {
@@ -768,6 +768,9 @@ legend {
 }
 #controls > label {
   min-width: 0;
+}
+#controls:has(> label[hidden]) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
 }
 #controls select {
   display: flex;

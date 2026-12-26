@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="./site/style.css?v=9">
   <script src="./site/controls.js?v=2" defer></script>
   <script src="site/routes.js?v=1"></script>
-  <link rel="stylesheet" href="try/playground.css?v=2">
+  <link rel="stylesheet" href="try/playground.css?v=3">
   <script src="site/samples.js?v=2" defer></script>
   <script src="try/playground.js?v=2" defer></script>
 </head>
@@ -101,6 +101,47 @@
     </div>
     <noscript><p>Enable JavaScript to edit the sample and restore a reply.</p></noscript>
     <p class="caution" id="caution"><svg aria-hidden="true" class="icon"><use href="./site/icons.svg#info"/></svg><span>Your text stays in this tab. Review it for missed details before sharing.</span></p>
+  </section>
+  <section class="speed-summary" id="speed" aria-labelledby="speed-title">
+    <div class="speed-title">
+      <h2 id="speed-title">Redaction speed</h2>
+      <a class="quiet" href="benchmarks/?sample=short">All 6 results <svg class="icon" aria-hidden="true"><use href="./site/icons.svg#arrow"/></svg></a>
+    </div>
+    <p>On 120 short messages, the Structured preview returned masked text at 2.46× scrubadub’s rate.</p>
+    <table>
+      <caption class="sr-only">Warm Python throughput, median time per message and exact detection recall on the same 431 labeled values</caption>
+      <thead>
+        <tr>
+          <th scope="col">Tool</th>
+          <th scope="col"><span class="long-unit">Messages per second</span><span class="short-unit">Msgs/s</span></th>
+          <th scope="col" class="latency">Median time</th>
+          <th scope="col">Recall</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr data-tool="structured">
+          <th scope="row">Veilspan Structured <small>Preview</small></th>
+          <td><div><meter min="0" max="7533.5" value="7533.5" aria-hidden="true"></meter>7,533.5</div></td>
+          <td class="latency">0.107 ms</td><td>50.81%</td>
+        </tr>
+        <tr data-tool="scrubadub">
+          <th scope="row">scrubadub <small>2.0.1</small></th>
+          <td><div><meter min="0" max="7533.5" value="3068.1" aria-hidden="true"></meter>3,068.1</div></td>
+          <td class="latency">0.189 ms</td><td>10.90%</td>
+        </tr>
+        <tr data-tool="presidio">
+          <th scope="row">Microsoft Presidio <small>2.2.366</small></th>
+          <td><div><meter min="0" max="7533.5" value="114.4" aria-hidden="true"></meter>114.4</div></td>
+          <td class="latency">8.122 ms</td><td>48.49%</td>
+        </tr>
+        <tr data-tool="stable">
+          <th scope="row">Veilspan <small>0.1.0 release</small></th>
+          <td><div><meter min="0" max="7533.5" value="60.8" aria-hidden="true"></meter>60.8</div></td>
+          <td class="latency">13.867 ms</td><td>31.55%</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>We timed three warm Python runs on one PC. This playground uses Structured, but browser speed varies. Recall measures how many labeled values the detector matched exactly.</p>
   </section>
   <section class="more help" aria-label="Playground information">
     <details>

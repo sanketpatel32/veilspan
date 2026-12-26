@@ -1,6 +1,6 @@
 # Redaction benchmarks
 
-[Interactive leaderboard](https://sanketpatel32.github.io/veilspan/benchmarks/) · [Mode guide](https://sanketpatel32.github.io/veilspan/benchmarks/#modes) · [Retest CSV](results-retest-v0.2.0.csv) · [Retest JSON](results-retest-v0.2.0.json) · [Age review](age-review.md)
+[Interactive leaderboard](https://sanketpatel32.github.io/veilspan/benchmarks/) · [Redaction speed](#short-message-speed) · [Mode guide](https://sanketpatel32.github.io/veilspan/benchmarks/#modes) · [Retest CSV](results-retest-v0.2.0.csv) · [Retest JSON](results-retest-v0.2.0.json) · [Age review](age-review.md)
 
 ## Preview retest
 
@@ -34,6 +34,42 @@ These timings are from one warm pass on a Windows x64 PC with Python 3.12.10. Th
 | Structured | **1,547.6** | **0.373 ms** | **1.896 ms** |
 | Balanced | 24.8 | 30.006 ms | 91.248 ms |
 | High Recall | 18.1 | 41.594 ms | 130.398 ms |
+
+## Short message speed
+
+How quickly can I get a masked string back? We timed six configurations on the same **120 short English messages** and checked their detection results against 431 labeled values. [Sort the results](https://sanketpatel32.github.io/veilspan/benchmarks/?sample=short) or download the [CSV](short-text.csv) and [JSON](short-text.json).
+
+| Configuration | Messages/s | Range/s | Median ms | P95 ms | Exact matches | Precision | Recall | Exact F1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Veilspan Structured (preview) | **7,533.5** | 6,618.8–7,582.1 | 0.107 | 0.344 | 219 | **71.34%** | 50.81% | 59.35% |
+| scrubadub 2.0.1 | 3,068.1 | 2,602.9–3,223.7 | 0.189 | 1.441 | 47 | 71.21% | 10.90% | 18.91% |
+| Microsoft Presidio + spaCy small | 114.4 | 92.2–115.1 | 8.122 | 20.648 | 209 | 32.06% | 48.49% | 38.60% |
+| Veilspan Balanced (preview) | 70.5 | 69.5–78.0 | 12.337 | 23.294 | 270 | 57.08% | 62.65% | **59.73%** |
+| Veilspan 0.1.0 | 60.8 | 56.3–73.3 | 13.867 | 30.478 | 136 | 39.08% | 31.55% | 34.92% |
+| Veilspan High Recall (preview) | 52.2 | 42.5–52.5 | 18.283 | 37.298 | 310 | 42.88% | **71.93%** | 53.73% |
+
+The Structured preview handled 2.46 times as many messages per second as scrubadub. High Recall found 91 more exact matches than Structured. Among [released tools](https://sanketpatel32.github.io/veilspan/benchmarks/?sample=short&released=1), scrubadub was fastest and Microsoft Presidio had the highest recall and F1 on this sample. The broader [accuracy retest](#preview-retest) uses different records and an earlier preview. A small speed test cannot settle which detector is best for your data.
+
+### What we timed
+
+- **Messages.** We took the first 20 eligible messages in file order from each of the [six pinned sources](#datasets-and-attribution). We accepted 40–600 characters, used the same source-specific annotation and language checks as the corpus loaders, skipped invalid annotations and duplicate texts, and interleaved the six sources. The 120 distinct messages totaled 33,026 characters (275 on average). Some records can overlap earlier studies and development data.
+- **Python calls.** Veilspan returned `redacted_text`. [Microsoft Presidio Analyzer](https://github.com/microsoft/presidio) with spaCy small passed its detections to [Presidio Anonymizer](https://pypi.org/project/presidio-anonymizer/2.2.366/) and returned `.text`. Both components used 2.2.366. [scrubadub](https://scrubadub.readthedocs.io/en/stable/) 2.0.1 used its default `Scrubber.clean`. All tools used local inference. Only Veilspan created a reversible mapping in this test.
+- **Timing.** On December 26, 2026 UTC we used Python 3.12.10 on one Windows x64 PC with an Intel Core i7-12650H. Each configuration ran alone in its own process. After 12 warm-up calls we reused the same client for three sequential passes, one message per call. Throughput is the median of the three rates. The range shows the slowest and fastest passes. Median and P95 use all 360 timings per configuration. We excluded setup, downloads, I/O outside the call, restoration and scoring. The browser worker has different overhead.
+- **Checks.** Every call returned non-empty text. We checked for identical outputs across passes, verified Veilspan restoration and scored detector positions separately using [the existing exact-match rules](#reading-the-numbers). Exact recall counts labels with both boundaries matched, excluding partial matches. It does not guarantee that the final text is safe to share.
+
+### Reproduce the short test
+
+Use the official CLI and cached model described under [Reproduce](#reproduce). These commands create isolated environments for the release and the same preview wheel used by the playground. On Windows use `Scripts/python.exe` in place of `bin/python`. The first run downloads any missing dataset files to `.cache/`.
+
+```sh
+uv venv .cache/v01 --python 3.12
+uv pip install --python .cache/v01/bin/python veilspan==0.1.0 psutil==7.1.3
+uv venv .cache/short --python 3.12
+uv pip install --python .cache/short/bin/python -r benchmarks/requirements.txt presidio-anonymizer==2.2.366 try/vendor/veilspan-0.2.0-py3-none-any.whl
+.cache/short/bin/python -I benchmarks/short_text.py --baseline .cache/v01/bin/python --output .cache/short-text
+```
+
+The [runner](short_text.py) writes aggregate JSON and CSV. The JSON includes the wheel digest, package versions, dataset revisions, selection digests and individual pass rates. Rates vary with the hardware, CPU load and message mix.
 
 ## Original three-run study
 
@@ -76,6 +112,8 @@ The following table shows exact F1 on each dataset. Select a dataset for all its
 | [Tamarillo Agent](https://sanketpatel32.github.io/veilspan/benchmarks/?dataset=tamarillo&sample=expanded#benchmarks) | 311 | 1,020 | 14.12% | 19.21% | **21.53%** | 20.60% | 20.44% | 10.47% |
 
 ### Speed after warm-up
+
+In this study, Presidio Analyzer and scrubadub returned detection positions. Veilspan also generated placeholders. Use the [short message speed test](#short-message-speed) to compare complete masked text from each tool. The input lengths and preview builds differ, so avoid comparing rates across these two studies.
 
 Throughput is the median of three sequential passes. The range spans the slowest and fastest pass. Median, P95 and P99 are single-document times in milliseconds across all three passes. First result includes loading with cached weights. Downloads are excluded. Different hardware, document lengths and system load can change the order.
 

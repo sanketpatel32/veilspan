@@ -23,4 +23,5 @@
   <symbol id="refresh" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></symbol>
   <symbol id="restore" viewBox="0 0 24 24"><path d="M8 4 3 9l5 5M3 9h11a6 6 0 0 1 0 12h-3"/></symbol>
   <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/></symbol>
+  <symbol id="speed" viewBox="0 0 24 24"><path d="M3.5 18a10 10 0 1 1 17 0H3.5ZM12 14l5-6"/><circle cx="12" cy="14" r="1.25"/></symbol>
 </svg>

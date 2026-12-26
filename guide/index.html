@@ -78,6 +78,11 @@
   <section class="more" id="guide">
     <h2>Common questions</h2>
     <details>
+      <summary>How fast is Veilspan compared with other tools? <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#fold"/></svg></summary>
+      <p>After warm-up, v0.1.0 returned 60.8 masked messages per second. Microsoft Presidio returned 114.4 and scrubadub returned 3,068.1. The Structured preview reached 7,533.5. High Recall found the most labeled values.</p>
+      <p>We timed the same 120 short messages on one PC. Your results will depend on message length and hardware. <a href="../benchmarks/?sample=short">Compare speed and recall</a> or <a href="../benchmarks/?sample=short&amp;released=1">show only released packages</a>.</p>
+    </details>
+    <details>
       <summary>What if Python can’t find the CLI? <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#fold"/></svg></summary>
       <p>Check <code>desertant --version</code> in the same terminal that runs Python. If the executable is outside your PATH, set <code>VEILSPAN_CLI</code> to its full path before starting Python.</p>
     </details>

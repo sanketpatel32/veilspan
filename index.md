@@ -109,6 +109,12 @@ assert result.restore(result.redacted_text) == text
 
 This requires the unreleased preview. In the [age check](https://sanketpatel32.github.io/veilspan/benchmarks/#ages), Balanced hid 468 of 491 age annotations, up from 440 on the same 5,000 Nemotron documents. We used the misses to improve the rules. A separate replay of 18 affected documents masked six labeled group averages when enabled. [See the review and its limits](https://github.com/sanketpatel32/veilspan/blob/main/benchmarks/age-review.md).
 
+## Redaction speed
+
+We timed how long it took each Python tool to return masked text on 120 short messages, 20 from each of six datasets. The Structured preview processed 7,533.5 messages/s, scrubadub 3,068.1, Microsoft Presidio with Anonymizer 114.4, Balanced 70.5, Veilspan v0.1.0 60.8 and High Recall 52.2. High Recall matched 310 of 431 labels exactly. Structured matched 219.
+
+These are median rates from three warm passes on one Windows PC. The sample averaged 275 characters per message. Downloads, startup, browser work and reply restoration are excluded. [Compare speed, latency and recall](https://sanketpatel32.github.io/veilspan/benchmarks/?sample=short), filter to [released tools](https://sanketpatel32.github.io/veilspan/benchmarks/?sample=short&released=1) or download the [CSV](https://sanketpatel32.github.io/veilspan/benchmarks/short-text.csv) and [JSON](https://sanketpatel32.github.io/veilspan/benchmarks/short-text.json).
+
 ## Reading the benchmark
 
 The [preview retest](https://sanketpatel32.github.io/veilspan/benchmarks/?sample=retest#benchmarks) compares 81,100 labeled values on 15,752 English documents from Gretel, Nemotron, Gretel Finance, Ylemis India, Mozilla and Tamarillo. The three preview modes were rerun on the same records used in development. Scores for the three released configurations come from the original study. Balanced led on exact F1 at 59.74%. High Recall exposed the smallest fraction of sensitive characters, 14.92%, while masking 7.51% of other characters. This retest predates the age review. Download the [retest CSV](https://sanketpatel32.github.io/veilspan/benchmarks/results-retest-v0.2.0.csv) or [retest JSON](https://sanketpatel32.github.io/veilspan/benchmarks/results-retest-v0.2.0.json).

@@ -2,11 +2,57 @@ const test = require("node:test")
 const assert = require("node:assert/strict")
 const { readFileSync } = require("node:fs")
 const path = require("node:path")
-const { poolResults } = require("../site/leaderboard.js")
+const { poolResults, shortScores } = require("../site/leaderboard.js")
 const previous = require("./results-v0.2.0.json")
 const expanded = require("./results-expanded-v0.2.0.json")
 const retest = require("./results-retest-v0.2.0.json")
 const ageReview = require("./age-review-v0.2.0.json")
+const short = require("./short-text.json")
+
+test("short-message speed and latency stay separate from the six-dataset detector study", () => {
+  const { results } = short
+  const bySpeed = Object.keys(results).sort((a, b) => results[b].docs_s - results[a].docs_s)
+  const released = bySpeed.filter((id) => ["stable", "presidio", "scrubadub"].includes(id))
+  assert.equal(bySpeed[0], "structured")
+  assert.equal(released[0], "scrubadub")
+  for (const id of bySpeed) {
+    const { scores, range } = shortScores(results[id])
+    const rates = results[id].docs_s_by_run.toSorted((a, b) => a - b)
+    assert.equal(scores.docs_s, rates[1])
+    assert.deepEqual(range, [rates[0], rates[2]])
+    assert.equal(scores.median_ms, results[id].median_ms)
+    assert.equal(scores.p95_ms, results[id].p95_ms)
+    assert.equal(scores.recall, results[id].exact / short.labels)
+    assert.ok(!("resident_mib" in scores))
+  }
+})
+
+test("homepage and README figures agree with the short-message measurements", () => {
+  const read = (file) => readFileSync(path.join(__dirname, "..", file), "utf8")
+  const home = read("index.html")
+  const table = home.split('id="speed-title"')[1].split("</table>")[0]
+  const rows = [...table.matchAll(/<tr data-tool="(\w+)">([\s\S]+?)<\/tr>/g)]
+  const readme = read("README.md").split("## How fast is redaction?")[1].split("\n##")[0]
+  const ratio = (short.results.structured.docs_s / short.results.scrubadub.docs_s).toFixed(2)
+  assert.ok(table.includes(ratio + "×"))
+  assert.deepEqual(rows.map(([, id]) => id), ["structured", "scrubadub", "presidio", "stable"])
+  for (const [id, result] of Object.entries(short.results)) {
+    const rate = result.docs_s.toLocaleString("en-US", { maximumFractionDigits: 1 })
+    const median = result.median_ms.toFixed(3) + " ms"
+    const p95 = result.p95_ms.toFixed(3) + " ms"
+    const recall = (100 * result.recall).toFixed(2) + "%"
+    const f1 = (100 * result.f1).toFixed(2) + "%"
+    const values = [rate, median, p95, recall, f1].join(" | ")
+    assert.ok(readme.replaceAll("**", "").includes(values), id)
+    const row = rows.find(([, key]) => key === id)
+    if (!row) continue
+    for (const entry of [rate, median, recall]) assert.ok(row[2].includes(entry), id + " " + entry)
+    assert.ok(row[2].includes('value="' + rate.replaceAll(",", "") + '"'))
+  }
+  for (const file of ["index.html", "guide/index.html", "index.md", "llms.txt", "README.md"]) {
+    assert.ok(read(file).includes("benchmarks/?sample=short"), file)
+  }
+})
 
 function pool(data, panels, id) {
   const samples = panels.map((panel) => ({
