@@ -27,10 +27,10 @@ const metrics = {
     "How many of 100 synthetic messages without personal information triggered masking. This separate test uses 20 templates.",
 }
 const systems = {
-  stable: ["Veilspan", "0.1.0 stable"],
-  balanced: ["Balanced", "Veilspan 0.2 preview"],
-  high_recall: ["High recall", "Veilspan 0.2 preview"],
-  structured: ["Structured", "Veilspan 0.2 preview"],
+  stable: ["Veilspan", "v0.1.0 stable"],
+  balanced: ["Veilspan Balanced", "v0.2.0 preview"],
+  high_recall: ["Veilspan High Recall", "v0.2.0 preview"],
+  structured: ["Veilspan Structured", "v0.2.0 preview"],
   presidio: ["Presidio", "2.2.366 · spaCy small"],
   scrubadub: ["scrubadub", "2.0.1 · Default"],
 }
@@ -322,7 +322,7 @@ function setup(data) {
       const interval = row.coverage_delta_ci.map((n) => (n * 100).toFixed(1)).join(" to ")
       const delta = node(
         "p",
-        "Balanced vs 0.1 · " +
+        "Veilspan Balanced vs v0.1.0 · " +
           (change > 0 ? "+" : "") +
           change.toFixed(1) +
           " percentage points in full coverage. Paired 95% bootstrap interval of " +

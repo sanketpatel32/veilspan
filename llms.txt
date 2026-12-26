@@ -17,7 +17,7 @@ with Redact() as client:
 
 Veilspan makes no call to a language model for you. Review masked text for missed values before sharing. Keep the result object, original values, mappings and restored replies private. Restore only into trusted destinations. A generated reply can invent placeholders.
 
-Version 0.2.0 is an unreleased preview in the benchmarks. Do not suggest `redact_structured`, `redact_many`, profiles, or the high-recall extra to users of 0.1.0.
+Version 0.2.0 is an unreleased preview. Balanced, High Recall and Structured are modes of Veilspan. Balanced pairs the model with rules for mixed text. High Recall adds English Presidio analysis for human-reviewed work. Structured uses rules alone for predictable formats. Do not suggest automatic CLI setup, `redact_structured`, `redact_many`, profiles or the high-recall extra to users of 0.1.0.
 
 ## Use the released package
 
@@ -28,6 +28,7 @@ Version 0.2.0 is an unreleased preview in the benchmarks. Do not suggest `redact
 
 ## Evaluation and limits
 
+- [Which Veilspan mode to use, example outputs and measured speeds](https://sanketpatel32.github.io/veilspan/#modes)
 - [Methods, sample selection and limitations](https://sanketpatel32.github.io/veilspan/benchmarks/README.md)
 - [Machine-readable measurements for stable and preview builds](https://sanketpatel32.github.io/veilspan/benchmarks/results-v0.2.0.json)
 - [Interactive comparison](https://sanketpatel32.github.io/veilspan/#benchmarks)

@@ -50,7 +50,12 @@ function enableScores(data) {
     name.scope = "row"
     const position = node("span", "")
     position.className = "position"
-    const title = node("span", systems[id][0])
+    const title = node("span", "")
+    if (previews.has(id)) {
+      const link = node("a", systems[id][0])
+      link.href = "#mode-" + id
+      title.append(link)
+    } else title.textContent = systems[id][0]
     title.append(node("small", systems[id][1]))
     name.append(position, title)
     row.append(name)
@@ -94,7 +99,7 @@ function enableScores(data) {
     const metricName = columns[key][0]
     const leaders = bestFirst.filter((item) => item.scores[key] === winner.scores[key])
     const names = leaders.map(({ id }) =>
-      previews.has(id) ? "Veilspan " + systems[id][0] + " (preview)" : systems[id][0],
+      previews.has(id) ? systems[id][0] + " (preview)" : systems[id][0],
     )
     const value = scoreText(key, winner.scores[key])
     const score =
@@ -171,6 +176,7 @@ function enableScores(data) {
     const button = node("button", label)
     button.type = "button"
     button.setAttribute("aria-label", label)
+    button.setAttribute("aria-description", "Sortable")
     button.title = columns[k][1]
     const indicator = node("span", "")
     indicator.setAttribute("aria-hidden", "true")

@@ -214,6 +214,8 @@ button:active,
   background: var(--surface);
 }
 #examples,
+#modes,
+#modes tbody tr,
 #install,
 #benchmarks,
 #preview {
@@ -598,6 +600,7 @@ summary {
 }
 .tokens mark {
   font: 500 0.84em/1.6 var(--mono);
+  border-radius: 4px;
   background: var(--active);
   color: var(--accent);
   padding: 0.16em 0.28em;
@@ -662,6 +665,163 @@ summary {
 }
 .section-head .quiet {
   flex: none;
+}
+/* Each mode uses the same sentence. Keep the example beside the trade-off. */
+.mode-comparison {
+  container-type: inline-size;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  overflow: clip;
+}
+.mode-input {
+  padding: 19px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  align-items: baseline;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.mode-input span {
+  font: 520 0.76rem/1.4 var(--mono);
+  color: var(--accent);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.modes {
+  table-layout: fixed;
+  text-align: start;
+}
+.modes thead th {
+  text-align: start;
+}
+.modes th,
+.modes td {
+  padding-inline: 18px;
+  vertical-align: top;
+}
+.modes tbody th,
+.modes tbody td {
+  padding-block: 22px;
+}
+.modes th:first-child {
+  width: 17%;
+  padding-inline-start: 24px;
+}
+.modes tr > :last-child {
+  width: 17%;
+  padding-inline-end: 24px;
+  text-align: end;
+}
+.modes tbody tr:target {
+  background: color-mix(in srgb, var(--surface) 52%, var(--active));
+}
+.modes tbody th {
+  font-size: 1.07rem;
+  letter-spacing: -0.02em;
+}
+.modes small {
+  letter-spacing: normal;
+  margin-block-start: 4px;
+  font-size: 0.82rem;
+}
+#mode-balanced th small {
+  color: var(--accent);
+  font-weight: 560;
+}
+.modes td {
+  color: var(--sub);
+  font-size: 0.915rem;
+}
+.modes td strong {
+  display: block;
+  font-size: 0.96rem;
+  margin-block-end: 5px;
+}
+.modes .tokens {
+  color: var(--ink);
+  font-size: 0.97rem;
+  line-height: 1.9;
+}
+.modes .mode-speed strong {
+  font: 580 0.92rem/1.7 var(--mono);
+  white-space: nowrap;
+}
+.mode-setup {
+  margin-top: 20px;
+  border-block: 1px solid var(--line);
+}
+.mode-setup summary {
+  font-size: 0.96rem;
+}
+.mode-setup p {
+  max-width: 83ch;
+  margin-bottom: 20px;
+  font-size: 0.94rem;
+}
+.mode-setup .codebox {
+  margin-bottom: 20px;
+}
+.mode-setup pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@container (max-width: 960px) {
+  .modes,
+  .modes tbody {
+    display: block;
+  }
+  .modes thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .modes tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px 10px;
+    padding: 19px 22px;
+    border-top: 1px solid var(--line);
+  }
+  .modes tbody tr > :is(th:first-child, td:last-child, td) {
+    padding: 0;
+    border: 0;
+    width: auto;
+  }
+  .modes .mode-speed {
+    grid-area: 1 / 2;
+    white-space: nowrap;
+  }
+  .modes td:not(.mode-speed) {
+    grid-column: 1 / -1;
+  }
+  .modes tbody tr > td.tokens {
+    padding: 10px 14px;
+    background: var(--subtle);
+    border-radius: 8px;
+  }
+}
+@container (max-width: 530px) {
+  .modes tbody tr {
+    padding-inline: 15px;
+  }
+  .modes .mode-speed strong {
+    font-size: 0.83rem;
+  }
+  .modes tbody th {
+    font-size: 1rem;
+  }
+  .modes small {
+    font-size: 0.78rem;
+  }
+  .mode-input {
+    padding-inline: 15px;
+    flex-direction: column;
+    font-size: 0.945rem;
+  }
 }
 .explorer {
   background: var(--surface);
@@ -818,6 +978,7 @@ tbody tr + tr > * {
 }
 #rankings thead button {
   display: inline-flex;
+  width: 100%;
   justify-content: flex-end;
   align-items: center;
   gap: 5px;
@@ -866,7 +1027,14 @@ tbody tr + tr > * {
 }
 #rankings th span:nth-child(2) {
   display: inline-block;
+  white-space: normal;
+  max-width: calc(100% - 36px);
   vertical-align: middle;
+}
+#rankings tbody th a {
+  display: inline-block;
+  min-height: 24px;
+  text-decoration-style: dotted;
 }
 table small {
   font:
@@ -1318,11 +1486,14 @@ details[open] > summary .icon {
   #rankings th:first-child {
     box-shadow: 1px 0 var(--line);
     padding-left: 16px;
-    width: 185px;
+    width: 213px;
   }
   #rankings .position,
   #rankings .hash {
     width: 26px;
+  }
+  #rankings th span:nth-child(2) {
+    max-width: calc(100% - 26px);
   }
   #rankings th,
   #rankings td {
@@ -1353,6 +1524,20 @@ details[open] > summary .icon {
   }
   .lead {
     padding-top: 64px;
+  }
+}
+@media (min-width: 891px) and (max-width: 980px) {
+  .mast nav {
+    gap: 15px;
+  }
+  .utilities {
+    margin-inline-start: 0;
+  }
+  .github {
+    padding-inline: 9px;
+  }
+  .github span {
+    display: none;
   }
 }
 @media (max-width: 890px) {

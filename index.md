@@ -58,6 +58,18 @@ Only share the text you have checked. The original text, `result.items`, `result
 - `RedactionOptions` accepts `minimum_confidence`, `labels` and `consistent_placeholders`. Filtering leaves unselected categories visible. The default neural confidence threshold is 0.6.
 - [Stable API documentation](https://raw.githubusercontent.com/sanketpatel32/veilspan/v0.1.0/README.md) includes filtering and licensing examples.
 
+## Choosing a mode in the v0.2.0 preview
+
+Balanced, High Recall and Structured are three settings of Veilspan. Presidio and scrubadub are separate libraries in the [leaderboard](https://sanketpatel32.github.io/veilspan/#benchmarks). The stable package above uses the Desert Ant detector alone.
+
+| Preview mode | When to use it | Trade-off |
+| --- | --- | --- |
+| Balanced | Start here for support tickets, email and mixed free text. The model and local rules work together. | Sensitive values can remain visible. |
+| High Recall | Add English Presidio detection when missing a value is costly and a person can review the result. | More false alarms, memory and processing time. |
+| Structured | Use rules alone on predictable fields like emails, IP addresses and labeled IDs in logs. | Names and organizations can pass through. |
+
+The [mode guide](https://sanketpatel32.github.io/veilspan/#modes) shows measured speeds and how all three modes handle the same example. In the preview, a model-backed call can download the official CLI if absent on a supported host. The CLI caches its own Redact model. High Recall needs an optional Python extra and can fetch the English model on first use. Structured needs no model or network. None of these preview setup changes applies to PyPI v0.1.0.
+
 ## Limits and licensing
 
 This is reversible masking. Detectors can miss sensitive values or hide useful text. See the [benchmark report](https://sanketpatel32.github.io/veilspan/benchmarks/README.md) for results by dataset and version. The 0.2.0 modes, industry profiles and batch API are preview measurements only.
