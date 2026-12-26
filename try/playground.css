@@ -1,0 +1,275 @@
+.playground {
+  max-width: 1050px;
+  padding-block: clamp(28px, 4vw, 56px) 48px;
+}
+.play-title,
+.local,
+.field-title,
+.field-meta,
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.play-title,
+.field-title,
+.field-meta {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.play-title h1 {
+  font-size: clamp(2rem, 4.2vw, 3.45rem);
+}
+.local {
+  font-size: 0.91rem;
+  color: var(--success);
+  font-weight: 560;
+  gap: 6px;
+}
+.play-intro {
+  font-size: clamp(1rem, 1.42vw, 1.1rem);
+  max-width: 66ch;
+  margin-top: 12px;
+}
+.editor {
+  margin: 30px 0 0;
+}
+.runtime,
+.field-title > span,
+.field-meta,
+.foot-inner p {
+  font-size: 0.835rem;
+  color: var(--sub);
+}
+.runtime,
+.field-title > span,
+#draft-counter {
+  font-variant-numeric: tabular-nums;
+}
+.editor .pane {
+  display: flex;
+  flex-direction: column;
+  padding-block: 24px 18px;
+}
+.field-title {
+  margin-bottom: 14px;
+  gap: 5px;
+}
+.field-title h2 {
+  margin: 0;
+}
+textarea {
+  display: block;
+  width: 100%;
+  min-height: 7.5rem;
+  max-height: 32rem;
+  resize: vertical;
+  font: inherit;
+  font-size: 1.05rem;
+  line-height: 1.65;
+  border: 1px solid var(--stroke);
+  color: var(--ink);
+  background: var(--paper);
+  padding: 12px 14px;
+  border-radius: 10px;
+  margin-bottom: 6px;
+}
+textarea:focus-visible {
+  outline-width: 2px;
+  border-radius: 10px;
+}
+textarea[aria-invalid="true"] {
+  border-color: var(--source);
+  background: var(--mark);
+}
+.result {
+  font-size: 1.075rem;
+  line-height: 1.85;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow: auto;
+  max-height: 32rem;
+  padding: 8px 0;
+}
+.result mark {
+  white-space: normal;
+}
+.field-meta {
+  min-height: 40px;
+  margin-top: auto;
+  gap: 4px 10px;
+}
+#types {
+  font: 500 0.78rem/1.6 var(--mono);
+  color: var(--accent);
+  white-space: pre-wrap;
+}
+.editor .demo-foot {
+  padding-block: 14px;
+  min-height: 76px;
+}
+#state {
+  font-size: 0.92rem;
+}
+.tools {
+  flex-shrink: 0;
+}
+.editor .primary,
+.tools .github {
+  min-height: 44px;
+  border-radius: 9px;
+}
+.editor button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+#reply {
+  padding: 22px 28px 26px;
+  border-top: 1px solid var(--line);
+}
+#reply h2 {
+  font-size: 1.32rem;
+}
+#reply-help {
+  margin-block: 6px 18px;
+  font-size: 0.94rem;
+}
+#reply .compare {
+  gap: 20px clamp(28px, 5vw, 64px);
+}
+#reply label,
+#reply h3 {
+  display: block;
+  font-weight: 590;
+  font-size: 0.96rem;
+  margin-bottom: 10px;
+  letter-spacing: normal;
+  line-height: 1.5;
+}
+#reply .field-meta {
+  padding-top: 6px;
+}
+.playground .limitation {
+  margin-block: 16px 28px;
+}
+#python pre {
+  white-space: pre;
+}
+.foot-inner {
+  border-top: 1px solid var(--line);
+  max-width: 1050px;
+}
+@media (max-width: 890px) {
+  .runtime {
+    font-size: 0.78rem;
+  }
+  .editor .demo-foot {
+    flex-wrap: wrap;
+  }
+  #reply {
+    padding-inline: 20px;
+  }
+  .tools {
+    gap: 8px;
+  }
+}
+@media (max-width: 710px) {
+  .play-title {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .play-title h1 {
+    font-size: clamp(1.9rem, 7vw, 2.6rem);
+  }
+  .play-intro {
+    margin-top: 8px;
+  }
+  .editor {
+    margin-top: 20px;
+  }
+  .editor .demo-bar {
+    flex-wrap: wrap;
+    gap: 0;
+  }
+  .editor .examples {
+    flex: 1;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .editor .purpose {
+    display: block;
+    padding-block: 12px 2px;
+  }
+  .purpose a {
+    min-height: 40px;
+    width: fit-content;
+  }
+  .editor .pane {
+    padding-block: 17px 10px;
+  }
+  .field-title {
+    margin-bottom: 9px;
+  }
+  .field-title > span,
+  .field-meta {
+    font-size: 0.8rem;
+  }
+  .field-meta {
+    min-height: 36px;
+  }
+  textarea {
+    font-size: 1rem;
+    padding: 9px 11px;
+    height: 7.65rem;
+    margin: 0;
+  }
+  .result {
+    padding-block: 0 8px;
+    font-size: 1rem;
+  }
+  .editor .demo-foot {
+    align-items: start;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .tools {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .tools .primary,
+  .tools .github {
+    flex: 1;
+    padding-inline: 6px;
+    min-height: 46px;
+    font-size: 0.825rem;
+  }
+  .tools .quiet {
+    width: 100%;
+    justify-content: start;
+  }
+  #reply {
+    padding: 18px 16px;
+  }
+  #reply .field-meta {
+    padding-top: 12px;
+  }
+  .foot-inner nav {
+    flex-wrap: wrap;
+    gap: 4px 14px;
+  }
+}
+@media (max-width: 575px) {
+  .mast .version span {
+    display: none;
+  }
+  .editor .demo-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .editor .runtime {
+    width: 100%;
+    padding-block: 7px;
+    border-top: 1px solid var(--line);
+  }
+}

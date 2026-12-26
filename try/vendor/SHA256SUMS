@@ -1,0 +1,17 @@
+1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d  pyodide-314.0.8/compiler-rt-LICENSE.txt
+b0e25a78cffb43f4d92de8b61ccfa1f1f98ecbc22330b54b5251e7b6ba010231  pyodide-314.0.8/CPython-LICENSE.txt
+c695d550b135e53e38807e76496d1db17d22c40e461d1f3f354c86188d3305dd  pyodide-314.0.8/CPython-third-party-LICENSE.txt
+2fd38dc06e484cdd7a3f1e2f6577f5d53062052a2fd85131b56b89fbd673731c  pyodide-314.0.8/Emscripten-LICENSE.txt
+539dd7aed86e8a4f12cbdd0e6c50c189c7d74847e4fecc64ce2c6ee3a01da38b  pyodide-314.0.8/libcxx-LICENSE.txt
+e2b35be49f7284a45b7baca8fc7b3ab7440e7902392b2528a457816b5bb2a15c  pyodide-314.0.8/libcxxabi-LICENSE.txt
+f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af  pyodide-314.0.8/musl-LICENSE.txt
+1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5  pyodide-314.0.8/Pyodide-LICENSE.txt
+5dc2fc119108bc148c7457dc86e7675b5c87e1cafd420b9c34c1eaef7b36c010  pyodide-314.0.8/pyodide-lock.json
+22514b8be6980e28a02c8b1d6387ce8dfe666fc4edf8d547cff5dce29ff4d972  pyodide-314.0.8/pyodide.asm.mjs
+e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329  pyodide-314.0.8/pyodide.asm.wasm
+1bb8cc14f9405aaa7cd4e00c12edd0a8539de9cc026618d6ee5a9663f367dc70  pyodide-314.0.8/pyodide.mjs
+f0a0f22993d71f5203b61c3fa3453013d649a9a2b7f8856dec8c140ce79bc59e  pyodide-314.0.8/pyodide.mjs.map
+2bd3394a145bfbbe5bbc9d9d6ab9136abbb986c6fef6c142b3a2962227aa5c28  pyodide-314.0.8/python_stdlib.zip
+899da9d991cb211a3642b84e82a9ae0b4b4e44546fd207e34d7d4ec2eb40f420  pyodide-314.0.8/Stackframe-LICENSE.txt
+ad296769f3cb2d715fdbc224c4d5f08195fce1e5cc85d9dcd87271948294ea92  veilspan-0.2.0-py3-none-any.whl
+8a53788592f749a45f7fd536a0aa806484339a77d9039e0a6eae69c125839918  veilspan-NOTICE.txt

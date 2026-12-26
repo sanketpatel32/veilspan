@@ -4,18 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Veilspan — Redact personal data in Python</title>
-  <meta name="description" content="Redact personal data locally in Python, then restore it in a reply. Compare six redaction configurations and explore the Veilspan preview’s age detection results.">
+  <meta name="description" content="Try Veilspan in your browser. Mask emails, phone numbers and IDs in fictional messages, then restore a reply locally. See Python examples and benchmarks.">
   <link rel="canonical" href="https://sanketpatel32.github.io/veilspan/">
   <link rel="describedby" href="llms.txt" type="text/plain">
   <link rel="alternate" href="index.md" type="text/markdown" title="Veilspan in Markdown">
   <link rel="icon" href="site/mark.svg">
   <link rel="preload" href="site/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="site/style.css?v=7">
-  <script>
-    if (matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.dataset.theme="dark"
-    try { const t = localStorage.getItem("veilspan-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t } catch {}
-  </script>
-  <script src="site/examples.js?v=7" defer></script>
+  <link rel="stylesheet" href="site/style.css?v=8">
+  <script src="site/theme.js?v=1"></script>
+  <script src="site/controls.js?v=1" defer></script>
+  <script src="site/samples.js?v=1" defer></script>
+  <script src="site/examples.js?v=8" defer></script>
   <script src="site/leaderboard.js?v=6" defer></script>
   <script src="site/app.js?v=6" defer></script>
 </head>
@@ -26,10 +25,10 @@
     <a class="brand" href="./"><img width="33" height="33" src="site/mark.svg" alt="">Veilspan</a>
     <a class="version" href="https://pypi.org/project/veilspan/0.1.0/" aria-label="Veilspan v0.1.0 on PyPI">v0.1.0</a>
     <nav aria-label="Main" id="navigation">
-      <a href="#examples">Examples</a>
-      <a href="#ages">Age check</a>
-      <a href="#modes">Modes</a>
+      <a href="try/">Playground</a>
       <a href="#benchmarks">Leaderboard</a>
+      <a href="#modes">Modes</a>
+      <a href="#ages">Age check</a>
       <a href="#install">Quickstart</a>
       <a href="llms.txt">llms.txt <svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#external"/></svg></a>
     </nav>
@@ -45,35 +44,40 @@
     <div class="wrap">
       <div class="lead">
         <h1>Redact <span class="selection">personal data</span> in Python<span class="period">.</span></h1>
-        <p>Mask names, emails and phone numbers on your machine. Send the reviewed text to an AI assistant, then restore the details in its reply.</p>
+        <p>Mask contact details before sharing a support ticket or log. Review the text, then restore the original values in a reply.</p>
         <div class="actions">
-          <a class="primary" href="#install">Get started <svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#arrow"/></svg></a>
+          <a class="primary" href="try/">Try your own text <svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#arrow"/></svg></a>
           <div class="command">
             <code id="pip">pip install veilspan</code>
             <button class="icon-button copy" aria-label="Copy pip command" data-copy="pip" type="button" hidden><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#copy"/></svg><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#check"/></svg></button>
           </div>
         </div>
-        <p class="requires">Python 3.10+ · <a href="#install">v0.1.0 setup</a> · <a href="#python-only">CLI-free preview</a></p>
+        <p class="requires">Browser preview · <a href="#install">Install v0.1.0 for Python 3.10+</a></p>
       </div>
       <section class="demo" id="examples" aria-label="Redaction examples">
         <div class="demo-bar" hidden>
           <fieldset class="examples">
             <legend class="sr-only">Choose a use case</legend>
-            <label><input type="radio" name="example" value="support" checked><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#message"/></svg>Support<span> ticket</span></label>
-            <label><input type="radio" name="example" value="notes"><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#notes"/></svg>Meeting<span> notes</span></label>
-            <label><input type="radio" name="example" value="log"><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#terminal"/></svg>Bug report</label>
+            <label><input type="radio" name="example" value="support" checked><svg class="icon" aria-hidden="true"><use href="site/icons.svg#message"/></svg>Support<span> ticket</span></label>
+            <label><input type="radio" name="example" value="bug"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#terminal"/></svg>Bug<span> report</span></label>
+            <label><input type="radio" name="example" value="intake"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#form"/></svg>Intake<span> form</span></label>
+            <label><input type="radio" name="example" value="notes"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#notes"/></svg>Meeting<span> notes</span></label>
           </fieldset>
           <button type="button" class="view-code quiet" id="show-code" aria-label="Show Python example" aria-pressed="false" aria-controls="demo-code"><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#code"/></svg><span>Python</span></button>
+        </div>
+        <div class="purpose">
+          <p id="use-case">Ask an assistant to draft a return email without sharing the customer’s contact details.</p>
+          <a class="quiet" id="edit-sample" href="try/#support">Edit example <svg class="icon" aria-hidden="true"><use href="site/icons.svg#arrow"/></svg></a>
         </div>
         <div id="compare" class="compare" aria-live="polite" aria-atomic="true">
           <div class="pane">
             <h2 id="left-label">Original message</h2>
-            <p id="left-text">Hi, I'm <mark>Maya</mark> <mark>Chen</mark>. My order arrived damaged. Please email a return label to <mark>maya@example.org</mark>.</p>
+            <p id="left-text">My order arrived damaged. Email <mark>maya@example.org</mark> or call <mark>+1 202-555-0136</mark>.</p>
           </div>
           <div class="direction" aria-hidden="true"><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#arrow"/></svg></div>
           <div class="pane output">
             <h2 id="right-label"><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#shield"/></svg><span>Masked message</span></h2>
-            <p id="right-text" class="tokens">Hi, I'm <mark>[GIVEN_NAME_1]</mark> <mark>[SURNAME_1]</mark>. My order arrived damaged. Please email a return label to <mark>[EMAIL_1]</mark>.</p>
+            <p id="right-text" class="tokens">My order arrived damaged. Email <mark>[EMAIL_1]</mark> or call <mark>[PHONE_1]</mark>.</p>
           </div>
         </div>
         <div id="demo-code" class="codebox" hidden>
@@ -83,169 +87,12 @@
           <pre role="group" tabindex="0" aria-label="Python for the selected example"><code id="sample-code"></code></pre>
         </div>
         <div class="demo-foot">
-          <div class="demo-info"><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#lock"/></svg><span id="state">3 values masked</span><span class="sample-tag">Fixed example</span></div>
+          <div class="demo-info"><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#lock"/></svg><span id="state">2 values masked</span><span class="sample-tag">Saved example · Structured preview</span></div>
           <button type="button" class="quiet" id="restore" aria-controls="compare" hidden><span>Restore a reply</span><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#arrow"/></svg></button>
         </div>
       </section>
     </div>
   </div>
-
-  <section id="ages" class="section">
-    <div class="wrap">
-      <div class="section-head">
-        <div>
-          <h2>When is 34 an age?</h2>
-          <p>The <strong>v0.2.0 preview</strong> masks a person’s age by default. Try including the group average and see which 34 stays visible.</p>
-        </div>
-        <div class="report-links">
-          <a class="quiet" href="https://github.com/sanketpatel32/veilspan/blob/main/benchmarks/age-review.md">Read the age review <svg class="icon" aria-hidden="true"><use href="site/icons.svg#external"/></svg></a>
-          <a class="quiet" download href="benchmarks/age-review-v0.2.0.csv"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#download"/></svg>Age results CSV</a>
-        </div>
-      </div>
-      <div class="age-grid">
-        <div class="age-example">
-          <div class="age-sentence">
-            <h3>Original text <span>Fixed example</span></h3>
-            <p>Age: <mark>34</mark>. Mean age: <span id="age-source">34</span>. Payment: 34%.</p>
-          </div>
-          <div class="age-sentence">
-            <h3>Structured output</h3>
-            <p class="tokens" id="age-output" aria-live="polite" aria-atomic="true">Age: <mark>[AGE_1]</mark>. Mean age: <span id="age-mean">34</span>. Payment: 34%.</p>
-          </div>
-          <div class="age-controls">
-            <label id="age-control" hidden><input id="age-toggle" type="checkbox" aria-controls="age-output age-code">Also mask group averages</label>
-          </div>
-        </div>
-        <div class="age-results">
-          <h3>Balanced on 5,000 Nemotron documents</h3>
-          <p>We revised the rules and retested the same documents. Balanced hid <strong>468 of 491</strong> labeled ages. It matched the exact AGE label and boundaries for 460.</p>
-          <table>
-            <caption class="sr-only">Before and after the personal-age rule changes, with group averages off</caption>
-            <thead><tr><th scope="col">Measure</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
-            <tbody>
-              <tr><th scope="row">Fully hidden</th><td>440</td><td>468</td></tr>
-              <tr><th scope="row">Missed ages</th><td>51</td><td>23</td></tr>
-              <tr><th scope="row">Exact AGE F1</th><td>85.46%</td><td>88.55%</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-      <p class="limitation"><strong>What about the 23 misses?</strong> We found six group averages, 16 values such as amounts and deadlines, and one unclear number. A separate check on the 18 affected documents masked all six averages with the option on. The table keeps the original 23 misses.</p>
-      <details class="mode-setup" id="age-python">
-        <summary>Use age detection in Python <svg class="icon" aria-hidden="true"><use href="site/icons.svg#fold"/></svg></summary>
-        <p>This example requires the unreleased preview. The checkbox changes the Python example and the sample output. The published <a href="#install">v0.1.0 package</a> does not have this option.</p>
-        <div class="codebox">
-          <div class="code-header"><span>ages.py · v0.2.0 preview</span>
-            <button class="copy quiet" data-copy="age-code" aria-label="Copy age detection example" type="button" hidden><svg class="icon" aria-hidden="true"><use href="site/icons.svg#copy"/></svg><svg class="icon" aria-hidden="true"><use href="site/icons.svg#check"/></svg><span>Copy</span></button>
-          </div>
-          <pre role="group" tabindex="0" aria-label="Age detection in Python"><code id="age-code"><b>from</b> veilspan <b>import</b> RedactionOptions, redact_structured
-
-text = <i>"Age: 34. Mean age: 34. Payment: 34%."</i>
-options = RedactionOptions(include_age_statistics=<b id="age-flag">False</b>)
-result = redact_structured(text, options)
-print(result.redacted_text)
-<b>assert</b> result.restore(result.redacted_text) == text</code></pre>
-        </div>
-        <p>Personal ages are on by default. Set <code>include_age_statistics=True</code> to include labeled averages and medians. Repeated values with the same label share a placeholder. If you filter by label, include <code>Label.AGE</code>.</p>
-      </details>
-    </div>
-  </section>
-
-  <section id="modes" class="section">
-    <div class="wrap">
-      <div class="section-head">
-        <div>
-          <h2>One SDK, three modes</h2>
-          <p>In the <strong>v0.2.0 preview</strong>, start with <code>Redact()</code>. It uses Balanced by default. The published v0.1.0 package uses the Desert Ant detector alone.</p>
-        </div>
-        <label id="workload" for="mode-dataset" hidden>Show speeds for
-          <select id="mode-dataset" aria-describedby="mode-method"></select>
-        </label>
-      </div>
-      <div class="mode-comparison">
-        <p class="mode-input"><span>Sample input</span> Maya Chen from Acme Corp sent an email to maya@example.org.</p>
-        <table class="modes">
-          <caption class="sr-only">Veilspan preview modes on the same synthetic sentence, with benchmark speeds after warm-up</caption>
-          <thead><tr>
-            <th scope="col">Veilspan mode</th>
-            <th scope="col">When to use it</th>
-            <th scope="col">Masked output</th>
-            <th scope="col">Speed</th>
-          </tr></thead>
-          <tbody>
-            <tr id="mode-balanced">
-              <th scope="row">Balanced<small>Default</small></th>
-              <td><strong>Support tickets and email</strong>Start here for mixed text. The Desert Ant model finds names and addresses. Local rules add dates and IDs.</td>
-              <td class="tokens"><mark>[GIVEN_NAME_1]</mark> <mark>[SURNAME_1]</mark> from Acme Corp sent an email to <mark>[EMAIL_1]</mark>.</td>
-              <td class="mode-speed"><strong>24.8 docs/s</strong><small>Median 30.006 ms</small><small>P95 91.248 ms</small></td>
-            </tr>
-            <tr id="mode-high_recall">
-              <th scope="row">High Recall<small>Extra detection</small></th>
-              <td><strong>English text for human review</strong>Use when a miss costs more than an extra mask. Adds Microsoft Presidio to Balanced. It can hide useful context.</td>
-              <td class="tokens"><mark>[PERSON_1]</mark> from <mark>[ORG_1]</mark> sent an email to <mark>[EMAIL_1]</mark>.</td>
-              <td class="mode-speed"><strong>18.1 docs/s</strong><small>Median 41.594 ms</small><small>P95 130.398 ms</small></td>
-            </tr>
-            <tr id="mode-structured">
-              <th scope="row">Structured<small>Rules only</small></th>
-              <td><strong>Logs and predictable fields</strong>Use for emails, IPs and labeled IDs without loading a model. Names and credentials can stay visible.</td>
-              <td class="tokens">Maya Chen from Acme Corp sent an email to <mark>[EMAIL_1]</mark>.</td>
-              <td class="mode-speed"><strong>1,547.6 docs/s</strong><small>Median 0.373 ms</small><small>P95 1.896 ms</small></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="limitation" id="mode-method" role="status">15,752 documents averaging 638 characters. The preview retest used one warm pass on a Windows PC. P95 is the time within which 95% of documents finished.</p>
-      <details class="mode-setup" id="python-only">
-        <summary>Can I run Veilspan without a CLI? <svg class="icon" aria-hidden="true"><use href="site/icons.svg#fold"/></svg></summary>
-        <p><strong>Yes, in the unreleased v0.2.0 preview.</strong> The Python backend runs the Structured rules for logs, forms and batches. After installation it works offline with Python 3.10+ alone.</p>
-        <div class="codebox">
-          <div class="code-header"><span>offline.py · v0.2.0 preview</span>
-            <button class="copy quiet" data-copy="offline-code" aria-label="Copy Python-only example" type="button" hidden><svg class="icon" aria-hidden="true"><use href="site/icons.svg#copy"/></svg><svg class="icon" aria-hidden="true"><use href="site/icons.svg#check"/></svg><span>Copy</span></button>
-          </div>
-          <pre role="region" tabindex="0" aria-label="Batch redaction with Python alone"><code id="offline-code"><b>from</b> veilspan <b>import</b> Redact
-
-<b>with</b> Redact(backend=<i>"python"</i>) <b>as</b> v:
-    batch = v.redact_many([
-        <i>"Email ana@example.org."</i>,
-        <i>"Age: 34."</i>,
-    ])
-
-<b>for</b> item <b>in</b> batch:
-    print(item.redacted_text)
-
-<span class="comment"># Email [EMAIL_1].
-# Age: [AGE_1].</span></code></pre>
-        </div>
-        <p>For one message, use <code>redact_structured(text)</code>. Each result can restore a trusted reply with <code>item.restore(reply)</code>.</p>
-        <p>Rules can miss names and places in prose. For English text, add Presidio and spaCy with the <code>high-recall</code> extra and <code>RedactionOptions(high_recall=True)</code>. This needs an English model and skips Desert Ant. We haven’t benchmarked that combination.</p>
-        <p>The default <code>Redact()</code> still uses Desert Ant. The <a href="#install">current PyPI release, v0.1.0</a>, requires a separate CLI installation.</p>
-      </details>
-      <details class="mode-setup">
-        <summary>How do I select a mode in Python? <svg class="icon" aria-hidden="true"><use href="site/icons.svg#fold"/></svg></summary>
-        <p>These calls require the unreleased v0.2.0 package. For the version available today, follow the <a href="#install">v0.1.0 quickstart</a>.</p>
-        <div class="codebox">
-          <div class="code-header"><span>modes.py · v0.2.0 preview</span>
-            <button class="copy quiet" data-copy="modes-code" aria-label="Copy preview mode examples" type="button" hidden><svg class="icon" aria-hidden="true"><use href="site/icons.svg#copy"/></svg><svg class="icon" aria-hidden="true"><use href="site/icons.svg#check"/></svg><span>Copy</span></button>
-          </div>
-          <pre role="group" tabindex="0" aria-label="Python examples for all three preview modes"><code id="modes-code"><b>from</b> veilspan <b>import</b> Redact, RedactionOptions, redact_structured
-
-text = <i>"Maya Chen from Acme Corp sent an email to maya@example.org."</i>
-
-<span class="comment"># Structured runs without a model.</span>
-print(redact_structured(text).redacted_text)
-
-<b>with</b> Redact() <b>as</b> client:
-    <span class="comment"># Balanced is the default.</span>
-    print(client.redaction(text).redacted_text)
-
-    <span class="comment"># High Recall needs the high-recall extra.</span>
-    options = RedactionOptions(high_recall=True)
-    print(client.redaction(text, options).redacted_text)</code></pre>
-        </div>
-        <p>The preview fetches a missing official CLI on supported systems when you first use a model. The CLI caches Redact. High Recall also fetches the English spaCy model if needed. All detection runs locally. <a href="#preview">See preview setup details</a>.</p>
-      </details>
-    </div>
-  </section>
 
   <section id="benchmarks" class="section">
     <div class="wrap">
@@ -370,6 +217,163 @@ print(redact_structured(text).redacted_text)
     </div>
   </section>
 
+  <section id="modes" class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <h2>One SDK, three modes</h2>
+          <p>In the <strong>v0.2.0 preview</strong>, start with <code>Redact()</code>. It uses Balanced by default. The published v0.1.0 package uses the Desert Ant detector alone.</p>
+        </div>
+        <label id="workload" for="mode-dataset" hidden>Show speeds for
+          <select id="mode-dataset" aria-describedby="mode-method"></select>
+        </label>
+      </div>
+      <div class="mode-comparison">
+        <p class="mode-input"><span>Sample input</span> Maya Chen from Acme Corp sent an email to maya@example.org.</p>
+        <table class="modes">
+          <caption class="sr-only">Veilspan preview modes on the same synthetic sentence, with benchmark speeds after warm-up</caption>
+          <thead><tr>
+            <th scope="col">Veilspan mode</th>
+            <th scope="col">When to use it</th>
+            <th scope="col">Masked output</th>
+            <th scope="col">Speed</th>
+          </tr></thead>
+          <tbody>
+            <tr id="mode-balanced">
+              <th scope="row">Balanced<small>Default</small></th>
+              <td><strong>Support tickets and email</strong>Start here for mixed text. The Desert Ant model finds names and addresses. Local rules add dates and IDs.</td>
+              <td class="tokens"><mark>[GIVEN_NAME_1]</mark> <mark>[SURNAME_1]</mark> from Acme Corp sent an email to <mark>[EMAIL_1]</mark>.</td>
+              <td class="mode-speed"><strong>24.8 docs/s</strong><small>Median 30.006 ms</small><small>P95 91.248 ms</small></td>
+            </tr>
+            <tr id="mode-high_recall">
+              <th scope="row">High Recall<small>Extra detection</small></th>
+              <td><strong>English text for human review</strong>Use when a miss costs more than an extra mask. Adds Microsoft Presidio to Balanced. It can hide useful context.</td>
+              <td class="tokens"><mark>[PERSON_1]</mark> from <mark>[ORG_1]</mark> sent an email to <mark>[EMAIL_1]</mark>.</td>
+              <td class="mode-speed"><strong>18.1 docs/s</strong><small>Median 41.594 ms</small><small>P95 130.398 ms</small></td>
+            </tr>
+            <tr id="mode-structured">
+              <th scope="row">Structured<small>Rules only</small></th>
+              <td><strong>Logs and predictable fields</strong>Use for emails, IPs and labeled IDs without loading a model. Names and credentials can stay visible.</td>
+              <td class="tokens">Maya Chen from Acme Corp sent an email to <mark>[EMAIL_1]</mark>.</td>
+              <td class="mode-speed"><strong>1,547.6 docs/s</strong><small>Median 0.373 ms</small><small>P95 1.896 ms</small></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="limitation" id="mode-method" role="status">15,752 documents averaging 638 characters. The preview retest used one warm pass on a Windows PC. P95 is the time within which 95% of documents finished.</p>
+      <details class="mode-setup" id="python-only">
+        <summary>Can I run Veilspan without a CLI? <svg class="icon" aria-hidden="true"><use href="site/icons.svg#fold"/></svg></summary>
+        <p><strong>Yes, in the unreleased v0.2.0 preview.</strong> The <a href="try/">live playground</a> runs the same Structured rules as the Python backend for logs, forms and batches. After installation it works offline with Python 3.10+ alone.</p>
+        <div class="codebox">
+          <div class="code-header"><span>offline.py · v0.2.0 preview</span>
+            <button class="copy quiet" data-copy="offline-code" aria-label="Copy Python-only example" type="button" hidden><svg class="icon" aria-hidden="true"><use href="site/icons.svg#copy"/></svg><svg class="icon" aria-hidden="true"><use href="site/icons.svg#check"/></svg><span>Copy</span></button>
+          </div>
+          <pre role="region" tabindex="0" aria-label="Batch redaction with Python alone"><code id="offline-code"><b>from</b> veilspan <b>import</b> Redact
+
+<b>with</b> Redact(backend=<i>"python"</i>) <b>as</b> v:
+    batch = v.redact_many([
+        <i>"Email ana@example.org."</i>,
+        <i>"Age: 34."</i>,
+    ])
+
+<b>for</b> item <b>in</b> batch:
+    print(item.redacted_text)
+
+<span class="comment"># Email [EMAIL_1].
+# Age: [AGE_1].</span></code></pre>
+        </div>
+        <p>For one message, use <code>redact_structured(text)</code>. Each result can restore a trusted reply with <code>item.restore(reply)</code>.</p>
+        <p>Rules can miss names and places in prose. For English text, add Presidio and spaCy with the <code>high-recall</code> extra and <code>RedactionOptions(high_recall=True)</code>. This needs an English model and skips Desert Ant. We haven’t benchmarked that combination.</p>
+        <p>The default <code>Redact()</code> still uses Desert Ant. The <a href="#install">current PyPI release, v0.1.0</a>, requires a separate CLI installation.</p>
+      </details>
+      <details class="mode-setup">
+        <summary>How do I select a mode in Python? <svg class="icon" aria-hidden="true"><use href="site/icons.svg#fold"/></svg></summary>
+        <p>These calls require the unreleased v0.2.0 package. For the version available today, follow the <a href="#install">v0.1.0 quickstart</a>.</p>
+        <div class="codebox">
+          <div class="code-header"><span>modes.py · v0.2.0 preview</span>
+            <button class="copy quiet" data-copy="modes-code" aria-label="Copy preview mode examples" type="button" hidden><svg class="icon" aria-hidden="true"><use href="site/icons.svg#copy"/></svg><svg class="icon" aria-hidden="true"><use href="site/icons.svg#check"/></svg><span>Copy</span></button>
+          </div>
+          <pre role="group" tabindex="0" aria-label="Python examples for all three preview modes"><code id="modes-code"><b>from</b> veilspan <b>import</b> Redact, RedactionOptions, redact_structured
+
+text = <i>"Maya Chen from Acme Corp sent an email to maya@example.org."</i>
+
+<span class="comment"># Structured runs without a model.</span>
+print(redact_structured(text).redacted_text)
+
+<b>with</b> Redact() <b>as</b> client:
+    <span class="comment"># Balanced is the default.</span>
+    print(client.redaction(text).redacted_text)
+
+    <span class="comment"># High Recall needs the high-recall extra.</span>
+    options = RedactionOptions(high_recall=True)
+    print(client.redaction(text, options).redacted_text)</code></pre>
+        </div>
+        <p>The preview fetches a missing official CLI on supported systems when you first use a model. The CLI caches Redact. High Recall also fetches the English spaCy model if needed. All detection runs locally. <a href="#preview">See preview setup details</a>.</p>
+      </details>
+    </div>
+  </section>
+
+  <section id="ages" class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <h2>When is 34 an age?</h2>
+          <p>The <strong>v0.2.0 preview</strong> masks a person’s age by default. Try including the group average and see which 34 stays visible.</p>
+        </div>
+        <div class="report-links">
+          <a class="quiet" href="https://github.com/sanketpatel32/veilspan/blob/main/benchmarks/age-review.md">Read the age review <svg class="icon" aria-hidden="true"><use href="site/icons.svg#external"/></svg></a>
+          <a class="quiet" download href="benchmarks/age-review-v0.2.0.csv"><svg class="icon" aria-hidden="true"><use href="site/icons.svg#download"/></svg>Age results CSV</a>
+        </div>
+      </div>
+      <div class="age-grid">
+        <div class="age-example">
+          <div class="age-sentence">
+            <h3>Original text <span>Fixed example</span></h3>
+            <p>Age: <mark>34</mark>. Mean age: <span id="age-source">34</span>. Payment: 34%.</p>
+          </div>
+          <div class="age-sentence">
+            <h3>Structured output</h3>
+            <p class="tokens" id="age-output" aria-live="polite" aria-atomic="true">Age: <mark>[AGE_1]</mark>. Mean age: <span id="age-mean">34</span>. Payment: 34%.</p>
+          </div>
+          <div class="age-controls">
+            <label id="age-control" hidden><input id="age-toggle" type="checkbox" aria-controls="age-output age-code">Also mask group averages</label>
+          </div>
+        </div>
+        <div class="age-results">
+          <h3>Balanced on 5,000 Nemotron documents</h3>
+          <p>We revised the rules and retested the same documents. Balanced hid <strong>468 of 491</strong> labeled ages. It matched the exact AGE label and boundaries for 460.</p>
+          <table>
+            <caption class="sr-only">Before and after the personal-age rule changes, with group averages off</caption>
+            <thead><tr><th scope="col">Measure</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Fully hidden</th><td>440</td><td>468</td></tr>
+              <tr><th scope="row">Missed ages</th><td>51</td><td>23</td></tr>
+              <tr><th scope="row">Exact AGE F1</th><td>85.46%</td><td>88.55%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <p class="limitation"><strong>What about the 23 misses?</strong> We found six group averages, 16 values such as amounts and deadlines, and one unclear number. A separate check on the 18 affected documents masked all six averages with the option on. The table keeps the original 23 misses.</p>
+      <details class="mode-setup" id="age-python">
+        <summary>Use age detection in Python <svg class="icon" aria-hidden="true"><use href="site/icons.svg#fold"/></svg></summary>
+        <p>This example requires the unreleased preview. The checkbox changes the Python example and the sample output. The published <a href="#install">v0.1.0 package</a> does not have this option.</p>
+        <div class="codebox">
+          <div class="code-header"><span>ages.py · v0.2.0 preview</span>
+            <button class="copy quiet" data-copy="age-code" aria-label="Copy age detection example" type="button" hidden><svg class="icon" aria-hidden="true"><use href="site/icons.svg#copy"/></svg><svg class="icon" aria-hidden="true"><use href="site/icons.svg#check"/></svg><span>Copy</span></button>
+          </div>
+          <pre role="group" tabindex="0" aria-label="Age detection in Python"><code id="age-code"><b>from</b> veilspan <b>import</b> RedactionOptions, redact_structured
+
+text = <i>"Age: 34. Mean age: 34. Payment: 34%."</i>
+options = RedactionOptions(include_age_statistics=<b id="age-flag">False</b>)
+result = redact_structured(text, options)
+print(result.redacted_text)
+<b>assert</b> result.restore(result.redacted_text) == text</code></pre>
+        </div>
+        <p>Personal ages are on by default. Set <code>include_age_statistics=True</code> to include labeled averages and medians. Repeated values with the same label share a placeholder. If you filter by label, include <code>Label.AGE</code>.</p>
+      </details>
+    </div>
+  </section>
+
   <section id="install" class="section">
     <div class="wrap start-grid">
       <div>
@@ -413,7 +417,8 @@ print(redact_structured(text).redacted_text)
         </details>
         <details>
           <summary>What leaves my machine? <svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#fold"/></svg></summary>
-          <p>The official CLI runs detection locally. It downloads the model and sends licensing metadata. You choose what to send to any external service. The original text and the mapping stay in the Python result, so never forward or log the whole object.</p>
+          <p>The <a href="try/">browser playground</a> downloads Python and the preview rules. Your message, draft and mapping stay in this tab. Clear all removes them from the playground. Anything you copy remains on your clipboard.</p>
+          <p>In the installed v0.1.0 package, the official CLI runs detection locally. It downloads the model and sends licensing metadata. You choose what to send to any external service. The original text and the mapping stay in the Python result, so never forward or log the whole object.</p>
           <p>This wrapper uses single-user CLI mode. Production use of Desert Ant software requires your own key or a suitable offline license. Check the <a href="https://github.com/sanketpatel32/veilspan#license-and-privacy">license and privacy notes</a>.</p>
         </details>
         <details>
@@ -445,6 +450,7 @@ print(redact_structured(text).redacted_text)
     <nav aria-label="Resources">
       <a href="https://pypi.org/project/veilspan/">PyPI</a>
       <a href="https://github.com/sanketpatel32/veilspan/issues">Issues</a>
+      <a href="try/">Playground</a>
       <a href="index.md">Markdown</a>
       <a href="llms.txt">llms.txt</a>
     </nav>

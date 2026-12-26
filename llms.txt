@@ -1,8 +1,17 @@
 # Veilspan
 
-> Veilspan is an independent Python library for reversible masking of personal data. It calls the official Desert Ant CLI locally. A developer can review a masked support request, send the reviewed text to a language model, and restore known placeholders in a reply on the same machine.
+> Veilspan is an independent Python library for reversible masking of personal data. The released package calls the official Desert Ant CLI locally. A developer can review a masked support request, send the reviewed text to a language model, and restore known placeholders in a reply on the same machine.
 
 Base URL: https://sanketpatel32.github.io/veilspan/
+
+For an interactive demonstration, use the [live playground](https://sanketpatel32.github.io/veilspan/try/). Its browser worker runs the actual v0.2.0 Structured rules using Pyodide. It loads only static assets and does not submit the message or draft to a service. Use fictional text only. Free-form names can stay visible. The playground does not run Balanced, High Recall or any AI service. Its browser timings exclude startup. It does not change the package available on PyPI.
+
+Share only these fixed sample links. Do not put text, originals or mappings in links.
+
+- [Support ticket](https://sanketpatel32.github.io/veilspan/try/#support)
+- [Bug report](https://sanketpatel32.github.io/veilspan/try/#bug)
+- [Intake form](https://sanketpatel32.github.io/veilspan/try/#intake)
+- [Meeting notes](https://sanketpatel32.github.io/veilspan/try/#notes)
 
 The published version is 0.1.0. Use Python 3.10 or later. Install the official Desert Ant CLI separately, then run `python -m pip install veilspan`. The model is downloaded on first use. This integration supports single-user CLI use.
 

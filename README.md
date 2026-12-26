@@ -1,10 +1,16 @@
 # Veilspan
 
-[Interactive leaderboard](https://sanketpatel32.github.io/veilspan/#benchmarks) · [Age check](https://sanketpatel32.github.io/veilspan/#ages) · [Mode guide](https://sanketpatel32.github.io/veilspan/#modes) · [PyPI package](https://pypi.org/project/veilspan/) · [Quickstart](https://sanketpatel32.github.io/veilspan/#install) · [llms.txt](https://sanketpatel32.github.io/veilspan/llms.txt)
+[Try your own text](https://sanketpatel32.github.io/veilspan/try/) · [Interactive leaderboard](https://sanketpatel32.github.io/veilspan/#benchmarks) · [Age check](https://sanketpatel32.github.io/veilspan/#ages) · [Mode guide](https://sanketpatel32.github.io/veilspan/#modes) · [PyPI package](https://pypi.org/project/veilspan/) · [Quickstart](https://sanketpatel32.github.io/veilspan/#install) · [llms.txt](https://sanketpatel32.github.io/veilspan/llms.txt)
 
-Mask personal information locally, send only the text you've reviewed, and restore placeholders in a reply. Veilspan is an independent Python wrapper powered by [Desert Ant Labs](https://desertant.com). It uses the official CLI for detection and keeps the mapping in your Python process.
+Mask personal information locally, send only the text you've reviewed, and restore placeholders in a reply. Veilspan is an independent Python wrapper powered by [Desert Ant Labs](https://desertant.com). The released package uses the official CLI for detection and keeps the mapping in your Python process.
 
 **0.1.0 is the current release.** The installation and Python examples below use that version. If you need to run without a CLI, see the [Python-only option in the unreleased v0.2.0 preview](https://sanketpatel32.github.io/veilspan/#python-only).
+
+## Try it in your browser
+
+Edit a fictional [support ticket](https://sanketpatel32.github.io/veilspan/try/#support), [bug report](https://sanketpatel32.github.io/veilspan/try/#bug), [intake form](https://sanketpatel32.github.io/veilspan/try/#intake) or [meeting note](https://sanketpatel32.github.io/veilspan/try/#notes). Choose **Try a reply**, edit the draft and restore the placeholders locally.
+
+The [playground](try/README.md) runs the v0.2.0 preview’s Structured rules in a browser worker. It downloads the runtime and needs no installation. The playground never uploads the message. Use fictional data and review every result. Rules can leave free-form names visible.
 
 ## Install
 

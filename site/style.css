@@ -518,6 +518,22 @@ summary {
 .demo-bar {
   border-bottom: 1px solid var(--line);
 }
+.purpose {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 20px;
+  padding: 10px 28px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.91rem;
+}
+.purpose a {
+  flex: none;
+}
+#examples .pane {
+  min-height: 174px;
+  padding-block: 24px;
+}
 .examples {
   gap: 28px;
 }
@@ -1803,8 +1819,15 @@ details[open] > summary .icon {
     font-size: clamp(2.7rem, 5.7vw, 3.4rem);
   }
   .demo-bar,
-  .demo-foot {
+  .demo-foot,
+  .purpose {
     padding-inline: 20px;
+  }
+  .examples {
+    gap: 15px;
+  }
+  .examples label .icon {
+    display: none;
   }
   .pane {
     padding: 22px 25px 25px;
@@ -1952,6 +1975,20 @@ details[open] > summary .icon {
   }
   .demo-bar {
     padding-inline: 16px;
+  }
+  .purpose {
+    padding-inline: 16px;
+    flex-wrap: wrap;
+    font-size: 0.875rem;
+    row-gap: 0;
+  }
+  .purpose a {
+    min-height: 34px;
+    font-size: 0.835rem;
+  }
+  #examples .pane {
+    min-height: 0;
+    padding-block: 20px;
   }
   .demo-foot {
     padding-inline: 16px;
@@ -2159,6 +2196,14 @@ details[open] > summary .icon {
   .examples {
     gap: 16px;
   }
+  .demo-bar .examples {
+    flex: 1;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .actions .primary {
+    min-width: min(100%, 215px);
+  }
   .examples label .icon {
     display: none;
   }
@@ -2226,7 +2271,7 @@ details[open] > summary .icon {
     gap: 11px;
   }
   .examples label {
-    font-size: 0.795rem;
+    font-size: 0.78rem;
   }
   .demo-bar,
   .demo-foot {

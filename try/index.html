@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; font-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Live redaction playground — Veilspan</title>
+  <meta name="description" content="Edit a fictional support ticket, log or intake form. Run Veilspan’s Python rules in your browser and restore a reply without uploading the message.">
+  <link rel="canonical" href="https://sanketpatel32.github.io/veilspan/try/">
+  <link rel="icon" href="../site/mark.svg">
+  <link rel="preload" href="../site/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../site/style.css?v=8">
+  <link rel="stylesheet" href="playground.css?v=1">
+  <script src="../site/theme.js?v=1"></script>
+  <script src="../site/controls.js?v=1" defer></script>
+  <script src="../site/samples.js?v=1" defer></script>
+  <script src="playground.js?v=1" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast">
+  <div class="wrap mast-inner">
+    <a class="brand" href="../"><img width="33" height="33" src="../site/mark.svg" alt="">Veilspan</a>
+    <a class="version" href="../#python-only"><span>v0.2.0 </span>preview</a>
+    <nav aria-label="Main" id="navigation">
+      <a href="../">Home</a>
+      <a href="../#benchmarks">Leaderboard</a>
+      <a href="../#modes">Modes</a>
+      <a href="../#install">Quickstart</a>
+    </nav>
+    <div class="utilities">
+      <button class="icon-button" id="theme" type="button" aria-label="Switch color theme" hidden><svg class="icon sun" aria-hidden="true" width="20" height="20"><use href="../site/icons.svg#sun"/></svg><svg class="icon moon" aria-hidden="true" width="20" height="20"><use href="../site/icons.svg#moon"/></svg></button>
+      <a class="github" href="https://github.com/sanketpatel32/veilspan" aria-label="Veilspan on GitHub"><svg class="icon" aria-hidden="true" width="20" height="20"><use href="../site/icons.svg#github"/></svg><span>GitHub</span></a>
+      <button id="menu" class="icon-button" type="button" aria-label="Toggle navigation" aria-controls="navigation" aria-expanded="false" hidden><svg class="icon open-icon" aria-hidden="true" width="20" height="20"><use href="../site/icons.svg#menu"/></svg><svg class="icon close-icon" aria-hidden="true" width="20" height="20"><use href="../site/icons.svg#close"/></svg></button>
+    </div>
+  </div>
+</header>
+<main class="wrap playground" id="main">
+  <div class="play-title">
+    <h1>Redact a message<span class="period">.</span></h1>
+    <span class="local"><svg class="icon" aria-hidden="true"><use href="../site/icons.svg#lock"/></svg>Runs in your browser</span>
+  </div>
+  <p class="play-intro">Edit a fictional message, check the masked text, then restore the details in a reply.</p>
+  <section class="demo editor" aria-label="Live redaction">
+    <div class="demo-bar">
+      <fieldset class="examples" disabled>
+            <legend class="sr-only">Choose a use case</legend>
+            <label><input type="radio" name="example" value="support" checked><svg class="icon" aria-hidden="true"><use href="../site/icons.svg#message"/></svg>Support<span> ticket</span></label>
+            <label><input type="radio" name="example" value="bug"><svg class="icon" aria-hidden="true"><use href="../site/icons.svg#terminal"/></svg>Bug<span> report</span></label>
+            <label><input type="radio" name="example" value="intake"><svg class="icon" aria-hidden="true"><use href="../site/icons.svg#form"/></svg>Intake<span> form</span></label>
+            <label><input type="radio" name="example" value="notes"><svg class="icon" aria-hidden="true"><use href="../site/icons.svg#notes"/></svg>Meeting<span> notes</span></label>
+          </fieldset>
+      <span class="runtime" id="runtime">Saved example</span>
+    </div>
+    <div class="purpose">
+      <p id="use-case">Draft a return email without sharing the customer’s contact details.</p>
+      <a class="quiet" id="evidence" href="../?sample=retest&amp;dataset=gretel#benchmarks">Gretel results <svg class="icon" aria-hidden="true"><use href="../site/icons.svg#arrow"/></svg></a>
+    </div>
+    <div class="compare">
+      <div class="pane">
+        <div class="field-title"><h2><label for="input">Your message</label></h2><span id="counter">2,000 characters max</span></div>
+        <textarea id="input" rows="4" dir="auto" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-describedby="data-tip counter" placeholder="Type a fictional message here" readonly>My order arrived damaged. Email maya@example.org or call +1 202-555-0136.</textarea>
+        <div class="field-meta">
+          <span id="data-tip">Use fictional data only.</span>
+          <button class="quiet" type="button" id="clear" hidden>Clear all</button>
+        </div>
+      </div>
+      <div class="direction" aria-hidden="true"><svg class="icon"><use href="../site/icons.svg#arrow"/></svg></div>
+      <div class="pane output">
+        <div class="field-title"><h2 id="masked-label"><svg class="icon" aria-hidden="true"><use href="../site/icons.svg#shield"/></svg>Masked text</h2><span id="time"></span></div>
+        <div class="tokens result" id="masked" dir="auto" role="region" aria-labelledby="masked-label" tabindex="0">My order arrived damaged. Email <mark>[EMAIL_1]</mark> or call <mark>[PHONE_1]</mark>.</div>
+        <div class="field-meta" id="types"></div>
+      </div>
+    </div>
+    <div class="demo-foot">
+      <p id="state" role="status">Saved example. Enable JavaScript for live redaction.</p>
+      <div class="tools">
+        <button type="button" class="quiet" id="retry" hidden><svg class="icon" aria-hidden="true"><use href="../site/icons.svg#refresh"/></svg>Retry</button>
+        <button type="button" class="github" id="copy" disabled><svg class="icon" aria-hidden="true"><use href="../site/icons.svg#copy"/></svg>Copy masked</button>
+        <button type="button" class="primary" id="try-reply" aria-controls="reply" aria-expanded="false" disabled>Try a reply</button>
+      </div>
+    </div>
+    <section id="reply" aria-labelledby="reply-title" hidden>
+      <h2 id="reply-title">Restore a reply locally</h2>
+      <p id="reply-help">Edit the draft and keep the placeholders. Only tokens from this message are restored. No AI service is connected.</p>
+      <div class="compare">
+        <div>
+          <label for="draft">Sample reply</label>
+          <textarea id="draft" rows="3" dir="auto" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-describedby="reply-help draft-counter"></textarea>
+          <div class="field-meta"><button class="primary" id="restore-draft" type="button">Restore details</button><span id="draft-counter"></span></div>
+        </div>
+        <div>
+          <h3>Private reply</h3>
+          <div class="result" id="restored" dir="auto" role="status"></div>
+        </div>
+      </div>
+    </section>
+  </section>
+  <p class="limitation"><strong>Review before sharing.</strong> These Structured rules can miss names in prose and unfamiliar IDs. For example, “Maya Chen” can stay visible even when her email is masked.</p>
+  <details class="mode-setup" id="python" hidden>
+    <summary>Use this example in Python <svg class="icon" aria-hidden="true"><use href="../site/icons.svg#fold"/></svg></summary>
+    <p>This snippet uses the selected fictional example and the v0.2.0 preview. Your edits stay out of the code. The <a href="../#install">PyPI v0.1.0 quickstart</a> uses the Desert Ant CLI and a different API.</p>
+    <div class="codebox">
+      <div class="code-header"><span id="file-label">support.py</span>
+        <button type="button" class="copy quiet" data-copy="sample-code" aria-label="Copy example code"><svg class="icon" aria-hidden="true"><use href="../site/icons.svg#copy"/></svg><svg class="icon" aria-hidden="true"><use href="../site/icons.svg#check"/></svg><span>Copy</span></button>
+      </div>
+      <pre role="region" tabindex="0" aria-label="Python for the selected example"><code id="sample-code"></code></pre>
+    </div>
+  </details>
+  <details class="mode-setup">
+    <summary>How does the playground handle my text? <svg class="icon" aria-hidden="true"><use href="../site/icons.svg#fold"/></svg></summary>
+    <p>Your browser downloads Python, Veilspan and the site files from GitHub Pages. The playground processes text in a local worker. It keeps the current mapping in memory and sends no messages or replies to a server. Editing the input replaces the mapping. Clear all removes the message, reply and mapping from this tab. It cannot erase your clipboard.</p>
+    <p>This playground uses the Structured rules in Veilspan v0.2.0. The displayed time measures one Python redaction call on your device. It excludes downloads, initialization and rendering. The <a href="../#benchmarks">leaderboard</a> covers different builds and workloads.</p>
+  </details>
+</main>
+<footer>
+  <div class="wrap foot-inner">
+    <p>Veilspan · Structured preview</p>
+    <nav aria-label="Resources"><a href="../#install">Install for Python</a><a href="../#benchmarks">Leaderboard</a><a href="https://github.com/sanketpatel32/veilspan/tree/main/try#runtime-and-licenses">Runtime and licenses</a></nav>
+  </div>
+</footer>
+<div class="status" role="status" id="status"></div>
+</body>
+</html>

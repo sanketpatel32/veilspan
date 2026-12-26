@@ -2,11 +2,18 @@
 
 [Veilspan](https://sanketpatel32.github.io/veilspan/) replaces detected personal information with reversible placeholders on your computer. The stable Python package is version 0.1.0. Detection is powered by [Desert Ant Labs](https://desertant.com).
 
+## Live browser playground
+
+[Try your own text](https://sanketpatel32.github.io/veilspan/try/). The playground runs the v0.2.0 preview’s Structured Python rules in a browser worker, without the CLI or a model. It downloads the runtime, keeps the message and mapping in this tab and does not upload them. Use fictional data only. It can miss names and other details in prose.
+
+Edit an example, review the masked text, choose **Try a reply** and edit the sample draft. Choose **Restore details** to fill in known placeholders locally. Clear all removes the current message, reply and mapping from the playground. It leaves your clipboard alone.
+
 ## When to use it
 
-- **Support replies.** Remove the customer’s name and email before asking an AI assistant to draft a response. Restore the placeholders in the draft locally.
-- **Meeting notes.** Mask attendees’ contact details, summarize the reviewed notes, and restore the names in a private copy.
-- **Bug reports.** Replace emails and IP addresses before sharing a diagnostic log. Leave the shared copy masked.
+- **[Support replies](https://sanketpatel32.github.io/veilspan/try/#support).** Mask the customer’s phone and email before asking an AI assistant to draft a response. Restore the placeholders in the draft locally.
+- **[Meeting notes](https://sanketpatel32.github.io/veilspan/try/#notes).** Turn a deadline and contact address into placeholders, then restore them in an action item.
+- **[Bug reports](https://sanketpatel32.github.io/veilspan/try/#bug).** Replace emails and IP addresses before sharing a diagnostic log. Leave the shared copy masked.
+- **[Intake forms](https://sanketpatel32.github.io/veilspan/try/#intake).** Check a synthetic patient ID, age and birth date using the healthcare profile.
 
 Use this when you want to retain the relationship between a person and the surrounding text. A placeholder can still reveal context. Review the output before disclosing it.
 

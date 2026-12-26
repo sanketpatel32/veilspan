@@ -1,0 +1,5 @@
+# Retain upstream bytes across platforms, including the files verified by SHA256SUMS.
+vendor/** -text linguist-vendored
+vendor/**/*.mjs -diff
+vendor/**/*.map -diff
+vendor/**/*.json -diff
