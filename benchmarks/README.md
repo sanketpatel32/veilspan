@@ -4,6 +4,25 @@
 
 We compared six configurations on 3,000 synthetic English documents. The 0.2.0 measurements describe a local release candidate. [PyPI](https://pypi.org/project/veilspan/) lists available releases.
 
+## Leaderboard
+
+Ranked by exact-match F1 across 2,000 held-out documents with 12,777 labeled values. **Bold** marks the best observed result in each column. Higher is better except for document miss rate and memory use.
+
+| Rank | Configuration | Exact F1 | Precision | Recall | Doc miss rate | Docs/s | Memory (MiB) |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | Veilspan Balanced (preview) | **71.34%** | 83.98% | 62.00% | 80.50% | 48.5 | 81.4 |
+| 2 | Veilspan High recall (preview) | 61.32% | 58.57% | **64.35%** | **59.70%** | 32.1 | 204.5 |
+| 3 | Veilspan 0.1.0 | 55.14% | 80.10% | 42.04% | 97.60% | 49.5 | 80.9 |
+| 4 | Presidio + spaCy small | 51.74% | 51.22% | 52.27% | 85.55% | 59.6 | 148.6 |
+| 5 | Veilspan Structured (preview) | 49.46% | **85.79%** | 34.74% | 95.75% | **3,655.3** | **26.2** |
+| 6 | scrubadub | 20.69% | 79.21% | 11.90% | 99.75% | 2,846.8 | 150.1 |
+
+Among the [released configurations](https://sanketpatel32.github.io/veilspan/?released=1#benchmarks), Veilspan 0.1.0 leads on F1 and precision. Presidio has the highest recall and fewest documents with misses. Scrubadub is fastest.
+
+We pool counts from 1,000 Gretel and 1,000 Nemotron documents. A document counts as a miss if any annotated character remains visible, including whitespace. For throughput, we divide the total document count by the combined time of both datasets in each pass, then take the median of three passes. Memory is a separate post-warm-up measurement. See [how we score the results](#reading-the-numbers) and [what the detectors missed](#exact-spans-and-missed-values).
+
+To check this table against the published JSON and the website’s scoring code, run `node --test benchmarks/leaderboard.test.cjs` from the repository root.
+
 ## What changed
 
 The candidate’s default mode combines the publisher’s model with local rules. High recall adds Microsoft Presidio. Structured uses standalone Python rules with no language model. We used the general profile throughout this comparison. Healthcare and finance have a [separate check](#industry-profiles).

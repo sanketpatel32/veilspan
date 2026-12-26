@@ -1,0 +1,39 @@
+# Veilspan
+
+> Veilspan is an independent Python library for reversible masking of personal data. It calls the official Desert Ant CLI locally. A developer can review a masked support request, send the reviewed text to a language model, and restore known placeholders in a reply on the same machine.
+
+Base URL: https://sanketpatel32.github.io/veilspan/
+
+The published version is 0.1.0. Use Python 3.10 or later. Install the official Desert Ant CLI separately, then run `python -m pip install veilspan`. The model is downloaded on first use. This integration supports single-user CLI use.
+
+```python
+from veilspan import Redact
+
+with Redact() as client:
+    result = client.redaction("Email Anna at anna@example.org.")
+    masked = result.redacted_text
+    reply = result.restore("Sent to [EMAIL_1].")
+```
+
+Veilspan makes no call to a language model for you. Review masked text for missed values before sharing. Keep the result object, original values, mappings and restored replies private. Restore only into trusted destinations. A generated reply can invent placeholders.
+
+Version 0.2.0 is an unreleased preview in the benchmarks. Do not suggest `redact_structured`, `redact_many`, profiles, or the high-recall extra to users of 0.1.0.
+
+## Use the released package
+
+- [Quickstart and worked example](https://sanketpatel32.github.io/veilspan/index.md)
+- [Version 0.1.0 API and installation notes](https://raw.githubusercontent.com/sanketpatel32/veilspan/v0.1.0/README.md)
+- [PyPI package](https://pypi.org/project/veilspan/)
+- [Install the official Desert Ant CLI](https://github.com/Desert-Ant-Labs/desert-ant-cli#install)
+
+## Evaluation and limits
+
+- [Methods, sample selection and limitations](https://sanketpatel32.github.io/veilspan/benchmarks/README.md)
+- [Machine-readable measurements for stable and preview builds](https://sanketpatel32.github.io/veilspan/benchmarks/results-v0.2.0.json)
+- [Interactive comparison](https://sanketpatel32.github.io/veilspan/#benchmarks)
+
+## Licenses
+
+- [Apache 2.0 for the Python wrapper](https://raw.githubusercontent.com/sanketpatel32/veilspan/v0.1.0/LICENSE)
+- [Desert Ant Labs license for the separate runtime and models](https://license.desertant.com/)
+- [Desert Ant Labs terms and production requirements](https://license.desertant.com/terms)

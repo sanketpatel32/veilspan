@@ -3,150 +3,291 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Veilspan — Reversible PII masking in Python</title>
-  <meta name="description" content="Mask names, emails and other personal data locally in Python. Explore coverage, misses, unnecessary masking and speed on 3,000 synthetic documents.">
+  <title>Veilspan — Redact personal data in Python</title>
+  <meta name="description" content="Mask names, emails and phone numbers locally before sharing text with an AI assistant. See how to restore a reply in Python and compare six redaction configurations.">
+  <link rel="canonical" href="https://sanketpatel32.github.io/veilspan/">
+  <link rel="describedby" href="llms.txt" type="text/plain">
+  <link rel="alternate" href="index.md" type="text/markdown" title="Veilspan in Markdown">
   <link rel="icon" href="site/mark.svg">
-  <link rel="stylesheet" href="site/style.css?v=2">
-  <script src="site/app.js?v=2" defer></script>
+  <link rel="preload" href="site/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="site/style.css?v=3">
+  <script>
+    if (matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.dataset.theme="dark"
+    try { const t = localStorage.getItem("veilspan-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t } catch {}
+  </script>
+  <script src="site/examples.js?v=3" defer></script>
+  <script src="site/leaderboard.js?v=3" defer></script>
+  <script src="site/app.js?v=3" defer></script>
 </head>
 <body>
-<header>
-  <a class="brand" href="./"><img width="34" height="34" src="site/mark.svg" alt="">Veilspan</a>
-  <nav aria-label="Main">
-    <a href="#benchmarks">Benchmarks</a>
-    <a href="#install">Install</a>
-    <a href="https://github.com/sanketpatel32/veilspan">GitHub ↗</a>
-  </nav>
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast">
+  <div class="wrap mast-inner">
+    <a class="brand" href="./"><img width="33" height="33" src="site/mark.svg" alt="">Veilspan</a>
+    <a class="version" href="https://pypi.org/project/veilspan/0.1.0/" aria-label="Veilspan 0.1.0 on PyPI">v0.1.0</a>
+    <nav aria-label="Main" id="navigation">
+      <a href="#examples">Examples</a>
+      <a href="#benchmarks">Leaderboard</a>
+      <a href="#install">Quickstart</a>
+      <a href="llms.txt">llms.txt <svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#external"/></svg></a>
+    </nav>
+    <div class="utilities">
+      <button class="icon-button" id="theme" type="button" aria-label="Switch color theme" hidden><svg class="icon sun" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#sun"/></svg><svg class="icon moon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#moon"/></svg></button>
+      <a class="github" href="https://github.com/sanketpatel32/veilspan" aria-label="Veilspan on GitHub"><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#github"/></svg><span>GitHub</span></a>
+      <button id="menu" class="icon-button" type="button" aria-label="Toggle navigation" aria-controls="navigation" aria-expanded="false" hidden><svg class="icon open-icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#menu"/></svg><svg class="icon close-icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#close"/></svg></button>
+    </div>
+  </div>
 </header>
-<main>
-  <section class="hero" aria-label="Overview">
-    <div>
-      <div class="eyebrow"><span class="dot"></span> Python library &nbsp; / &nbsp; v0.1.0 stable</div>
-      <h1>Mask the details.<br><em>Keep the context.</em></h1>
-      <p>Replace personal data with placeholders on your machine. Review the masked text, then restore the original values in a reply.</p>
-      <div class="actions">
-        <a class="primary" href="#install">Get started <span aria-hidden="true">↓</span></a>
-        <a href="#benchmarks">Compare detectors <span aria-hidden="true">↓</span></a>
-      </div>
-    </div>
-    <article class="sample" aria-label="Interactive example">
-      <div class="sample-top">
-        <label for="scenario">Sample</label>
-        <select id="scenario" aria-controls="example">
-          <option value="message">Message · Stable</option>
-          <option value="healthcare">Healthcare · Preview</option>
-          <option value="finance">Finance · Preview</option>
-        </select>
-        <span aria-hidden="true" class="stamp"></span>
-      </div>
-      <p id="example" aria-live="polite">Hi <mark>[GIVEN_NAME_1]</mark>, please send the invoice to <mark>[EMAIL_1]</mark> by Friday.</p>
-      <div class="sample-bottom"><span id="state">2 values masked</span>
-        <button type="button" id="restore" aria-controls="example">Restore originals</button>
-      </div>
-    </article>
-  </section>
-
-  <section id="benchmarks">
-    <div class="eyebrow">01 &nbsp; / &nbsp; Measured performance</div>
-    <h2>Compare detectors</h2>
-    <p>Compare six configurations on 3,000 synthetic English documents. The two new samples exclude documents used in earlier experiments. <strong>v0.2.0 is an unreleased preview.</strong></p>
-    <form id="controls" aria-label="Benchmark filters" hidden>
-      <fieldset>
-        <legend>Test dataset</legend>
-        <div class="switch">
-          <label><input type="radio" name="dataset" value="gretel" id="gretel" checked>Gretel</label>
-          <label><input type="radio" name="dataset" value="nemotron" id="nemotron">Nemotron</label>
+<main id="main">
+  <div class="intro">
+    <div class="wrap">
+      <div class="lead">
+        <h1>Redact <span class="selection">personal data</span> in Python<span class="period">.</span></h1>
+        <p>Mask names, emails and phone numbers on your machine. Send the reviewed text to an AI assistant, then restore the details in its reply.</p>
+        <div class="actions">
+          <a class="primary" href="#install">Get started <svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#arrow"/></svg></a>
+          <div class="command">
+            <code id="pip">pip install veilspan</code>
+            <button class="icon-button copy" aria-label="Copy pip command" data-copy="pip" type="button" hidden><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#copy"/></svg><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#check"/></svg></button>
+          </div>
         </div>
-      </fieldset>
-      <label>Sample
-        <select id="split">
-          <option value="heldout">New · 1,000 docs</option>
-          <option value="original">Original · 500 docs</option>
-        </select>
-      </label>
-      <label>Metric
-        <select id="metric">
-          <optgroup label="What stays private">
-            <option value="full_recall">Full coverage</option>
-            <option value="direct_recall">Direct identifiers</option>
-            <option value="leak_rate">Documents with misses</option>
-            <option value="exposed_rate">Exposed characters</option>
-            <option value="extra_rate">Extra masking</option>
-          </optgroup>
-          <optgroup label="Exact matches">
-            <option value="f1">Exact F1 score</option>
-            <option value="precision">Precision</option>
-            <option value="recall">Recall</option>
-          </optgroup>
-          <optgroup label="Speed after warm-up">
-            <option value="median_ms">Median latency</option>
-            <option value="p95_ms">95th percentile latency</option>
-            <option value="p99_ms">99th percentile latency</option>
-            <option value="docs_s">Documents per second</option>
-            <option value="chars_s">Characters per second</option>
-          </optgroup>
-          <optgroup label="Separate checks">
-            <option value="first_ms">First result</option>
-            <option value="resident_mib">Memory in use</option>
-            <option value="clean_changed">False alarms</option>
-          </optgroup>
-        </select>
-      </label>
-      <label>Data type
-        <select id="category" aria-describedby="hint"><option value="">All categories</option></select>
-      </label>
-    </form>
-    <div id="report" aria-live="polite" aria-atomic="true"></div>
-    <noscript>Enable JavaScript to filter results, or use the full report below.</noscript>
-    <div class="notes">
-      <span id="hint">Selecting a data type switches to full coverage.</span>
-      <a id="share" hidden>Link to this view</a>
-      <a id="csv" hidden>Export chart CSV ↓</a>
-      <a href="https://github.com/sanketpatel32/veilspan/tree/main/benchmarks">Full report &amp; method ↗</a>
-      <a download href="benchmarks/results-v0.2.0.json">Download JSON ↓</a>
+        <p class="requires">Requires Python 3.10+ and the <a href="https://github.com/Desert-Ant-Labs/desert-ant-cli#install">Desert Ant CLI <svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#external"/></svg></a></p>
+      </div>
+      <section class="demo" id="examples" aria-label="Redaction examples">
+        <div class="demo-bar" hidden>
+          <fieldset class="examples">
+            <legend class="sr-only">Choose a use case</legend>
+            <label><input type="radio" name="example" value="support" checked><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#message"/></svg>Support<span> ticket</span></label>
+            <label><input type="radio" name="example" value="notes"><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#notes"/></svg>Meeting<span> notes</span></label>
+            <label><input type="radio" name="example" value="log"><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#terminal"/></svg>Bug report</label>
+          </fieldset>
+          <button type="button" class="view-code quiet" id="show-code" aria-label="Show Python example" aria-pressed="false" aria-controls="demo-code"><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#code"/></svg><span>Python</span></button>
+        </div>
+        <div id="compare" class="compare" aria-live="polite" aria-atomic="true">
+          <div class="pane">
+            <h2 id="left-label">Original message</h2>
+            <p id="left-text">Hi, I'm <mark>Maya</mark> <mark>Chen</mark>. My order arrived damaged. Please email a return label to <mark>maya@example.org</mark>.</p>
+          </div>
+          <div class="direction" aria-hidden="true"><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#arrow"/></svg></div>
+          <div class="pane output">
+            <h2 id="right-label"><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#shield"/></svg><span>Masked message</span></h2>
+            <p id="right-text" class="tokens">Hi, I'm <mark>[GIVEN_NAME_1]</mark> <mark>[SURNAME_1]</mark>. My order arrived damaged. Please email a return label to <mark>[EMAIL_1]</mark>.</p>
+          </div>
+        </div>
+        <div id="demo-code" class="codebox" hidden>
+          <div class="code-header"><span id="file-label">support.py</span>
+            <button type="button" class="copy quiet" data-copy="sample-code" aria-label="Copy example code"><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#copy"/></svg><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#check"/></svg><span>Copy</span></button>
+          </div>
+          <pre tabindex="0" aria-label="Python for the selected example"><code id="sample-code"></code></pre>
+        </div>
+        <div class="demo-foot">
+          <div class="demo-info"><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#lock"/></svg><span id="state">3 values masked</span><span class="sample-tag">Fixed example</span></div>
+          <button type="button" class="quiet" id="restore" aria-controls="compare" hidden><span>Restore a reply</span><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#arrow"/></svg></button>
+        </div>
+      </section>
     </div>
-    <details id="gaps" hidden>
-      <summary>Which fields did Balanced miss most often?</summary>
-      <p id="gap-sample" class="fine"></p>
-      <ol id="gap-list"></ol>
-    </details>
+  </div>
+
+  <section id="benchmarks" class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <div><h2>Redaction leaderboard</h2>
+          <p>Six configurations tested on 3,000 synthetic English documents. The default ranking uses exact-match F1 on the 2,000 held-out documents.</p></div>
+        <a class="quiet" href="https://github.com/sanketpatel32/veilspan/tree/main/benchmarks">Read the method <svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#external"/></svg></a>
+      </div>
+      <div class="explorer">
+        <div id="views" hidden>
+          <div class="segmented" role="radiogroup" aria-label="Benchmark view">
+            <label><input type="radio" name="view" value="rank" checked><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#rank"/></svg>Leaderboard</label>
+            <label><input type="radio" name="view" value="chart"><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#chart"/></svg>Metric charts</label>
+          </div>
+          <label class="release-filter"><input id="released-only" type="checkbox">Released only</label>
+          <div class="rank-filters" id="rank-filters">
+            <label><span class="sr-only">Leaderboard dataset</span><select id="rank-dataset">
+              <option value="both">Both datasets</option>
+              <option value="gretel">Gretel</option>
+              <option value="nemotron">Nemotron</option>
+            </select></label>
+            <label><span class="sr-only">Leaderboard sample</span><select id="rank-split">
+              <option value="heldout">Held out</option>
+              <option value="original">Original</option>
+            </select></label>
+          </div>
+        </div>
+        <div id="leaderboard" hidden>
+          <label class="rank-choice" for="rank-metric">Rank by <select id="rank-metric"></select></label>
+          <div class="rank-note">
+            <p id="leader" role="status"></p>
+            <span class="key"><span aria-hidden="true">◆</span> Best in column</span>
+          </div>
+          <div class="table-wrap" role="region" aria-label="Sortable detector rankings">
+            <table id="rankings">
+              <caption class="sr-only">Detector leaderboard. Select a heading to change the ranking.</caption>
+              <thead><tr><th scope="col"><span class="hash">#</span>Configuration</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="rank-foot">
+            <p id="definition"></p>
+            <div class="links">
+              <a id="rank-share" data-share><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#link"/></svg>Copy link</a>
+              <a id="rank-csv"><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#download"/></svg>CSV</a>
+              <a download href="benchmarks/results-v0.2.0.json"><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#download"/></svg>JSON</a>
+            </div>
+          </div>
+          <details class="how-scored">
+            <summary>How are winners decided? <svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#fold"/></svg></summary>
+            <p>Each column marks the best measured result among the visible configurations. Select a column to rank by that metric. Use Released only to exclude the three Veilspan 0.2 preview modes.</p>
+            <p>Precision measures how often a flagged span matches a labeled value exactly. Recall measures how many labeled values the detector found with both boundaries correct. F1 balances the two. We pool the counts across datasets, ignoring category names.</p>
+            <p>Higher is better for F1, precision, recall and documents per second. Lower is better for memory and the document miss rate. A document counts as a miss if any part of a labeled value remains visible, even a space.</p>
+            <p>Speed and memory are medians from three runs on one Windows PC. Choose Metric charts for individual fields, latency percentiles and partial misses. <a href="#preview">Compare the preview modes</a>.</p>
+          </details>
+        </div>
+        <div id="charts">
+          <form id="controls" aria-label="Benchmark filters" hidden>
+            <fieldset>
+              <legend>Test dataset</legend>
+              <div class="switch">
+                <label><input type="radio" name="dataset" value="gretel" id="gretel" checked>Gretel</label>
+                <label><input type="radio" name="dataset" value="nemotron" id="nemotron">Nemotron</label>
+              </div>
+            </fieldset>
+            <label>Sample
+              <select id="split">
+                <option value="heldout">Held out · 1,000</option>
+                <option value="original">Original · 500</option>
+              </select>
+            </label>
+            <label>Metric
+              <select id="metric">
+                <optgroup label="What stays private">
+                  <option value="full_recall">Full coverage</option>
+                  <option value="direct_recall">Direct identifiers</option>
+                  <option value="leak_rate">Documents with misses</option>
+                  <option value="exposed_rate">Exposed characters</option>
+                  <option value="extra_rate">Extra masking</option>
+                </optgroup>
+                <optgroup label="Exact matches">
+                  <option value="f1" selected>Exact F1 score</option>
+                  <option value="precision">Precision</option>
+                  <option value="recall">Recall</option>
+                </optgroup>
+                <optgroup label="Speed after warm-up">
+                  <option value="median_ms">Median latency</option>
+                  <option value="p95_ms">95th percentile latency</option>
+                  <option value="p99_ms">99th percentile latency</option>
+                  <option value="docs_s">Documents per second</option>
+                  <option value="chars_s">Characters per second</option>
+                </optgroup>
+                <optgroup label="Separate checks">
+                  <option value="first_ms">First result</option>
+                  <option value="resident_mib">Memory in use</option>
+                  <option value="clean_changed">False alarms</option>
+                </optgroup>
+              </select>
+            </label>
+            <label>Data type
+              <select id="category" aria-describedby="hint"><option value="">All categories</option></select>
+            </label>
+          </form>
+          <div id="report" aria-live="polite" aria-atomic="true"></div>
+          <noscript><p><a href="https://github.com/sanketpatel32/veilspan/tree/main/benchmarks#leaderboard">Read the full leaderboard on GitHub</a>. Enable JavaScript to sort and filter it here.</p></noscript>
+
+          <div class="notes">
+            <span id="hint" hidden></span>
+            <a id="share" data-share hidden><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#link"/></svg>Copy link</a>
+            <a id="csv" hidden><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#download"/></svg>CSV</a>
+            <a download href="benchmarks/results-v0.2.0.json"><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#download"/></svg>JSON</a>
+          </div>
+          <details id="gaps" hidden>
+            <summary>Which fields did Balanced miss most often? <svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#fold"/></svg></summary>
+            <p id="gap-sample"></p>
+            <ol id="gap-list"></ol>
+          </details>
+        </div>
+      </div>
+      <p class="limitation"><strong>Check each document.</strong> Even high recall left at least one annotated character exposed in 44.9% of held-out Gretel documents and 74.5% of Nemotron documents. This includes spaces and categories outside the detectors’ scope.</p>
+    </div>
   </section>
 
-  <section class="choice">
-    <div><div class="eyebrow">02 &nbsp; / &nbsp; Trade-offs</div><h2>Choose a mode</h2>
-      <p>v0.1.0 runs the official model locally and restores placeholders. The modes on this page preview v0.2.0.</p>
-      <p class="fine">Even high recall left at least one annotated character visible in 44.9% of new Gretel documents and 74.5% of new Nemotron documents. That includes spaces and categories outside the detectors’ scope.</p>
-    </div>
-    <div>
-      <h3>Balanced for everyday text</h3>
-      <p>Combine the local model with rules for dates, IDs and street addresses. <a href="https://github.com/sanketpatel32/veilspan/tree/main/benchmarks#industry-profiles">Healthcare and finance profiles</a> add checks for labeled fields such as patient IDs and payment references.</p>
-      <h3>High recall for a second check</h3>
-      <p>Add Microsoft Presidio with an English spaCy model. This catches more values and can hide useful context. Review the result before sharing it.</p>
-      <h3>Structured for known formats</h3>
-      <p>Use fast standalone Python rules on predictable fields. This mode skips model inference and can leave names, places and other free text exposed.</p>
-      <h3>Repeated records</h3>
-      <p>The batch API processes identical strings once per call. It was twice as fast with 50% repeats and about 4% slower on all-unique inputs in our <a href="https://github.com/sanketpatel32/veilspan/tree/main/benchmarks#repeated-records">100-record test ↗</a>. No document cache survives the call.</p>
-    </div>
-  </section>
-
-  <section id="install">
-    <div class="eyebrow">03 &nbsp; / &nbsp; Quickstart</div>
-    <h2>Run the stable version</h2>
-    <p>Install the <a href="https://github.com/Desert-Ant-Labs/desert-ant-cli#install">official Desert Ant CLI ↗</a> first. Use Python 3.10 or later for this v0.1.0 example.</p>
-    <div class="command"><code>python -m pip install veilspan</code><button type="button" id="copy" aria-live="polite">Copy</button></div>
-    <pre tabindex="0" aria-label="Python example"><code><b>from</b> veilspan <b>import</b> Redact
+  <section id="install" class="section">
+    <div class="wrap start-grid">
+      <div>
+        <h2>Run it locally</h2>
+        <ol class="steps">
+          <li><h3>Install the runtime</h3><p>Get the <a href="https://github.com/Desert-Ant-Labs/desert-ant-cli#install">official Desert Ant CLI</a>. Check it with <code>desertant --version</code>.</p></li>
+          <li><h3>Add Veilspan to your project</h3><p>Run <code>python -m pip install veilspan</code>. The CLI downloads its model on first use.</p></li>
+          <li><h3>Review before sharing</h3><p>Check <code>redacted_text</code> for missed details. Keep the result object private and restore only trusted replies.</p></li>
+        </ol>
+      </div>
+      <div>
+        <div class="codebox">
+          <div class="code-header"><span>quickstart.py</span>
+            <button class="copy quiet" data-copy="quick-code" aria-label="Copy quickstart code" type="button" hidden><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#copy"/></svg><svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#check"/></svg><span>Copy</span></button>
+          </div>
+          <pre tabindex="0" aria-label="Python quickstart"><code id="quick-code"><b>from</b> veilspan <b>import</b> Redact
 
 <b>with</b> Redact() <b>as</b> client:
-    result = client.redaction(<i>"Email Anna at anna@example.org."</i>)
+    result = client.redaction(
+        <i>"Email Anna at anna@example.org."</i>
+    )
     print(result.redacted_text)
-    print(result.restore(result.redacted_text))</code></pre>
-    <p class="fine">The CLI downloads the model on first use and performs license checks. Production use requires your own key or an applicable offline license. This wrapper supports single-user CLI use. <a href="https://github.com/sanketpatel32/veilspan#license-and-privacy">License and privacy ↗</a></p>
+    <span class="comment"># Email [GIVEN_NAME_1] at [EMAIL_1].</span>
+
+    draft = <i>"Sent to [EMAIL_1]."</i>
+    print(result.restore(draft))
+    <span class="comment"># Sent to anna@example.org.</span></code></pre>
+        </div>
+        <p class="caption">The draft is a sample. Veilspan does not contact an AI assistant.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="guide">
+    <div class="wrap guide-grid">
+      <div><h2>Practical questions</h2><p>Using a coding assistant? Give it <a href="llms.txt">llms.txt</a> for the stable API and example code.</p></div>
+      <div class="answers">
+        <details>
+          <summary>When is reversible masking useful? <svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#fold"/></svg></summary>
+          <p>Draft a customer reply, condense meeting notes or share a log with a developer. A placeholder keeps references to the same value consistent within a document. Restore the details in a private copy, or leave them masked in a public report.</p>
+        </details>
+        <details>
+          <summary>What leaves my machine? <svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#fold"/></svg></summary>
+          <p>The official CLI runs detection locally. It downloads the model and sends licensing metadata. You choose what to send to any external service. The original text and the mapping stay in the Python result, so never forward or log the whole object.</p>
+          <p>This wrapper uses single-user CLI mode. Production use of Desert Ant software requires your own key or a suitable offline license. Check the <a href="https://github.com/sanketpatel32/veilspan#license-and-privacy">license and privacy notes</a>.</p>
+        </details>
+        <details>
+          <summary>Does this remove every sensitive detail? <svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#fold"/></svg></summary>
+          <p>Review the result first. Detectors can miss names and identifiers, and context can still identify someone. A generated draft can change, drop or invent placeholders. Check that each replacement belongs in the reply and that the recipient is authorized to see it.</p>
+        </details>
+        <details id="preview">
+          <summary>What’s in the v0.2.0 preview? <svg class="icon" aria-hidden="true" width="20" height="20"><use href="site/icons.svg#fold"/></svg></summary>
+          <p>v0.1.0 is the published release. The benchmark preview adds local rules for dates, postal addresses and IDs. High recall adds English Presidio analysis. Structured mode uses rules alone, which can leave free-form names visible.</p>
+          <p>The <a href="https://github.com/sanketpatel32/veilspan/tree/main/benchmarks#industry-profiles">healthcare and finance profiles</a> recognize additional labeled fields. These fixed examples show the preview output.</p>
+          <dl class="preview-samples">
+            <div><dt>Healthcare</dt><dd>Patient ID: <del>QZ-12901</del> <code>[PATIENT_ID_1]</code></dd></div>
+            <div><dt>Finance</dt><dd>Payment ref: <del>PAY-72831</del> <code>[TRANSACTION_ID_1]</code></dd></div>
+          </dl>
+          <p>The batch API reuses exact repeats within a single call. In our <a href="https://github.com/sanketpatel32/veilspan/tree/main/benchmarks#repeated-records">100-record test</a> it was twice as fast with half the inputs repeated and about 4% slower with all unique inputs.</p>
+        </details>
+      </div>
+    </div>
   </section>
 </main>
 <footer>
-  <span>Independent wrapper · Powered by <a href="https://desertant.com">Desert Ant Labs</a></span>
-  <a href="https://pypi.org/project/veilspan/">PyPI ↗</a>
-  <a href="https://github.com/sanketpatel32/veilspan/issues">Report an issue ↗</a>
+  <div class="wrap foot-inner">
+    <div class="credits">
+      <a class="brand" href="./"><img src="site/mark.svg" alt="" width="25" height="25">Veilspan</a>
+      <p>Independent Python wrapper powered by <a href="https://desertant.com">Desert Ant Labs</a>.</p>
+    </div>
+    <nav aria-label="Resources">
+      <a href="https://pypi.org/project/veilspan/">PyPI</a>
+      <a href="https://github.com/sanketpatel32/veilspan/issues">Issues</a>
+      <a href="index.md">Markdown</a>
+      <a href="llms.txt">llms.txt</a>
+    </nav>
+  </div>
 </footer>
+<div class="status" role="status" id="status"></div>
 </body>
 </html>

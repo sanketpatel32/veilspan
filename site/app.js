@@ -27,13 +27,16 @@ const metrics = {
     "How many of 100 synthetic messages without personal information triggered masking. This separate test uses 20 templates.",
 }
 const systems = {
-  stable: ["Veilspan 0.1", "Stable release"],
+  stable: ["Veilspan", "0.1.0 stable"],
   balanced: ["Balanced", "Veilspan 0.2 preview"],
-  high_recall: ["High recall", "0.2 + Presidio"],
-  structured: ["Structured", "0.2 rules only"],
-  presidio: ["Presidio", "spaCy small"],
-  scrubadub: ["scrubadub", "Default settings"],
+  high_recall: ["High recall", "Veilspan 0.2 preview"],
+  structured: ["Structured", "Veilspan 0.2 preview"],
+  presidio: ["Presidio", "2.2.366 · spaCy small"],
+  scrubadub: ["scrubadub", "2.0.1 · Default"],
 }
+const previews = new Set(["balanced", "high_recall", "structured"])
+const releasedOnly = $("released-only")
+const visibleSystem = (id) => !releasedOnly.checked || !previews.has(id)
 const globals = new Set(["first_ms", "resident_mib", "clean_changed"])
 const higher = new Set([
   "full_recall",
@@ -66,58 +69,6 @@ const labels = {
 }
 function describe(key) {
   return labels[key] || key[0].toUpperCase() + key.slice(1).replaceAll("_", " ")
-}
-
-// Fixed synthetic examples. No visitor text or model is sent to the page.
-const examples = {
-  message: [
-    "Hi ",
-    ["[GIVEN_NAME_1]", "Anna"],
-    ", please send the invoice to ",
-    ["[EMAIL_1]", "anna@example.org"],
-    " by Friday.",
-  ],
-  healthcare: [
-    "Patient ID: ",
-    ["[PATIENT_ID_1]", "QZ-12901"],
-    ". Visit on ",
-    ["[DATE_1]", "2024-02-29"],
-    ".",
-  ],
-  finance: [
-    "Payment ref: ",
-    ["[TRANSACTION_ID_1]", "PAY-72831"],
-    ". CVV: ",
-    ["[PAYMENT_CODE_1]", "123"],
-    ".",
-  ],
-}
-let masked = true
-function showExample() {
-  const parts = examples[$("scenario").value]
-  $("example").replaceChildren(
-    ...parts.map((part) => (typeof part === "string" ? part : node("mark", part[masked ? 0 : 1]))),
-  )
-  $("state").textContent = masked ? "2 values masked" : "2 values restored"
-  $("restore").textContent = masked ? "Restore originals" : "Mask details"
-}
-$("restore").onclick = () => {
-  masked = !masked
-  showExample()
-}
-$("scenario").onchange = () => {
-  masked = true
-  showExample()
-}
-$("copy").onclick = async () => {
-  const command = document.querySelector(".command code")
-  try {
-    await navigator.clipboard.writeText(command.textContent)
-    $("copy").textContent = "Copied"
-  } catch {
-    window.getSelection().selectAllChildren(command)
-    $("copy").textContent = "Selected"
-  }
 }
 
 const controls = $("controls")
@@ -170,6 +121,7 @@ function chart(title, key, entries) {
   for (const { id, value, count, extra, partial, missed } of entries) {
     const row = body.insertRow()
     row.className = id
+    if (value === entries[0].value) row.classList.add("top-score")
     const head = node("th", systems[id][0])
     head.scope = "row"
     head.append(node("small", systems[id][1]))
@@ -280,6 +232,7 @@ function showGaps(panel) {
 function setup(data) {
   const source = () => data.sets[dataset() + "_" + split.value]
   const params = new URL(location.href).searchParams
+  releasedOnly.checked = params.get("released") === "1"
   const select = (input, value) => {
     if ([...input.options].some((o) => o.value === value)) input.value = value
   }
@@ -310,30 +263,33 @@ function setup(data) {
     $("hint").textContent = global
       ? "This check applies across datasets."
       : "Selecting a data type switches to full coverage."
-    const entries = Object.keys(systems).map((id) => {
-      const result = panel.results[id]
-      if (type) {
-        const bucket = result.by_type[type]
+    const entries = Object.keys(systems)
+      .filter(visibleSystem)
+      .map((id) => {
+        const result = panel.results[id]
+        if (type) {
+          const bucket = result.by_type[type]
+          return {
+            id,
+            value: bucket.covered / bucket.gold,
+            count: bucket.covered,
+            partial: bucket.partial,
+            missed: bucket.gold - bucket.covered - bucket.partial,
+          }
+        }
         return {
           id,
-          value: bucket.covered / bucket.gold,
-          count: bucket.covered,
-          partial: bucket.partial,
-          missed: bucket.gold - bucket.covered - bucket.partial,
+          value: global ? data.systems[id][key] : result[key],
+          extra: key === "full_recall" ? result.extra_rate : undefined,
+          count:
+            key === "full_recall"
+              ? result.fully_covered
+              : key === "direct_recall"
+                ? result.direct_covered
+                : undefined,
         }
-      }
-      return {
-        id,
-        value: global ? data.systems[id][key] : result[key],
-        extra: key === "full_recall" ? result.extra_rate : undefined,
-        count:
-          key === "full_recall"
-            ? result.fully_covered
-            : key === "direct_recall"
-              ? result.direct_covered
-              : undefined,
-      }
-    })
+      })
+    entries.sort((a, b) => (higher.has(key) ? b.value - a.value : a.value - b.value))
     const title = metric.selectedOptions[0].text + (type ? " · " + describe(type) : "")
     const direction = type
       ? "A whole miss leaves the full value visible. A partial miss leaves a portion exposed."
@@ -360,7 +316,7 @@ function setup(data) {
       node("p", metrics[key] + " " + direction),
       chart(title, key, entries),
     )
-    if (key === "full_recall" && !type) {
+    if (key === "full_recall" && !type && !releasedOnly.checked) {
       const row = panel.results.balanced
       const change = (row.full_recall - panel.results.stable.full_recall) * 100
       const interval = row.coverage_delta_ci.map((n) => (n * 100).toFixed(1)).join(" to ")
@@ -378,12 +334,13 @@ function setup(data) {
     }
     const link = new URL(location.href)
     link.search = new URLSearchParams({ dataset: dataset(), sample: split.value, metric: key })
+    if (releasedOnly.checked) link.searchParams.set("released", "1")
     if (type) link.searchParams.set("type", type)
     link.hash = "benchmarks"
     $("share").href = link.href
     $("share").hidden = false
     exportChart(entries, key, global ? "separate" : dataset() + "_" + split.value, type)
-    if (global) $("gaps").hidden = true
+    if (global || releasedOnly.checked) $("gaps").hidden = true
     else showGaps(panel)
   }
 
@@ -395,8 +352,11 @@ function setup(data) {
     if (e.target === metric && metric.value !== "full_recall") category.value = ""
     render()
   }
+  releasedOnly.addEventListener("change", render)
   render()
   controls.hidden = false
+  $("hint").hidden = false
+  enableScores(data)
 }
 report.textContent = "Loading benchmark results…"
 fetch("benchmarks/results-v0.2.0.json")
@@ -407,7 +367,10 @@ fetch("benchmarks/results-v0.2.0.json")
   .then(setup)
   .catch(() => {
     controls.hidden = true
-    $("hint").hidden = true
-    report.textContent =
-      "Couldn’t load the benchmark data. Open the full report below or reload this page."
+    $("views").hidden = $("leaderboard").hidden = true
+    $("charts").hidden = false
+    $("hint").hidden = $("csv").hidden = $("share").hidden = $("gaps").hidden = true
+    const link = node("a", "view the leaderboard on GitHub")
+    link.href = "https://github.com/sanketpatel32/veilspan/tree/main/benchmarks#leaderboard"
+    report.replaceChildren("Couldn’t load the benchmark data. Reload the page or ", link, ".")
   })
