@@ -1,0 +1,32 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "veilspan"
+version = "0.1.0"
+description = "Reversible local PII masking in Python using the official Desert Ant CLI"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+requires-python = ">=3.10"
+authors = [{name = "Sanket Patel"}]
+keywords = ["pii", "privacy", "redaction", "anonymization"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Programming Language :: Python :: 3",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Repository = "https://github.com/sanketpatel32/veilspan"
+Issues = "https://github.com/sanketpatel32/veilspan/issues"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.12"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/src/veilspan", "/tests", "/examples", "/README.md", "/LICENSE", "/NOTICE", "/pyproject.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

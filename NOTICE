@@ -1,0 +1,10 @@
+Veilspan
+Copyright 2026 Sanket Patel
+
+The independent Python wrapper is licensed under Apache-2.0.
+PII detection is powered by Desert Ant Labs (https://desertant.com).
+The official CLI, SDK, compiled kernels and Redact model are separately
+installed from their publishers and are not included in this distribution.
+Their own licenses and notices apply, including the Desert Ant Labs
+Source-Available License (https://license.desertant.com/) and Terms of
+Service (https://license.desertant.com/terms). No endorsement is implied.
