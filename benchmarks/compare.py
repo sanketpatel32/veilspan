@@ -1,162 +1,134 @@
-"""Reproduce the two pinned test-set comparisons. Writes aggregate statistics only."""
+"""Run the current package and the published baseline in separate Python processes."""
 
-from __future__ import annotations
-
-import ast
+import argparse
 import hashlib
 import json
 import platform
+import subprocess
 import sys
-import time
-import urllib.request
-from collections import Counter
-from importlib.metadata import version
-from math import ceil
+from collections import defaultdict
+from datetime import datetime, timezone
 from pathlib import Path
 from statistics import median
 
-import pyarrow.parquet as pq
-import scrubadub
-from presidio_analyzer import AnalyzerEngine
-from presidio_analyzer.nlp_engine import NlpEngineProvider
+from corpus import DATA, DIRECT, clean_texts, load
+from metrics import delta_ci, score, timing
 
-from veilspan import Redact
-
-DATA = {
-    "gretel": (
-        "gretelai/gretel-pii-masking-en-v1",
-        "e06eb1499ca8d54470f085021cd8e54f9efac7fd",
-        "c89a6bffa838edb0f2fc6686bf35da4930944519ac97308b0b6e32298594b5b1",
-    ),
-    "nemotron": (
-        "nvidia/Nemotron-PII",
-        "b70ffaf5ff39e079776134c5bf4381f00a9fd1ed",
-        "1a4b0512ecb5370f0992d29d0f9c07351e6de13f0d7ea33bb18cecb984780247",
-    ),
-}
-COUNT = 500
+HERE = Path(__file__).resolve().parent
+SYSTEMS = ["stable", "balanced", "presidio", "high_recall", "scrubadub", "structured"]
 
 
-def load(name):
-    repo, rev, checksum = DATA[name]
-    path = Path(".cache") / f"{name}.parquet"
-    path.parent.mkdir(exist_ok=True)
-    if not path.exists():
-        url = f"https://huggingface.co/datasets/{repo}/resolve/{rev}/data/test-00000-of-00001.parquet"
-        urllib.request.urlretrieve(url, path)
-    with path.open("rb") as f:
-        if hashlib.file_digest(f, "sha256").hexdigest() != checksum:
-            raise ValueError(f"Checksum mismatch: {path}")
-    key = "entities" if name == "gretel" else "spans"
-    batch = next(pq.ParquetFile(path).iter_batches(COUNT, columns=["text", key]))
-    assert len(batch) == COUNT
-    for row in batch.to_pylist():
-        text = row["text"]
-        gold = {}
-        for item in ast.literal_eval(row[key]):
-            if name == "gretel":
-                value = str(item["entity"])
-                assert text.count(value) == 1
-                start = text.index(value)
-                end = start + len(value)
-                label = item["types"][0]
-            else:
-                start, end, label = item["start"], item["end"], item["label"]
-                assert text[start:end].casefold() == str(item["text"]).casefold()
-            gold[start, end] = label
-        yield text, gold
-
-
-def score(rows, detect):
-    times = []
-    total = Counter()
-    labels = Counter()
-    covered = Counter()
-    for text, _ in rows[:10]:
-        detect(text)
-    for text, gold in rows:
-        before = time.perf_counter_ns()
-        predictions = detect(text)
-        times.append((time.perf_counter_ns() - before) / 1e6)
-        assert all(0 <= a < b <= len(text) for a, b in predictions | gold.keys())
-        total["gold"] += len(gold)
-        total["predicted"] += len(predictions)
-        total["exact"] += len(predictions & gold.keys())
-        masked = {pos for a, b in predictions for pos in range(a, b)}
-        sensitive = {pos for a, b in gold for pos in range(a, b)}
-        total["extra_chars"] += len(masked - sensitive)
-        total["other_chars"] += len(text) - len(sensitive)
-        for (a, b), label in gold.items():
-            labels[label] += 1
-            if masked.issuperset(range(a, b)):
-                covered[label] += 1
-    tp, n, m = total["exact"], total["gold"], total["predicted"]
-    return dict(
-        total,
-        fully_covered=sum(covered.values()),
-        precision=tp / m if m else 0,
-        recall=tp / n,
-        f1=2 * tp / (n + m),
-        full_recall=sum(covered.values()) / n,
-        extra_rate=total["extra_chars"] / total["other_chars"],
-        median_ms=median(times),
-        p95_ms=sorted(times)[ceil(0.95 * len(times)) - 1],
-        by_type={k: {"covered": covered[k], "gold": labels[k]} for k in sorted(labels)},
+def run_worker(python, system, texts):
+    run = subprocess.run(
+        [python, "-I", str(HERE / "worker.py"), system],
+        input=json.dumps(texts).encode(),
+        stdout=subprocess.PIPE,
+        check=True,
     )
+    return json.loads(run.stdout)
 
 
-def main():
-    engine = NlpEngineProvider(
-        nlp_configuration={
-            "nlp_engine_name": "spacy",
-            "models": [{"lang_code": "en", "model_name": "en_core_web_sm"}],
-        }
-    ).create_engine()
-    analyzer = AnalyzerEngine(nlp_engine=engine)
-    scrubber = scrubadub.Scrubber()
+def compare(baseline, smoke):
+    rows, texts, metadata, sets = {}, {}, {}, {}
+    for name, (repo, revision, checksum) in DATA.items():
+        groups, selection = load(name, smoke=smoke)
+        metadata[name] = dict(
+            repo=repo, revision=revision, sha256=checksum, **selection
+        )
+        for split, examples in groups.items():
+            key = f"{name}_{split}"
+            rows[key] = examples
+            texts[key] = [t for t, _ in examples]
+            sets[key] = {
+                "documents": len(examples),
+                "characters": sum(map(len, texts[key])),
+                "gold": sum(len(g) for _, g in examples),
+                "results": {},
+            }
+    texts["clean"] = clean_texts()
+    systems = {}
+    document_counts = {}
+    timing_runs = defaultdict(list)
+    checks = {}
+    passes = 1 if smoke else 3
     report = {
-        "python": sys.version.split()[0],
+        "started_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "system": platform.system(),
         "arch": platform.machine(),
-        "versions": {
-            p: version(p)
-            for p in (
-                "veilspan",
-                "scrubadub",
-                "presidio-analyzer",
-                "spacy",
-                "en-core-web-sm",
-                "pyarrow",
-            )
-        },
-        "documents_per_dataset": COUNT,
-        "results": {},
+        "cpu": platform.processor(),
+        "datasets": metadata,
+        "passes": passes,
+        "direct_categories": sorted(DIRECT),
+        "systems": systems,
+        "sets": sets,
+        "clean_documents": len(texts["clean"]),
     }
-    with Redact() as client:
-        report["cli"] = client.cli_version
-        methods = {
-            "Veilspan": lambda s: {i.span for i in client.redaction(s)},
-            "Presidio": lambda s: {
-                (i.start, i.end) for i in analyzer.analyze(text=s, language="en")
-            },
-            "scrubadub": lambda s: {(i.beg, i.end) for i in scrubber.iter_filth(s)},
-        }
-        for dataset in DATA:
-            rows = list(load(dataset))
-            report["results"][dataset] = {}
-            for name, method in methods.items():
-                stats = score(rows, method)
-                report["results"][dataset][name] = stats
-                print(
-                    dataset,
-                    name,
-                    {k: round(v, 5) for k, v in stats.items() if k != "by_type"},
-                    flush=True,
+    for run in range(passes):
+        offset = run * 2
+        for system in SYSTEMS[offset:] + SYSTEMS[:offset]:
+            print(f"Run {run + 1}/{passes} · {system}", flush=True)
+            data = run_worker(
+                baseline if system == "stable" else sys.executable, system, texts
+            )
+            info = systems.setdefault(
+                system,
+                {
+                    "versions": data["versions"],
+                    "first_ms_by_run": [],
+                    "resident_mib_by_run": [],
+                    "round_trip_checked": system not in {"presidio", "scrubadub"},
+                },
+            )
+            if data["versions"] != info["versions"]:
+                raise RuntimeError("Package versions changed during the benchmark")
+            info["first_ms_by_run"].append(data["first_ms"])
+            info["resident_mib_by_run"].append(data["resident_mib"])
+            for key, raw in data["sets"].items():
+                # Keep no per-document model outputs. Abort if a later pass differs.
+                pair = key, system
+                spans = raw["spans"]
+                digest = hashlib.sha256(
+                    json.dumps([sorted(s) for s in spans]).encode()
+                ).digest()
+                if checks.setdefault(pair, digest) != digest:
+                    raise RuntimeError(f"Non-repeatable spans in {key} for {system}")
+                if key == "clean":
+                    info["clean_changed"] = sum(bool(s) for s in spans)
+                    continue
+                timing_runs[pair].append(raw["ns"])
+                if run == 0:
+                    stats, doc_counts = score(rows[key], spans)
+                    sets[key]["results"][system] = stats
+                    document_counts[pair] = doc_counts
+                    print(
+                        f"  {key}: coverage {stats['full_recall']:.1%}, F1 {stats['f1']:.1%}, extra {stats['extra_rate']:.2%}",
+                        flush=True,
+                    )
+    for system, info in systems.items():
+        info["first_ms"] = median(info["first_ms_by_run"])
+        info["resident_mib"] = median(info["resident_mib_by_run"])
+        for key, panel in sets.items():
+            stats = panel["results"][system]
+            stats.update(timing(timing_runs[key, system], panel["characters"]))
+            if system != "stable":
+                stats["coverage_delta_ci"] = delta_ci(
+                    document_counts[key, "stable"], document_counts[key, system]
                 )
-    Path(__file__).with_name("results.json").write_text(
-        json.dumps(report, indent=2) + "\n", encoding="utf-8"
-    )
+    return report
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--baseline-python", required=True, type=Path)
+    parser.add_argument(
+        "--smoke",
+        action="store_true",
+        help="Check the first 30 rows only. Does not write a report.",
+    )
+    args = parser.parse_args()
+    results = compare(args.baseline_python, args.smoke)
+    if not args.smoke:
+        output = HERE / "results-v0.2.0.json"
+        output.write_text(
+            json.dumps(results, indent=2, allow_nan=False) + "\n", encoding="utf-8"
+        )

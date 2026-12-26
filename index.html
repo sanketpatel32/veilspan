@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Veilspan — Reversible PII masking in Python</title>
-  <meta name="description" content="Mask names, emails and other personal data locally in Python. Compare Veilspan, Presidio and scrubadub across 1,000 synthetic documents.">
+  <meta name="description" content="Mask names, emails and other personal data locally in Python. Explore coverage, misses, unnecessary masking and speed on 3,000 synthetic documents.">
   <link rel="icon" href="site/mark.svg">
-  <link rel="stylesheet" href="site/style.css">
-  <script src="site/app.js" defer></script>
+  <link rel="stylesheet" href="site/style.css?v=2">
+  <script src="site/app.js?v=2" defer></script>
 </head>
 <body>
 <header>
@@ -21,7 +21,7 @@
 <main>
   <section class="hero" aria-label="Overview">
     <div>
-      <div class="eyebrow"><span class="dot"></span> Python library &nbsp; / &nbsp; v0.1.0</div>
+      <div class="eyebrow"><span class="dot"></span> Python library &nbsp; / &nbsp; v0.1.0 stable</div>
       <h1>Mask the details.<br><em>Keep the context.</em></h1>
       <p>Replace personal data with placeholders on your machine. Review the masked text, then restore the original values in a reply.</p>
       <div class="actions">
@@ -30,7 +30,15 @@
       </div>
     </div>
     <article class="sample" aria-label="Interactive example">
-      <div class="sample-top"><span>Sample message</span><span aria-hidden="true" class="stamp"></span></div>
+      <div class="sample-top">
+        <label for="scenario">Sample</label>
+        <select id="scenario" aria-controls="example">
+          <option value="message">Message · Stable</option>
+          <option value="healthcare">Healthcare · Preview</option>
+          <option value="finance">Finance · Preview</option>
+        </select>
+        <span aria-hidden="true" class="stamp"></span>
+      </div>
       <p id="example" aria-live="polite">Hi <mark>[GIVEN_NAME_1]</mark>, please send the invoice to <mark>[EMAIL_1]</mark> by Friday.</p>
       <div class="sample-bottom"><span id="state">2 values masked</span>
         <button type="button" id="restore" aria-controls="example">Restore originals</button>
@@ -41,57 +49,90 @@
   <section id="benchmarks">
     <div class="eyebrow">01 &nbsp; / &nbsp; Measured performance</div>
     <h2>Compare detectors</h2>
-    <p>Three Python tools, tested on the same 1,000 synthetic English documents. Explore both test sets and see which types of data each tool catches.</p>
-    <div id="controls" hidden>
+    <p>Compare six configurations on 3,000 synthetic English documents. The two new samples exclude documents used in earlier experiments. <strong>v0.2.0 is an unreleased preview.</strong></p>
+    <form id="controls" aria-label="Benchmark filters" hidden>
       <fieldset>
         <legend>Test dataset</legend>
         <div class="switch">
-          <label><input type="radio" name="dataset" value="gretel" checked>Gretel</label>
-          <label><input type="radio" name="dataset" value="nemotron">Nemotron</label>
+          <label><input type="radio" name="dataset" value="gretel" id="gretel" checked>Gretel</label>
+          <label><input type="radio" name="dataset" value="nemotron" id="nemotron">Nemotron</label>
         </div>
       </fieldset>
+      <label>Sample
+        <select id="split">
+          <option value="heldout">New · 1,000 docs</option>
+          <option value="original">Original · 500 docs</option>
+        </select>
+      </label>
       <label>Metric
         <select id="metric">
-          <option value="f1">Exact F1 score</option>
-          <option value="precision">Precision</option>
-          <option value="recall">Recall</option>
-          <option value="full_recall">Full coverage</option>
-          <option value="extra_rate">Extra masking</option>
-          <option value="median_ms">Median latency</option>
-          <option value="p95_ms">95th percentile latency</option>
+          <optgroup label="What stays private">
+            <option value="full_recall">Full coverage</option>
+            <option value="direct_recall">Direct identifiers</option>
+            <option value="leak_rate">Documents with misses</option>
+            <option value="exposed_rate">Exposed characters</option>
+            <option value="extra_rate">Extra masking</option>
+          </optgroup>
+          <optgroup label="Exact matches">
+            <option value="f1">Exact F1 score</option>
+            <option value="precision">Precision</option>
+            <option value="recall">Recall</option>
+          </optgroup>
+          <optgroup label="Speed after warm-up">
+            <option value="median_ms">Median latency</option>
+            <option value="p95_ms">95th percentile latency</option>
+            <option value="p99_ms">99th percentile latency</option>
+            <option value="docs_s">Documents per second</option>
+            <option value="chars_s">Characters per second</option>
+          </optgroup>
+          <optgroup label="Separate checks">
+            <option value="first_ms">First result</option>
+            <option value="resident_mib">Memory in use</option>
+            <option value="clean_changed">False alarms</option>
+          </optgroup>
         </select>
       </label>
       <label>Data type
         <select id="category" aria-describedby="hint"><option value="">All categories</option></select>
       </label>
-    </div>
-    <div id="report" aria-live="polite" aria-atomic="true">
-      <p>Loading benchmark results…</p>
-    </div>
+    </form>
+    <div id="report" aria-live="polite" aria-atomic="true"></div>
     <noscript>Enable JavaScript to filter results, or use the full report below.</noscript>
     <div class="notes">
-      <span id="hint">Choose a data type to compare full coverage for that category.</span>
-      <a href="https://github.com/sanketpatel32/veilspan/tree/v0.1.0/benchmarks">Full report &amp; method ↗</a>
-      <a download href="benchmarks/results.json">Download JSON ↓</a>
+      <span id="hint">Selecting a data type switches to full coverage.</span>
+      <a id="share" hidden>Link to this view</a>
+      <a id="csv" hidden>Export chart CSV ↓</a>
+      <a href="https://github.com/sanketpatel32/veilspan/tree/main/benchmarks">Full report &amp; method ↗</a>
+      <a download href="benchmarks/results-v0.2.0.json">Download JSON ↓</a>
     </div>
+    <details id="gaps" hidden>
+      <summary>Which fields did Balanced miss most often?</summary>
+      <p id="gap-sample" class="fine"></p>
+      <ol id="gap-list"></ol>
+    </details>
   </section>
 
   <section class="choice">
-    <div><div class="eyebrow">02 &nbsp; / &nbsp; Trade-offs</div><h2>When to use Veilspan</h2></div>
+    <div><div class="eyebrow">02 &nbsp; / &nbsp; Trade-offs</div><h2>Choose a mode</h2>
+      <p>v0.1.0 runs the official model locally and restores placeholders. The modes on this page preview v0.2.0.</p>
+      <p class="fine">Even high recall left at least one annotated character visible in 44.9% of new Gretel documents and 74.5% of new Nemotron documents. That includes spaces and categories outside the detectors’ scope.</p>
+    </div>
     <div>
-      <h3>Keep the originals local</h3>
-      <p>Draft replies or summarize messages without handing a remote model the entire original. Repeated values share a placeholder, so you can follow who’s who.</p>
-      <h3>Preserve useful text</h3>
-      <p>Veilspan masked 0.66% of unannotated characters on Gretel, compared with 8.63% for Presidio and 0.31% for scrubadub. Presidio covered more sensitive values overall.</p>
-      <h3>Check what gets through</h3>
-      <p>Veilspan covered all 110 annotated Gretel emails but missed all 271 medical record numbers. Review output before sharing and test your own formats.</p>
+      <h3>Balanced for everyday text</h3>
+      <p>Combine the local model with rules for dates, IDs and street addresses. <a href="https://github.com/sanketpatel32/veilspan/tree/main/benchmarks#industry-profiles">Healthcare and finance profiles</a> add checks for labeled fields such as patient IDs and payment references.</p>
+      <h3>High recall for a second check</h3>
+      <p>Add Microsoft Presidio with an English spaCy model. This catches more values and can hide useful context. Review the result before sharing it.</p>
+      <h3>Structured for known formats</h3>
+      <p>Use fast standalone Python rules on predictable fields. This mode skips model inference and can leave names, places and other free text exposed.</p>
+      <h3>Repeated records</h3>
+      <p>The batch API processes identical strings once per call. It was twice as fast with 50% repeats and about 4% slower on all-unique inputs in our <a href="https://github.com/sanketpatel32/veilspan/tree/main/benchmarks#repeated-records">100-record test ↗</a>. No document cache survives the call.</p>
     </div>
   </section>
 
   <section id="install">
     <div class="eyebrow">03 &nbsp; / &nbsp; Quickstart</div>
-    <h2>Run it locally</h2>
-    <p>Install the <a href="https://github.com/Desert-Ant-Labs/desert-ant-cli#install">official Desert Ant CLI ↗</a> first. With Python 3.10 or later, install Veilspan and run this example.</p>
+    <h2>Run the stable version</h2>
+    <p>Install the <a href="https://github.com/Desert-Ant-Labs/desert-ant-cli#install">official Desert Ant CLI ↗</a> first. Use Python 3.10 or later for this v0.1.0 example.</p>
     <div class="command"><code>python -m pip install veilspan</code><button type="button" id="copy" aria-live="polite">Copy</button></div>
     <pre tabindex="0" aria-label="Python example"><code><b>from</b> veilspan <b>import</b> Redact
 
