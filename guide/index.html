@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <title>Python guide — Veilspan</title>
-  <meta name="description" content="Install Veilspan for Python, redact personal data with the released package and restore a trusted reply.">
+  <meta name="description" content="Mask support tickets, logs, CSV files and records in Python. Run offline or add local models, then restore trusted replies.">
   <link rel="canonical" href="https://sanketpatel32.github.io/veilspan/guide/">
   <link rel="icon" href="../site/mark.svg">
   <link rel="describedby" href="../llms.txt" type="text/plain">
@@ -13,7 +13,7 @@
   <script src="../site/theme.js?v=2"></script>
   <link rel="stylesheet" href="../site/style.css?v=9">
   <script src="../site/controls.js?v=2" defer></script>
-  <link rel="stylesheet" href="guide.css?v=1">
+  <link rel="stylesheet" href="guide.css?v=2">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -34,146 +34,290 @@
 <main class="wrap guide" id="main">
   <header class="page-title" id="install">
     <h1>Use Veilspan in Python</h1>
-    <p>Install the current <a href="https://pypi.org/project/veilspan/0.1.0/">v0.1.0 release</a> with Python 3.10 or later. The <a href="../">browser demo</a> uses a newer preview.</p>
+    <p>Mask a message, review it and put the details back into a reply. Start with <a href="https://pypi.org/project/veilspan/0.2.0/">Veilspan&nbsp;0.2.0</a> and Python 3.10 or later.</p>
   </header>
-  <section class="walkthrough" aria-label="Quickstart">
-    <div class="step">
-      <h2>Install the Desert Ant CLI</h2>
-      <p>Follow the <a href="https://github.com/Desert-Ant-Labs/desert-ant-cli#install">instructions for your system</a>, then check that the command works in a terminal.</p>
+  <nav class="contents" aria-label="Python guide sections">
+    <strong>On this page</strong>
+    <a href="#install">Quickstart</a>
+    <a href="#recipes">Examples</a>
+    <a href="#modes">Modes</a>
+    <a href="#guide">Setup &amp; help</a>
+    <a href="https://github.com/sanketpatel32/veilspan/blob/v0.2.0/index.md">API reference <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#external"/></svg></a>
+  </nav>
+  <div class="chapters">
+    <section class="walkthrough" aria-label="Quickstart">
+      <div class="step">
+        <h2>Install the package</h2>
       <div class="terminal">
-        <code id="check-cli">desertant --version</code>
-        <button type="button" class="copy quiet" data-copy="check-cli" aria-label="Copy CLI command" hidden><svg aria-hidden="true" class="icon"><use href="../site/icons.svg#copy"/></svg> <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#check"/></svg><span>Copy</span></button>
-      </div>
-    </div>
-    <div class="step">
-      <h2>Install Veilspan</h2>
-      <div class="terminal">
-        <code id="pip">pip install veilspan</code>
+        <code id="pip">python -m pip install <span>--upgrade</span> veilspan</code>
         <button type="button" class="copy quiet" data-copy="pip" aria-label="Copy install command" hidden><svg aria-hidden="true" class="icon"><use href="../site/icons.svg#copy"/></svg> <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#check"/></svg><span>Copy</span></button>
       </div>
-      <p>The first run downloads the model. Detection runs locally and is powered by <a href="https://desertant.com">Desert Ant Labs</a>.</p>
-    </div>
-    <div class="step">
-      <h2>Redact a message and restore a reply</h2>
-      <p>Keep the result private. It holds the original values for this message. Use <code>redacted_text</code> for review and <code>restore()</code> to put details back in a trusted reply.</p>
+        <p>This example uses Python rules. It runs offline after installation without a CLI or model.</p>
+      </div>
+      <div class="step">
+        <h2>Mask a ticket and restore a reply</h2>
+        <p>Run this example in Python. The draft stands in for a reply you’ve reviewed.</p>
       <div class="codebox">
-        <div class="code-header"><span>example.py</span>
-          <button type="button" class="copy quiet" data-copy="quick-code" aria-label="Copy example.py" hidden><svg aria-hidden="true" class="icon"><use href="../site/icons.svg#copy"/></svg> <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#check"/></svg><span>Copy</span></button>
+        <div class="code-header"><span>quickstart.py</span>
+          <button type="button" class="copy quiet" data-copy="quick-code" aria-label="Copy quickstart.py" hidden><svg aria-hidden="true" class="icon"><use href="../site/icons.svg#copy"/></svg> <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#check"/></svg><span>Copy</span></button>
         </div>
-        <pre role="region" aria-label="example.py" tabindex="0"><code id="quick-code"><b>from</b> veilspan <b>import</b> Redact
+        <pre role="region" tabindex="0" aria-label="quickstart.py"><code id="quick-code"><b>from</b> veilspan <b>import</b> redact_structured
+
+text = <i>"Please email maya@example.org about the refund."</i>
+result = redact_structured(text)
+print(result.redacted_text)
+
+draft = <i>"I sent the receipt to [EMAIL_1]."</i>
+print(result.restore(draft))</code></pre>
+      </div>
+      <div class="console"><span>Output</span><samp>Please email [EMAIL_1] about the refund.<br>I sent the receipt to maya@example.org.</samp></div>
+        <p>Check the first line for missed details before sharing. The second line contains the private email again. Restore only for someone allowed to see it.</p>
+        <p><a href="../#support">Try it in your browser</a> or <a href="https://github.com/sanketpatel32/veilspan/tree/v0.2.0/examples">browse the examples on GitHub</a>.</p>
+      </div>
+    </section>
+
+    <section class="more" id="recipes">
+      <h2>Examples by use case</h2>
+      <p>These examples use the base package and fictional data. Each one runs on its own.</p>
+    <details id="logs">
+      <summary>Debug a request without sharing a token <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#fold"/></svg></summary>
+      <p>Keep the request path and replace the address and bearer token. Use <code>summary()</code> to count detections without logging original values.</p>
+      <div class="codebox">
+        <div class="code-header"><span>logs.py</span>
+          <button type="button" class="copy quiet" data-copy="logs-code" aria-label="Copy logs.py" hidden><svg aria-hidden="true" class="icon"><use href="../site/icons.svg#copy"/></svg> <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#check"/></svg><span>Copy</span></button>
+        </div>
+        <pre role="region" tabindex="0" aria-label="logs.py"><code id="logs-code"><b>from</b> veilspan <b>import</b> redact_structured
+
+event = <i>"POST /checkout failed from 192.0.2.42"</i>
+event += <i>"\nAuthorization: Bearer demo-token-only"</i>
+result = redact_structured(event)
+print(result.redacted_text)
+print(result.summary()[<i>"by_label"</i>])</code></pre>
+      </div>
+      <div class="console"><span>Output</span><samp>POST /checkout failed from [IP_ADDRESS_1]<br>Authorization: Bearer [AUTH_TOKEN_1]<br>{'IP_ADDRESS': 1, 'AUTH_TOKEN': 1}</samp></div>
+      <p>Partial credentials and unfamiliar formats can slip through. Use a dedicated secret scanner and review the text. <a href="../#bug">Try a bug report</a>.</p>
+    </details>
+    <details id="python-only">
+      <summary>Process tickets in batches or export a CSV <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#fold"/></svg></summary>
+      <p>Use the Python backend for batches without a CLI. Each ticket gets its own mapping, even when the placeholders look identical.</p>
+      <div class="codebox">
+        <div class="code-header"><span>batch.py</span>
+          <button type="button" class="copy quiet" data-copy="offline-code" aria-label="Copy batch.py" hidden><svg aria-hidden="true" class="icon"><use href="../site/icons.svg#copy"/></svg> <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#check"/></svg><span>Copy</span></button>
+        </div>
+        <pre role="region" tabindex="0" aria-label="batch.py"><code id="offline-code"><b>from</b> veilspan <b>import</b> Redact
+
+tickets = [<i>"Email ana@example.org."</i>, <i>"Email lee@example.org."</i>]
+<b>with</b> Redact(backend=<i>"python"</i>) <b>as</b> client:
+    results = client.redact_many(tickets)
+
+<b>for</b> result <b>in</b> results:
+    print(result.redacted_text)
+    <b>assert</b> result.restore(result.redacted_text) == result.original_text</code></pre>
+      </div>
+      <div class="console"><span>Output</span><samp>Email [EMAIL_1].<br>Email [EMAIL_1].</samp></div>
+      <p>Each email restores to its own original address. Keep results in order and process large files in chunks. A batch handles exact repeats once per call.</p>
+      <p>The <a href="https://github.com/sanketpatel32/veilspan/blob/v0.2.0/examples/batch_csv.py">CSV script</a> exports only the masked message column. Run it from the project root with the <a href="https://github.com/sanketpatel32/veilspan/blob/v0.2.0/examples/tickets.csv">sample tickets</a>.</p>
+      <div class="terminal">
+        <code id="csv-run">python examples/batch_csv.py examples/tickets.csv</code>
+        <button type="button" class="copy quiet" data-copy="csv-run" aria-label="Copy CSV example command" hidden><svg aria-hidden="true" class="icon"><use href="../site/icons.svg#copy"/></svg> <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#check"/></svg><span>Copy</span></button>
+      </div>
+    </details>
+    <details id="json">
+      <summary>Choose what goes into a JSON event <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#fold"/></svg></summary>
+      <p>Read the message field and build a fresh event. This leaves the user field and any other metadata out of the export.</p>
+      <div class="codebox">
+        <div class="code-header"><span>event.py</span>
+          <button type="button" class="copy quiet" data-copy="json-code" aria-label="Copy event.py" hidden><svg aria-hidden="true" class="icon"><use href="../site/icons.svg#copy"/></svg> <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#check"/></svg><span>Copy</span></button>
+        </div>
+        <pre role="region" tabindex="0" aria-label="event.py"><code id="json-code"><b>import</b> json
+
+<b>from</b> veilspan <b>import</b> redact_structured
+
+event = {<i>"message"</i>: <i>"Call +1 202-555-0136"</i>, <i>"user"</i>: <i>"example-user"</i>}
+masked = redact_structured(event[<i>"message"</i>])
+print(json.dumps({<i>"message"</i>: masked.redacted_text}))</code></pre>
+      </div>
+      <div class="console"><span>Output</span><samp>{"message": "Call [PHONE_1]"}</samp></div>
+      <p>Keep the result object in your process. <code>to_dict()</code> includes original values and the restore mapping.</p>
+    </details>
+    <details id="healthcare">
+      <summary>Review a patient ID, age and date of birth <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#fold"/></svg></summary>
+      <p>The healthcare profile adds labeled patient, member, claim and provider identifiers to the general rules. Date of birth uses the same label as other dates.</p>
+      <div class="codebox">
+        <div class="code-header"><span>intake.py</span>
+          <button type="button" class="copy quiet" data-copy="health-code" aria-label="Copy intake.py" hidden><svg aria-hidden="true" class="icon"><use href="../site/icons.svg#copy"/></svg> <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#check"/></svg><span>Copy</span></button>
+        </div>
+        <pre role="region" tabindex="0" aria-label="intake.py"><code id="health-code"><b>from</b> veilspan <b>import</b> RedactionOptions, redact_structured
+
+options = RedactionOptions(profile=<i>"healthcare"</i>)
+record = <i>"Patient ID: QZ-12901. Age: 34. DOB: 29/02/92."</i>
+print(redact_structured(record, options).redacted_text)</code></pre>
+      </div>
+      <div class="console"><span>Output</span><samp>Patient ID: [PATIENT_ID_1]. Age: [AGE_1]. DOB: [DATE_1].</samp></div>
+      <p>Check notes for names in prose and unfamiliar formats. A profile cannot establish compliance. <a href="../#intake">Try the intake form</a>.</p>
+    </details>
+    <details id="finance">
+      <summary>Mask payment references and keep amounts visible <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#fold"/></svg></summary>
+      <p>Use the finance profile to recognize labeled transactions, bank accounts and routing numbers. In this note the amount remains useful to a reviewer.</p>
+      <div class="codebox">
+        <div class="code-header"><span>payment.py</span>
+          <button type="button" class="copy quiet" data-copy="finance-code" aria-label="Copy payment.py" hidden><svg aria-hidden="true" class="icon"><use href="../site/icons.svg#copy"/></svg> <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#check"/></svg><span>Copy</span></button>
+        </div>
+        <pre role="region" tabindex="0" aria-label="payment.py"><code id="finance-code"><b>from</b> veilspan <b>import</b> RedactionOptions, redact_structured
+
+options = RedactionOptions(profile=<i>"finance"</i>)
+note = <i>"Payment ref: PAY-72831. Amount: $48."</i>
+print(redact_structured(note, options).redacted_text)</code></pre>
+      </div>
+      <div class="console"><span>Output</span><samp>Payment ref: [TRANSACTION_ID_1]. Amount: $48.</samp></div>
+      <p>Include field names where possible. A bare number can be ambiguous. Check your actual export format before sharing it.</p>
+    </details>
+    <details id="labels">
+      <summary>Mask only emails or other selected fields <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#fold"/></svg></summary>
+      <p>Pass an explicit set of labels when the recipient needs selected information. Here the IP address deliberately stays visible.</p>
+      <div class="codebox">
+        <div class="code-header"><span>labels.py</span>
+          <button type="button" class="copy quiet" data-copy="filter-code" aria-label="Copy labels.py" hidden><svg aria-hidden="true" class="icon"><use href="../site/icons.svg#copy"/></svg> <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#check"/></svg><span>Copy</span></button>
+        </div>
+        <pre role="region" tabindex="0" aria-label="labels.py"><code id="filter-code"><b>from</b> veilspan <b>import</b> Label, RedactionOptions, redact_structured
+
+options = RedactionOptions(labels=frozenset({Label.EMAIL}))
+event = <i>"Contact ana@example.org from 192.0.2.42"</i>
+print(redact_structured(event, options).redacted_text)</code></pre>
+      </div>
+      <div class="console"><span>Output</span><samp>Contact [EMAIL_1] from 192.0.2.42</samp></div>
+      <p>A filter can leave sensitive fields untouched. <a href="https://github.com/sanketpatel32/veilspan/blob/v0.2.0/src/veilspan/models.py">See all supported labels</a>.</p>
+    </details>
+    <details id="ages">
+      <summary>Include average ages in a survey <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#fold"/></svg></summary>
+      <p>Personal ages are detected by default. Enable <code>include_age_statistics</code> for labeled group means and medians. The percentage below stays visible.</p>
+      <div class="codebox">
+        <div class="code-header"><span>survey.py</span>
+          <button type="button" class="copy quiet" data-copy="age-options" aria-label="Copy survey.py" hidden><svg aria-hidden="true" class="icon"><use href="../site/icons.svg#copy"/></svg> <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#check"/></svg><span>Copy</span></button>
+        </div>
+        <pre role="region" tabindex="0" aria-label="survey.py"><code id="age-options"><b>from</b> veilspan <b>import</b> RedactionOptions, redact_structured
+
+options = RedactionOptions(include_age_statistics=<b>True</b>)
+text = <i>"Age: 34. Mean age: 34. Payment: 34%."</i>
+print(redact_structured(text, options).redacted_text)</code></pre>
+      </div>
+      <div class="console"><span>Output</span><samp>Age: [AGE_1]. Mean age: [AGE_1]. Payment: 34%.</samp></div>
+      <p>Matching ages in one message can share a placeholder. <a href="../benchmarks/#ages">Compare the two settings</a>.</p>
+    </details>
+    </section>
+
+    <section class="more" id="modes">
+      <h2>Choose a mode</h2>
+      <p>Use one package for all three modes. They differ in what they can catch and what they need to run. <a href="../benchmarks/#modes">Compare the same sentence in each mode</a>.</p>
+    <details id="structured">
+      <summary>Structured for forms and logs <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#fold"/></svg></summary>
+      <p>The <a href="#quick-code">quickstart</a> uses Structured. Call <code>redact_structured(text)</code> for one string or <code>Redact(backend="python")</code> for a reusable client. No models are loaded. Names and places in free text can remain visible.</p>
+      <p>To check your offline installation, run this command with a synthetic email.</p>
+      <div class="terminal">
+        <code id="check-python">python -m veilspan setup <span>--backend</span> python</code>
+        <button type="button" class="copy quiet" data-copy="check-python" aria-label="Copy offline check command" hidden><svg aria-hidden="true" class="icon"><use href="../site/icons.svg#copy"/></svg> <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#check"/></svg><span>Copy</span></button>
+      </div>
+    </details>
+    <details id="balanced">
+      <summary>Balanced for conversations and notes <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#fold"/></svg></summary>
+      <p><code>Redact()</code> is the default client. It combines the same rules with a local model powered by <a href="https://desertant.com">Desert Ant Labs</a>. Review the <a href="#runtime">download and license requirements</a> before first use.</p>
+      <div class="terminal">
+        <code id="check-cli">python -m veilspan setup</code>
+        <button type="button" class="copy quiet" data-copy="check-cli" aria-label="Copy Balanced setup command" hidden><svg aria-hidden="true" class="icon"><use href="../site/icons.svg#copy"/></svg> <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#check"/></svg><span>Copy</span></button>
+      </div>
+      <div class="codebox">
+        <div class="code-header"><span>balanced.py</span>
+          <button type="button" class="copy quiet" data-copy="modes-code" aria-label="Copy balanced.py" hidden><svg aria-hidden="true" class="icon"><use href="../site/icons.svg#copy"/></svg> <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#check"/></svg><span>Copy</span></button>
+        </div>
+        <pre role="region" tabindex="0" aria-label="balanced.py"><code id="modes-code"><b>from</b> veilspan <b>import</b> Redact
 
 <b>with</b> Redact() <b>as</b> client:
-    result = client.redaction(
-        <i>"Email Anna at anna@example.org."</i>
-    )
-    print(result.redacted_text)
-
-    draft = <i>"Sent to [EMAIL_1]."</i>
-    print(result.restore(draft))</code></pre>
-      </div>
-      <div class="console"><span>Example output</span><samp>Email [GIVEN_NAME_1] at [EMAIL_1].<br>Sent to anna@example.org.</samp></div>
-      <p>The draft is a sample. Veilspan makes no AI request. Check every redaction and restored reply before sharing.</p>
-    </div>
-  </section>
-  <section class="more" id="guide">
-    <h2>Common questions</h2>
-    <details>
-      <summary>How fast is Veilspan compared with other tools? <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#fold"/></svg></summary>
-      <p>After warm-up, v0.1.0 returned 60.8 masked messages per second. Microsoft Presidio returned 114.4 and scrubadub returned 3,068.1. The Structured preview reached 7,533.5. High Recall found the most labeled values.</p>
-      <p>We timed the same 120 short messages on one PC. Your results will depend on message length and hardware. <a href="../benchmarks/?sample=short">Compare speed and recall</a> or <a href="../benchmarks/?sample=short&amp;released=1">show only released packages</a>.</p>
-    </details>
-    <details>
-      <summary>What if Python can’t find the CLI? <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#fold"/></svg></summary>
-      <p>Check <code>desertant --version</code> in the same terminal that runs Python. If the executable is outside your PATH, set <code>VEILSPAN_CLI</code> to its full path before starting Python.</p>
-    </details>
-    <details>
-      <summary>Can I choose which fields to redact? <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#fold"/></svg></summary>
-      <p>Pass a set of labels to <code>RedactionOptions</code>. Everything outside those categories can stay visible.</p>
-      <div class="codebox">
-        <div class="code-header"><span>Select email and phone numbers</span>
-          <button type="button" class="copy quiet" data-copy="fields-code" aria-label="Copy Select email and phone numbers" hidden><svg aria-hidden="true" class="icon"><use href="../site/icons.svg#copy"/></svg> <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#check"/></svg><span>Copy</span></button>
-        </div>
-        <pre role="region" aria-label="Select email and phone numbers" tabindex="0"><code id="fields-code"><b>from</b> veilspan <b>import</b> Label, Redact, RedactionOptions
-
-options = RedactionOptions(
-    labels=frozenset({Label.EMAIL, Label.PHONE})
-)
-<b>with</b> Redact(default_options=options) <b>as</b> client:
-    result = client.redaction(<i>"Email Lee at lee@example.net"</i>)
+    result = client.redaction(<i>"Email Anna at anna@example.org."</i>)
     print(result.redacted_text)</code></pre>
       </div>
+      <p>Reuse one client for several messages to avoid restarting the model. <a href="../#notes">Try a meeting note</a> in the browser to see where rules alone can miss a name.</p>
     </details>
-    <details>
-      <summary>What leaves my machine? <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#fold"/></svg></summary>
-      <p>In v0.1.0 the CLI runs inference locally, downloads its model and sends licensing metadata. Keep the result object and mappings private. Do not log them or send them to an AI service.</p>
-      <p>The CLI integration is for one user. See <a href="https://github.com/sanketpatel32/veilspan#license-and-privacy">license and privacy notes</a> before using the model in production.</p>
-    </details>
-  </section>
-  <section class="more">
-    <h2>Browser preview</h2>
-    <p>The playground runs Structured rules from v0.2.0. These examples require a preview build and won’t run on the PyPI release.</p>
-    <details class="mode-setup" id="python-only">
-      <summary>Can I run Veilspan without a CLI? <svg class="icon" aria-hidden="true"><use href="../site/icons.svg#fold"/></svg></summary>
-      <p><strong>Yes, in the unreleased v0.2.0 preview.</strong> The <a href="../">live playground</a> runs the same Structured rules as the Python backend for logs, forms and batches. After installation it works offline with Python 3.10+ alone.</p>
-      <div class="codebox">
-        <div class="code-header"><span>offline.py · v0.2.0 preview</span>
-          <button class="copy quiet" data-copy="offline-code" aria-label="Copy Python-only example" type="button" hidden><svg class="icon" aria-hidden="true"><use href="../site/icons.svg#copy"/></svg><svg class="icon" aria-hidden="true"><use href="../site/icons.svg#check"/></svg><span>Copy</span></button>
-        </div>
-        <pre role="region" tabindex="0" aria-label="Batch redaction with Python alone"><code id="offline-code"><b>from</b> veilspan <b>import</b> Redact
-
-<b>with</b> Redact(backend=<i>"python"</i>) <b>as</b> v:
-    batch = v.redact_many([
-      <i>"Email ana@example.org."</i>,
-      <i>"Age: 34."</i>,
-    ])
-
-<b>for</b> item <b>in</b> batch:
-    print(item.redacted_text)
-
-<span class="comment"># Email [EMAIL_1].
-# Age: [AGE_1].</span></code></pre>
+    <details id="high-recall">
+      <summary>High Recall for a second check on English text <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#fold"/></svg></summary>
+      <p>Choose this when missing details is costly and a reviewer can check extra masking. It adds Microsoft Presidio and a small English spaCy model to Balanced. We tested the optional stack on Python 3.12.</p>
+      <div class="terminal">
+        <code id="pip-extra">python -m pip install <span>--upgrade</span> "veilspan[high-recall]"</code>
+        <button type="button" class="copy quiet" data-copy="pip-extra" aria-label="Copy High Recall install command" hidden><svg aria-hidden="true" class="icon"><use href="../site/icons.svg#copy"/></svg> <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#check"/></svg><span>Copy</span></button>
       </div>
-      <p>For one message, use <code>redact_structured(text)</code>. Each result can restore a trusted reply with <code>item.restore(reply)</code>.</p>
-      <p>Rules can miss names and places in prose. For English text, add Presidio and spaCy with the <code>high-recall</code> extra and <code>RedactionOptions(high_recall=True)</code>. This needs an English model and skips Desert Ant. We haven’t benchmarked that combination.</p>
-      <p>The <a href="#install">current PyPI release</a> still needs the CLI.</p>
-    </details>
-    <details class="mode-setup">
-      <summary>How do I choose a mode in the preview? <svg class="icon" aria-hidden="true"><use href="../site/icons.svg#fold"/></svg></summary>
-      <p>These calls require the unreleased v0.2.0 package. For the version available today, follow the <a href="#install">v0.1.0 quickstart</a>.</p>
-      <div class="codebox">
-        <div class="code-header"><span>modes.py · v0.2.0 preview</span>
-          <button class="copy quiet" data-copy="modes-code" aria-label="Copy preview mode examples" type="button" hidden><svg class="icon" aria-hidden="true"><use href="../site/icons.svg#copy"/></svg><svg class="icon" aria-hidden="true"><use href="../site/icons.svg#check"/></svg><span>Copy</span></button>
-        </div>
-        <pre role="group" tabindex="0" aria-label="Python examples for all three preview modes"><code id="modes-code"><b>from</b> veilspan <b>import</b> Redact, RedactionOptions, redact_structured
-
-text = <i>"Maya Chen from Acme Corp sent an email to maya@example.org."</i>
-
-<span class="comment"># Structured runs without a model.</span>
-print(redact_structured(text).redacted_text)
-
-<b>with</b> Redact() <b>as</b> client:
-    <span class="comment"># Balanced is the default.</span>
-    print(client.redaction(text).redacted_text)
-
-    <span class="comment"># High Recall needs the high-recall extra.</span>
-    options = RedactionOptions(high_recall=True)
-    print(client.redaction(text, options).redacted_text)</code></pre>
+      <div class="terminal">
+        <code id="setup-extra">python -m veilspan setup <span>--high-recall</span></code>
+        <button type="button" class="copy quiet" data-copy="setup-extra" aria-label="Copy High Recall setup command" hidden><svg aria-hidden="true" class="icon"><use href="../site/icons.svg#copy"/></svg> <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#check"/></svg><span>Copy</span></button>
       </div>
-      <p>The preview fetches a missing official CLI on supported systems when you first use a model. The CLI caches Redact. High Recall also fetches the English spaCy model if needed. All detection runs locally. <a href="#preview">See preview setup details</a>.</p>
+      <div class="codebox">
+        <div class="code-header"><span>review.py</span>
+          <button type="button" class="copy quiet" data-copy="high-code" aria-label="Copy review.py" hidden><svg aria-hidden="true" class="icon"><use href="../site/icons.svg#copy"/></svg> <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#check"/></svg><span>Copy</span></button>
+        </div>
+        <pre role="region" tabindex="0" aria-label="review.py"><code id="high-code"><b>from</b> veilspan <b>import</b> Redact, RedactionOptions
+
+options = RedactionOptions(high_recall=<b>True</b>)
+<b>with</b> Redact(default_options=options) <b>as</b> client:
+    result = client.redaction(<i>"Maya Chen at Acme Corp requested a refund."</i>)
+    print(result.redacted_text)</code></pre>
+      </div>
+      <p>High Recall can also detect organizations. Check the result for ordinary words that were masked unnecessarily.</p>
     </details>
+    <details id="python-english">
+      <summary>Use the English analyzer without Desert Ant <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#fold"/></svg></summary>
+      <p>Install the <a href="#pip-extra">high-recall extra</a>, then prepare just the English analyzer. It needs a spaCy model and skips the Desert Ant CLI.</p>
+      <div class="terminal">
+        <code id="setup-python-extra">python -m veilspan setup <span>--backend</span> python <span>--high-recall</span></code>
+        <button type="button" class="copy quiet" data-copy="setup-python-extra" aria-label="Copy English analyzer setup command" hidden><svg aria-hidden="true" class="icon"><use href="../site/icons.svg#copy"/></svg> <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#check"/></svg><span>Copy</span></button>
+      </div>
+      <div class="codebox">
+        <div class="code-header"><span>english.py</span>
+          <button type="button" class="copy quiet" data-copy="english-code" aria-label="Copy english.py" hidden><svg aria-hidden="true" class="icon"><use href="../site/icons.svg#copy"/></svg> <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#check"/></svg><span>Copy</span></button>
+        </div>
+        <pre role="region" tabindex="0" aria-label="english.py"><code id="english-code"><b>from</b> veilspan <b>import</b> Redact, RedactionOptions
+
+options = RedactionOptions(high_recall=<b>True</b>)
+<b>with</b> Redact(backend=<i>"python"</i>, default_options=options) <b>as</b> client:
+    result = client.redaction(<i>"Email Maya Chen at maya@example.org."</i>)
+    print(result.redacted_text)</code></pre>
+      </div>
+      <p>The published High Recall scores include Desert Ant. We haven’t benchmarked this combination.</p>
+    </details>
+    </section>
+
+    <section class="more" id="guide">
+      <h2>Setup and troubleshooting</h2>
     <details id="preview">
-      <summary>What’s in the v0.2.0 preview? <svg class="icon" aria-hidden="true" width="20" height="20"><use href="../site/icons.svg#fold"/></svg></summary>
-      <p>v0.1.0 is the published release. The preview adds <a href="../benchmarks/#modes">three detection modes</a>. Use the <a href="#python-only">Python backend</a> to skip Desert Ant entirely. Balanced can install its runtime automatically on supported systems. High Recall uses the <code>high-recall</code> extra.</p>
-      <p>On Windows x64, Apple Silicon and compatible Linux x64 or ARM64 hosts, the preview checks for an existing CLI before fetching a verified copy from Desert Ant Labs. The first model run can download 19–64 MB for the CLI and about 25 MB of weights. High Recall can add a 13 MB English model. The <a href="https://license.desertant.com/terms">publisher’s terms and license checks</a> still apply.</p>
-      <p>With a preview build installed, the optional <code>python -m veilspan setup</code> command prepares the cache using a synthetic email. Add <code>--high-recall</code> to prepare both detectors. Structured works without any downloads.</p>
-      <p>The preview adds <a href="../benchmarks/#ages">contextual age detection</a>, international phone and address formats, IPv6, labeled identifiers and checks for common credential formats. The <a href="https://github.com/sanketpatel32/veilspan/tree/main/benchmarks#industry-profiles">healthcare and finance profiles</a> recognize additional labeled fields.</p>
-      <dl class="preview-samples">
-        <div><dt>Healthcare</dt><dd>Patient ID: <del>QZ-12901</del> <code>[PATIENT_ID_1]</code></dd></div>
-        <div><dt>Finance</dt><dd>Payment ref: <del>PAY-72831</del> <code>[TRANSACTION_ID_1]</code></dd></div>
-      </dl>
-      <p>The batch API reuses exact repeats within a single call. In our <a href="https://github.com/sanketpatel32/veilspan/tree/main/benchmarks#repeated-records">100-record test</a> it was twice as fast with half the inputs repeated and about 4% slower with all unique inputs.</p>
+      <summary>What changed since 0.1.0? <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#fold"/></svg></summary>
+      <p>Version 0.2.0 adds the Python backend, batch processing, domain profiles and optional English analysis. Existing <code>Redact()</code> calls still use the Desert Ant model. Additional rules can change labels and token numbering.</p>
+      <p><a href="https://github.com/sanketpatel32/veilspan/blob/v0.2.0/CHANGELOG.md">Read the upgrade notes</a> and review your expected output before rolling out the update.</p>
     </details>
-  </section>
+    <details id="runtime">
+      <summary>What downloads when I use a model? <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#fold"/></svg></summary>
+      <p>Installing the base package or importing it doesn’t download a model. Balanced first checks <code>executable=</code>, <code>VEILSPAN_CLI</code> and your PATH. It can then fetch a verified <a href="https://github.com/Desert-Ant-Labs/desert-ant-cli/releases/tag/v1.4.0">CLI 1.4.0</a> on Windows x64, Apple Silicon and Linux x64 or ARM64 with glibc 2.35+ and libcurl.</p>
+      <p>Allow roughly 19–64 MB for the CLI archive and 25 MB for its model. High Recall can also fetch about 13 MB for the English model. Use <code>VEILSPAN_CACHE_DIR</code> for Veilspan’s private cache. Set <code>VEILSPAN_AUTO_DOWNLOAD=0</code> to block Veilspan’s own downloads. The CLI manages its weights and license checks separately.</p>
+      <p>The model integration is powered by <a href="https://desertant.com">Desert Ant Labs</a>. Follow the publisher’s <a href="https://license.desertant.com/terms">terms</a> and <a href="https://license.desertant.com/attribution">attribution requirements</a>. Use your own account’s key for production. The single-user CLI integration is unsuitable for multi-user servers.</p>
+    </details>
+    <details id="troubleshooting">
+      <summary>Why is an import, CLI or model failing? <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#fold"/></svg></summary>
+      <p>Check the active interpreter and installed version. If you see 0.1.0, run the <a href="#pip">upgrade command</a> with that interpreter and restart your notebook or process.</p>
+      <div class="terminal">
+        <code id="show-version">python -m pip show veilspan</code>
+        <button type="button" class="copy quiet" data-copy="show-version" aria-label="Copy package check command" hidden><svg aria-hidden="true" class="icon"><use href="../site/icons.svg#copy"/></svg> <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#check"/></svg><span>Copy</span></button>
+      </div>
+      <p>For Balanced, check <code>desertant --version</code> or set <code>VEILSPAN_CLI</code> to the full executable path. For High Recall, install the extra in the same environment. Run the corresponding setup check above.</p>
+      <p>A missing detector raises an error. Don’t forward the original message on failure. For an offline workflow, explicitly choose <a href="#structured">Structured</a>.</p>
+    </details>
+    <details id="privacy">
+      <summary>What can I log or send to an AI assistant? <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#fold"/></svg></summary>
+      <p>Send only the reviewed <code>redacted_text</code>. Keep the result, original text, item list, <code>to_dict()</code> output and restored drafts private. Use <code>summary()</code> if you only need counts.</p>
+      <p>Veilspan doesn’t call an AI service. A generated draft can invent or repeat tokens. Check it before restoring with the original result and verify who will receive it.</p>
+    </details>
+    <details id="speed">
+      <summary>How fast is it? <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#fold"/></svg></summary>
+      <p>In the short-message study, Structured returned 7,533.5 masked messages per second, Balanced 70.5 and High Recall 52.2. High Recall found the most exact matches and Structured missed more values.</p>
+      <p>These are warm Python calls on one PC using pre-release builds. <a href="../benchmarks/?sample=short">Compare latency and recall against Presidio and scrubadub</a>.</p>
+    </details>
+    </section>
+  </div>
 </main>
 <footer>
   <div class="wrap foot-inner">
@@ -181,7 +325,7 @@ print(redact_structured(text).redacted_text)
     <nav aria-label="Resources">
       <a href="https://pypi.org/project/veilspan/">PyPI</a>
       <a href="../llms.txt">llms.txt</a>
-      <a href="../index.md">Markdown</a>
+      <a href="../index.md">Markdown reference</a>
       <a href="https://github.com/sanketpatel32/veilspan/issues">Report an issue</a>
     </nav>
   </div>

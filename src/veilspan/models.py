@@ -4,9 +4,12 @@ from __future__ import annotations
 
 import re
 import sys
+from collections import Counter
 from collections.abc import Iterator
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Literal
+
+_TOKEN = re.compile(r"\[[A-Z_]+_[0-9]+\]")
 
 if sys.version_info >= (3, 11):
     from enum import StrEnum
@@ -21,14 +24,12 @@ else:
 
 
 class Label(StrEnum):
-    """Supported entity classification labels.
-
-    Includes 21 neural model labels plus 1 deterministic label (IMEI).
-    """
+    """Categories emitted by the official CLI, local rules and optional Presidio."""
 
     # Personal Names
     GIVEN_NAME = "GIVEN_NAME"
     SURNAME = "SURNAME"
+    PERSON = "PERSON"
 
     # Addresses
     STREET_NAME = "STREET_NAME"
@@ -37,12 +38,22 @@ class Label(StrEnum):
     CITY = "CITY"
     STATE = "STATE"
     ZIP_CODE = "ZIP_CODE"
+    STREET_ADDRESS = "STREET_ADDRESS"
+    LOCATION = "LOCATION"
 
     # Contact & Digital
     EMAIL = "EMAIL"
+    USERNAME = "USERNAME"
     PHONE = "PHONE"
     URL = "URL"
     IP_ADDRESS = "IP_ADDRESS"
+
+    # Credentials in logs and configuration
+    API_KEY = "API_KEY"
+    AUTH_TOKEN = "AUTH_TOKEN"
+    PASSWORD = "PASSWORD"
+    PRIVATE_KEY = "PRIVATE_KEY"
+    DATABASE_URI = "DATABASE_URI"
 
     # Financial
     CREDIT_CARD = "CREDIT_CARD"
@@ -50,11 +61,25 @@ class Label(StrEnum):
     ROUTING_NUMBER = "ROUTING_NUMBER"
     TAX_ID = "TAX_ID"
     SSN = "SSN"
+    PAYMENT_CODE = "PAYMENT_CODE"
+    TRANSACTION_ID = "TRANSACTION_ID"
+    SWIFT_CODE = "SWIFT_CODE"
 
     # Identification & Documents
     GOVERNMENT_ID = "GOVERNMENT_ID"
     PASSPORT = "PASSPORT"
     DRIVERS_LICENSE = "DRIVERS_LICENSE"
+    EMPLOYEE_ID = "EMPLOYEE_ID"
+    CUSTOMER_ID = "CUSTOMER_ID"
+    MEDICAL_RECORD_NUMBER = "MEDICAL_RECORD_NUMBER"
+    PATIENT_ID = "PATIENT_ID"
+    HEALTH_PLAN_ID = "HEALTH_PLAN_ID"
+    PROVIDER_ID = "PROVIDER_ID"
+    IDENTIFIER = "IDENTIFIER"
+    DATE = "DATE"
+    TIME = "TIME"
+    AGE = "AGE"
+    OTHER = "OTHER"
 
     # Hardware & Telephony (Deterministic)
     IMEI = "IMEI"
@@ -70,16 +95,27 @@ class Label(StrEnum):
     @property
     def category(self) -> str:
         """Category group for styling and taxonomy."""
-        if self in (Label.GIVEN_NAME, Label.SURNAME):
+        if self in (Label.GIVEN_NAME, Label.SURNAME, Label.PERSON):
             return "name"
-        if self in (Label.EMAIL, Label.PHONE, Label.URL, Label.IP_ADDRESS):
+        if self in (
+            Label.EMAIL,
+            Label.USERNAME,
+            Label.PHONE,
+            Label.URL,
+            Label.IP_ADDRESS,
+        ):
             return "contact"
+        if self in CREDENTIAL_LABELS:
+            return "credential"
         if self in (
             Label.CREDIT_CARD,
             Label.BANK_ACCOUNT,
             Label.ROUTING_NUMBER,
             Label.TAX_ID,
             Label.SSN,
+            Label.PAYMENT_CODE,
+            Label.TRANSACTION_ID,
+            Label.SWIFT_CODE,
         ):
             return "finance"
         if self in (
@@ -87,8 +123,20 @@ class Label(StrEnum):
             Label.PASSPORT,
             Label.DRIVERS_LICENSE,
             Label.IMEI,
+            Label.EMPLOYEE_ID,
+            Label.CUSTOMER_ID,
+            Label.IDENTIFIER,
         ):
             return "id"
+        if self in (
+            Label.MEDICAL_RECORD_NUMBER,
+            Label.PATIENT_ID,
+            Label.HEALTH_PLAN_ID,
+            Label.PROVIDER_ID,
+        ):
+            return "healthcare"
+        if self in (Label.DATE, Label.TIME, Label.AGE):
+            return "temporal"
         if self in (
             Label.STREET_NAME,
             Label.BUILDING_NUMBER,
@@ -96,6 +144,8 @@ class Label(StrEnum):
             Label.CITY,
             Label.STATE,
             Label.ZIP_CODE,
+            Label.STREET_ADDRESS,
+            Label.LOCATION,
         ):
             return "address"
         if self == Label.ORG:
@@ -105,7 +155,18 @@ class Label(StrEnum):
     @property
     def is_deterministic_only(self) -> bool:
         """Whether the label is identified exclusively through deterministic rules."""
-        return self == Label.IMEI
+        return self in CREDENTIAL_LABELS or self in (
+            Label.IMEI,
+            Label.EMPLOYEE_ID,
+            Label.CUSTOMER_ID,
+            Label.PATIENT_ID,
+            Label.PAYMENT_CODE,
+            Label.TRANSACTION_ID,
+            Label.SWIFT_CODE,
+            Label.MEDICAL_RECORD_NUMBER,
+            Label.STREET_ADDRESS,
+            Label.TIME,
+        )
 
     @classmethod
     def from_str(cls, value: str | Label) -> Label:
@@ -122,10 +183,20 @@ class Label(StrEnum):
             ) from None
 
 
+CREDENTIAL_LABELS = frozenset(
+    {
+        Label.API_KEY,
+        Label.AUTH_TOKEN,
+        Label.PASSWORD,
+        Label.PRIVATE_KEY,
+        Label.DATABASE_URI,
+    }
+)
+
 # All available labels
 ALL_LABELS: frozenset[Label] = frozenset(Label)
 
-# Default enabled labels: all labels except ORG (as recommended by Desert Ant Labs)
+# Organizations are available through the additional English analyzer.
 DEFAULT_LABELS: frozenset[Label] = frozenset(lbl for lbl in Label if lbl != Label.ORG)
 
 # Recommended runtime defaults
@@ -140,7 +211,8 @@ class RedactionItem:
         label: The classified entity type (e.g. Label.GIVEN_NAME).
         original: The original unredacted text substring.
         placeholder: The generated substitution placeholder (e.g. '[GIVEN_NAME_1]').
-        confidence: Detection probability score between 0.0 and 1.0.
+        confidence: Detector score. Fixed rules return 1.0, not a probability.
+        source: CLI, local rule, Presidio or combined overlapping matches.
         start: 0-indexed character start position in original text.
         end: 0-indexed character end position (exclusive) in original text.
     """
@@ -151,6 +223,7 @@ class RedactionItem:
     confidence: float
     start: int
     end: int
+    source: Literal["cli", "rule", "presidio", "combined"] = "cli"
 
     @property
     def span(self) -> tuple[int, int]:
@@ -166,23 +239,40 @@ class RedactionItem:
             "confidence": self.confidence,
             "start": self.start,
             "end": self.end,
+            "source": self.source,
         }
 
 
 @dataclass(frozen=True)
 class RedactionOptions:
-    """Select a subset of CLI detections and set its neural confidence threshold."""
+    """Set the CLI threshold, select labels and enable additional local detectors.
+
+    Set include_age_statistics=True to include labeled averages, means and
+    medians in AGE matches. An explicit label filter must still allow AGE.
+    """
 
     minimum_confidence: float = DEFAULT_MIN_SCORE
-    labels: frozenset[Label] = DEFAULT_LABELS
+    labels: frozenset[Label] | None = None
     consistent_placeholders: bool = True
+    profile: Literal["general", "healthcare", "finance"] = "general"
+    high_recall: bool = False
+    include_age_statistics: bool = False
 
     def __post_init__(self) -> None:
         if not 0 <= self.minimum_confidence <= 1:
             raise ValueError("minimum_confidence must be between 0.0 and 1.0")
-        labels = frozenset(Label.from_str(label) for label in self.labels)
-        if Label.ORG in labels:
-            raise ValueError("The CLI does not expose organization detections")
+        if self.profile not in ("general", "healthcare", "finance"):
+            raise ValueError("profile must be 'general', 'healthcare' or 'finance'")
+        if not isinstance(self.high_recall, bool):
+            raise TypeError("high_recall must be a boolean")
+        if not isinstance(self.include_age_statistics, bool):
+            raise TypeError("include_age_statistics must be a boolean")
+        if self.labels is None:
+            labels = ALL_LABELS if self.high_recall else DEFAULT_LABELS
+        else:
+            labels = frozenset(Label.from_str(label) for label in self.labels)
+        if Label.ORG in labels and not self.high_recall:
+            raise ValueError("Detecting organizations requires high_recall=True")
         object.__setattr__(self, "labels", labels)
 
 
@@ -203,9 +293,16 @@ class RedactionResult:
     def restore(self, llm_reply: str) -> str:
         """Restore known placeholders once, without expanding text inside originals."""
         mapping = {item.placeholder: item.original for item in self.items}
-        return re.sub(
-            r"\[[A-Z_]+_[0-9]+\]", lambda m: mapping.get(m[0], m[0]), llm_reply
-        )
+        return _TOKEN.sub(lambda m: mapping.get(m[0], m[0]), llm_reply)
+
+    def summary(self) -> dict[str, Any]:
+        """Return aggregate counts without original values or masked text."""
+        return {
+            "detections": len(self.items),
+            "characters_masked": sum(i.end - i.start for i in self.items),
+            "by_label": dict(Counter(i.label.value for i in self.items)),
+            "by_source": dict(Counter(i.source for i in self.items)),
+        }
 
     def to_dict(self) -> dict[str, Any]:
         """Serialize result to a dictionary."""

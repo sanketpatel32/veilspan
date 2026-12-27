@@ -1,6 +1,8 @@
-from veilspan import Redact
+from veilspan import redact_structured
 
-with Redact.from_pretrained() as client:
-    result = client.redaction("Email Anna at anna@example.org.")
-    print(result.redacted_text)
-    assert result.restore(result.redacted_text) == result.original_text
+text = "Please email maya@example.org about the refund."
+result = redact_structured(text)
+print(result.redacted_text)
+
+draft = "I sent the receipt to [EMAIL_1]."
+print(result.restore(draft))

@@ -226,7 +226,7 @@ function enableScores(short) {
     $("winners-info").textContent =
       studyNames[sample.value] +
       " · " +
-      (releasedOnly.checked ? "Released versions only. " : "Includes Veilspan preview modes. ") +
+      (releasedOnly.checked ? "Versions released at the time of testing. " : "Includes pre-release measurements for Veilspan 0.2. ") +
       "Select a dataset to see all its scores."
     const third = sample.value === "retest" ? "exposed_rate" : "docs_s"
     const thirdLabel = third === "docs_s" ? "Fastest" : "Least exposed"

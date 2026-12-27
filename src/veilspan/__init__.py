@@ -1,5 +1,6 @@
-"""Independent Python bindings for reversible PII masking."""
+"""Local, reversible PII masking with Python rules and optional model support."""
 
+from ._rules import redact_structured
 from .client import Redact
 from .models import (
     ALL_LABELS,
@@ -20,4 +21,5 @@ __all__ = [
     "RedactionItem",
     "RedactionOptions",
     "RedactionResult",
+    "redact_structured",
 ]

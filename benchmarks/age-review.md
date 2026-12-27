@@ -2,7 +2,7 @@
 
 [Try the fixed example](https://sanketpatel32.github.io/veilspan/benchmarks/#ages) · [Results CSV](age-review-v0.2.0.csv) · [Counts and methodology JSON](age-review-v0.2.0.json) · [Six-dataset retest](README.md#preview-retest)
 
-Balanced hid **468 of 491** labeled ages in 5,000 English Nemotron documents after we reviewed misses and updated the rules. This was a regression check on those same documents. They are separate from the six-dataset comparison. All changes described here are in the unreleased v0.2.0 preview.
+Balanced hid **468 of 491** labeled ages in 5,000 English Nemotron documents after we reviewed misses and updated the rules. This was a regression check on those same documents. They are separate from the six-dataset comparison. We tested pre-release builds. These changes are included in [Veilspan 0.2.0](https://pypi.org/project/veilspan/0.2.0/).
 
 ## Results on the same 5,000 documents
 
@@ -33,7 +33,7 @@ The manual review did not change the source annotations. All 23 remaining misses
 
 ## Including group statistics
 
-Personal ages are enabled by default in the preview. Set `include_age_statistics=True` to include explicitly labeled averages, means and medians. An explicit label filter must allow `Label.AGE`.
+Personal ages are enabled by default in 0.2.0. Set `include_age_statistics=True` to include explicitly labeled averages, means and medians. An explicit label filter must allow `Label.AGE`.
 
 ```python
 from veilspan import RedactionOptions, redact_structured

@@ -1,4 +1,4 @@
-"""Keep the unmodified Desert Ant CLI warm over its local MCP stdio interface."""
+"""Reversible redaction in Python, optionally backed by the Desert Ant CLI."""
 
 from __future__ import annotations
 
@@ -6,35 +6,64 @@ import json
 import os
 import shutil
 import subprocess
-from collections import Counter
-from concurrent.futures import ThreadPoolExecutor, TimeoutError
+from collections.abc import Callable, Iterable, Iterator
+from concurrent.futures import Future, ThreadPoolExecutor, TimeoutError
+from dataclasses import replace
+from itertools import pairwise
 from threading import Lock
-from typing import Any
+from time import monotonic
+from typing import Any, Literal, TypeVar
 
-from .models import Label, RedactionItem, RedactionOptions, RedactionResult
+from . import _presidio, _rules
+from ._ages import age_after_name
+from ._spans import Span, mask
+from .models import Label, RedactionOptions, RedactionResult
+
+_T = TypeVar("_T")
+
+
+def _cli_path(executable: str | None = None) -> str:
+    path = executable or os.getenv("VEILSPAN_CLI") or shutil.which("desertant")
+    if path:
+        return path
+    from ._runtime import managed_cli
+
+    return managed_cli()
 
 
 class Redact:
-    """One local CLI process. Use as a context manager or call close() when done."""
+    """Use the Desert Ant model by default, or backend="python" to skip the CLI.
+
+    Python uses the same rules as redact_structured. Setting high_recall adds
+    the optional English analyzer to either backend. Timeout and the minimum
+    confidence threshold only apply to Desert Ant.
+    """
 
     def __init__(
         self,
         *,
+        backend: Literal["desertant", "python"] = "desertant",
         executable: str | None = None,
         timeout: float = 120,
         default_options: RedactionOptions | None = None,
     ):
         if timeout <= 0:
             raise ValueError("timeout must be positive")
-        path = executable or os.environ.get("VEILSPAN_CLI") or shutil.which("desertant")
-        if not path:
-            raise FileNotFoundError(
-                "Install the official Desert Ant CLI from https://github.com/Desert-Ant-Labs/desert-ant-cli "
-                "and put desertant on PATH or set VEILSPAN_CLI to its full path."
-            )
+        if backend not in ("desertant", "python"):
+            raise ValueError("backend must be 'desertant' or 'python'")
+        if backend == "python" and executable is not None:
+            raise ValueError("executable requires backend='desertant'")
+        self._backend = backend
         self.timeout = timeout
         self.default_options = default_options or RedactionOptions()
+        self.cli_version: str | None = None
+        self._analyzer = None
         self._lock = Lock()
+        self._closed = False
+        if backend == "python":
+            return
+
+        path = _cli_path(executable)
         self._process = subprocess.Popen(
             [path, "mcp", "--tools", "redact", "--no-llm", "--read-only"],
             stdin=subprocess.PIPE,
@@ -49,7 +78,7 @@ class Redact:
                 {
                     "protocolVersion": "2025-06-18",
                     "capabilities": {},
-                    "clientInfo": {"name": "veilspan", "version": "0.1.0"},
+                    "clientInfo": {"name": "veilspan", "version": "0.2.0"},
                 },
             )
             self.cli_version = info["serverInfo"]["version"]
@@ -65,6 +94,8 @@ class Redact:
         """Start the CLI. It fetches its own pinned model on first use."""
         if repo_id != "desert-ant-labs/redact":
             raise ValueError("Only the official Redact model is supported")
+        if kwargs.get("backend", "desertant") != "desertant":
+            raise ValueError("from_pretrained requires backend='desertant'")
         return cls(**kwargs)
 
     def __enter__(self) -> Redact:  # noqa: PYI034 - Python 3.10 lacks typing.Self
@@ -75,6 +106,12 @@ class Redact:
 
     def close(self) -> None:
         with self._lock:
+            if self._closed:
+                return
+            self._closed = True
+            self._analyzer = None
+            if self._backend == "python":
+                return
             process = self._process
             self._worker.shutdown()
             if process.stdin:
@@ -90,12 +127,13 @@ class Redact:
     def _send(self, message: dict) -> None:
         stream = self._process.stdin
         assert stream is not None
-        stream.write(json.dumps({"jsonrpc": "2.0", **message}).encode() + b"\n")
+        stream.write(
+            json.dumps({"jsonrpc": "2.0", **message}, ensure_ascii=False).encode()
+            + b"\n"
+        )
         stream.flush()
 
-    def _exchange(self, method: str, params: dict) -> dict:
-        self._id += 1
-        self._send({"method": method, "params": params, "id": self._id})
+    def _receive(self) -> dict:
         stream = self._process.stdout
         assert stream is not None
         for line in stream:
@@ -113,17 +151,34 @@ class Redact:
             "Redaction CLI failed. Check desertant doctor, model access and licensing."
         )
 
-    def _request(self, method: str, params: dict) -> dict:
+    def _wait_for_cli(self, task: Future[_T], deadline: float) -> _T:
+        try:
+            return task.result(timeout=max(0, deadline - monotonic()))
+        except TimeoutError:
+            self._process.kill()
+            self._process.wait()
+            raise TimeoutError("Redaction CLI timed out and was stopped") from None
+
+    def _request(
+        self, method: str, params: dict, during: Callable[[], None] | None = None
+    ) -> dict:
         with self._lock:
             if self._process.poll() is not None:
                 raise RuntimeError("Redaction CLI is closed")
-            future = self._worker.submit(self._exchange, method, params)
+            deadline = monotonic() + self.timeout
+            self._id += 1
+            message = {"method": method, "params": params, "id": self._id}
+            # Start inference before local Python work can occupy the GIL.
+            # Both blocking pipe operations share one deadline.
+            self._wait_for_cli(self._worker.submit(self._send, message), deadline)
+            reply = self._worker.submit(self._receive)
             try:
-                return future.result(timeout=self.timeout)
-            except TimeoutError:
-                self._process.kill()
-                self._process.wait()
-                raise TimeoutError("Redaction CLI timed out and was stopped") from None
+                if during is not None:
+                    during()
+            finally:
+                # Even if local analysis fails, consume this request's response.
+                result = self._wait_for_cli(reply, deadline)
+            return result
 
     def redaction(
         self, text: str, options: RedactionOptions | None = None
@@ -134,25 +189,65 @@ class Redact:
         opts = options or self.default_options
         if not text.strip() or not opts.labels:
             return RedactionResult(text, text)
+        extra: list[Span] = []
+
+        def detect_local() -> None:
+            extra.extend(_rules.detect(text, opts))
+            if opts.high_recall:
+                if self._analyzer is None:
+                    self._analyzer = _presidio.create_analyzer()
+                extra.extend(
+                    _presidio.analyze(
+                        self._analyzer,
+                        text,
+                        include_age_statistics=opts.include_age_statistics,
+                    )
+                )
+
+        if self._backend == "python":
+            with self._lock:
+                if self._closed:
+                    raise RuntimeError("Redaction client is closed")
+                if not opts.high_recall:
+                    return _rules.redact_structured(text, opts)
+                detect_local()
+            return mask(text, extra, opts)
+
         result = self._request(
             "tools/call",
             {
                 "name": "desertant_redact",
                 "arguments": {"text": text, "min-confidence": opts.minimum_confidence},
             },
+            detect_local,
         )
-        return _decode(text, result["structuredContent"], opts)
+        return _decode(text, result["structuredContent"], opts, extra)
+
+    def redact_many(
+        self, texts: Iterable[str], options: RedactionOptions | None = None
+    ) -> list[RedactionResult]:
+        """Mask a batch in input order. Reuse exact repeats only within this call."""
+        if isinstance(texts, (str, bytes)):
+            raise TypeError("texts must be an iterable of strings, not a single string")
+        batch: dict[str, RedactionResult] = {}
+        results = []
+        for text in texts:
+            if not isinstance(text, str):
+                raise TypeError("every input must be a string")
+            if text in batch:
+                previous = batch[text]
+                results.append(replace(previous, items=previous.items.copy()))
+            else:
+                batch[text] = self.redaction(text, options)
+                results.append(batch[text])
+        return results
 
 
-def _decode(text: str, data: dict, opts: RedactionOptions) -> RedactionResult:
+def _cli_spans(text: str, data: dict) -> Iterator[Span]:
     # The CLI reports replacements without offsets. Align both strings, refusing
     # a mismatched response instead of guessing where a repeated value belongs.
     masked = data["redacted"]
     src = dst = 0
-    parts: list[str] = []
-    items: list[RedactionItem] = []
-    counts: Counter[Label] = Counter()
-    seen: dict[tuple[Label, str], str] = {}
     for item in data["items"]:
         token, value = item["placeholder"], item["original"]
         if not token or not value:
@@ -165,25 +260,27 @@ def _decode(text: str, data: dict, opts: RedactionOptions) -> RedactionResult:
             pos = masked.find(token, pos + 1)
         else:
             raise ValueError("CLI replacement does not match input")
-        parts.append(text[src:start])
         src, dst = start + len(value), pos + len(token)
-        label = Label(item["label"])
-        if label not in opts.labels:
-            parts.append(value)
-            continue
-        key = (label, value)
-        if not opts.consistent_placeholders or key not in seen:
-            while True:
-                counts[label] += 1
-                placeholder = f"[{label.value}_{counts[label]}]"
-                if placeholder not in text:
-                    break
-            seen[key] = placeholder
-        parts.append(seen[key])
-        items.append(
-            RedactionItem(label, value, seen[key], item["confidence"], start, src)
-        )
+        yield Span(start, src, Label(item["label"]), item["confidence"], "cli")
     if text[src:] != masked[dst:]:
         raise ValueError("CLI output does not match input")
-    parts.append(text[src:])
-    return RedactionResult(text, "".join(parts), items)
+
+
+def _decode(
+    text: str, data: dict, opts: RedactionOptions, extra: Iterable[Span] = ()
+) -> RedactionResult:
+    spans = list(_cli_spans(text, data))
+    if opts.labels and Label.AGE in opts.labels and "," in text:
+        # The model supplies the name context even when only AGE is selected.
+        ages = []
+        for first, last in pairwise(spans):
+            if (
+                first.label == Label.GIVEN_NAME
+                and last.label == Label.SURNAME
+                and text[first.end : last.start] == " "
+                and (age := age_after_name(text, last.end))
+            ):
+                ages.append(Span(*age, Label.AGE))
+        spans.extend(ages)
+    spans.extend(extra)
+    return mask(text, spans, opts)

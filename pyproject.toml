@@ -4,22 +4,36 @@ build-backend = "hatchling.build"
 
 [project]
 name = "veilspan"
-version = "0.1.0"
-description = "Reversible local PII masking in Python using the official Desert Ant CLI"
+version = "0.2.0"
+description = "Mask personal data in logs, forms and AI prompts locally, then restore it in trusted replies."
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 requires-python = ">=3.10"
 authors = [{name = "Sanket Patel"}]
-keywords = ["pii", "privacy", "redaction", "anonymization"]
+keywords = ["pii", "privacy", "redaction", "data-masking", "pseudonymization"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Text Processing",
     "Typing :: Typed",
 ]
 
+[project.optional-dependencies]
+high-recall = ["presidio-analyzer>=2.2.365,<3", "spacy>=3.8,<3.9"]
+
 [project.urls]
 Homepage = "https://sanketpatel32.github.io/veilspan/"
+Documentation = "https://sanketpatel32.github.io/veilspan/guide/"
+Examples = "https://github.com/sanketpatel32/veilspan/tree/v0.2.0/examples"
+Changelog = "https://github.com/sanketpatel32/veilspan/blob/v0.2.0/CHANGELOG.md"
+Benchmarks = "https://sanketpatel32.github.io/veilspan/benchmarks/"
 Repository = "https://github.com/sanketpatel32/veilspan"
 Issues = "https://github.com/sanketpatel32/veilspan/issues"
 
@@ -27,7 +41,7 @@ Issues = "https://github.com/sanketpatel32/veilspan/issues"
 dev = ["pytest>=8", "ruff>=0.12"]
 
 [tool.hatch.build.targets.sdist]
-include = ["/src/veilspan", "/tests", "/examples", "/README.md", "/LICENSE", "/NOTICE", "/pyproject.toml"]
+include = ["/src/veilspan", "/tests", "/examples", "/README.md", "/CHANGELOG.md", "/index.md", "/LICENSE", "/NOTICE", "/pyproject.toml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

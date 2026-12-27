@@ -14,8 +14,8 @@
   <link rel="stylesheet" href="../site/style.css?v=9">
   <script src="../site/controls.js?v=2" defer></script>
   <link rel="stylesheet" href="report.css?v=2">
-  <script src="../site/leaderboard.js?v=10" defer></script>
-  <script src="../site/app.js?v=10" defer></script>
+  <script src="../site/leaderboard.js?v=11" defer></script>
+  <script src="../site/app.js?v=11" defer></script>
   <script src="../site/age.js?v=1" defer></script>
 </head>
 <body>
@@ -94,7 +94,7 @@
           </details>
           <details class="how-scored" id="rank-method">
             <summary>How are winners decided? <svg class="icon" aria-hidden="true" width="20" height="20"><use href="../site/icons.svg?v=2#fold"/></svg></summary>
-            <p>Each column marks the best measured result among the visible configurations. Select a column to rank by that metric. Use Hide previews to exclude the three Veilspan 0.2 preview modes.</p>
+            <p>Each column marks the best measured result among the visible configurations. Select a column to rank by that metric. The 0.2 rows show builds tested before publication. Hide previews to compare only the packages released at the time of testing.</p>
             <p>Precision measures how often a flagged span matches a labeled value exactly. Recall measures how many labeled values the detector found with both boundaries correct. F1 balances the two. We pool counts and ignore category names, so datasets with more labeled values carry more weight.</p>
             <p>The accuracy retest reuses 15,752 documents from the speed study. Only the preview modes were rerun. The two earlier studies cover two datasets. Compare results within one study.</p>
             <p>Higher is better for F1, precision, recall and speed. Lower is better for misses, exposure, extra masking and memory. A document counts as a miss if any part of a labeled value remains visible, even a space. Exposed measures the share of sensitive characters left visible. Extra masking measures the share of other characters hidden.</p>
@@ -173,7 +173,7 @@
         <div class="section-head">
           <div>
             <h3>Which mode should I use?</h3>
-            <p>The playground uses Structured. Balanced and High Recall require local models. All three are part of the <a href="../guide/#preview">v0.2.0 preview</a>.</p>
+            <p>The playground uses Structured. Balanced and High Recall require local models. All three are available in <a href="../guide/#modes">Veilspan 0.2.0</a>. The speeds below come from the builds tested before release.</p>
           </div>
           <label id="workload" for="mode-dataset" hidden>Show speeds for
             <select id="mode-dataset" aria-describedby="mode-method"></select>
@@ -220,7 +220,7 @@
         <div class="section-head">
           <div>
             <h3>Age detection</h3>
-            <p>The preview masks a person’s age by default. Toggle the option to include a group average. This separate test came after the accuracy retest.</p>
+            <p>Veilspan checks for personal ages by default. Toggle the option to include a group average. This separate test came after the accuracy retest.</p>
           </div>
           <div class="report-links">
             <a class="quiet" href="https://github.com/sanketpatel32/veilspan/blob/main/benchmarks/age-review.md">Read the age review <svg class="icon" aria-hidden="true"><use href="../site/icons.svg?v=2#external"/></svg></a>
@@ -258,9 +258,9 @@
         <p class="limitation"><strong>What about the 23 misses?</strong> We found six group averages, 16 values such as amounts and deadlines, and one unclear number. A separate check on the 18 affected documents masked all six averages with the option on. The table keeps the original 23 misses.</p>
         <details class="mode-setup" id="age-python">
           <summary>Use age detection in Python <svg class="icon" aria-hidden="true"><use href="../site/icons.svg?v=2#fold"/></svg></summary>
-          <p>This example requires the unreleased preview. The checkbox changes the Python example and the sample output. The published <a href="../guide/#install">v0.1.0 package</a> does not have this option.</p>
+          <p>The checkbox changes both the code and the sample output. Run this example with <a href="../guide/#install">Veilspan 0.2.0</a> and Python alone.</p>
           <div class="codebox">
-            <div class="code-header"><span>ages.py · v0.2.0 preview</span>
+            <div class="code-header"><span>ages.py · v0.2.0</span>
               <button class="copy quiet" data-copy="age-code" aria-label="Copy age detection example" type="button" hidden><svg class="icon" aria-hidden="true"><use href="../site/icons.svg?v=2#copy"/></svg><svg class="icon" aria-hidden="true"><use href="../site/icons.svg?v=2#check"/></svg><span>Copy</span></button>
             </div>
             <pre role="group" tabindex="0" aria-label="Age detection in Python"><code id="age-code"><b>from</b> veilspan <b>import</b> RedactionOptions, redact_structured

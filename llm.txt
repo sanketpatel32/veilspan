@@ -1,62 +1,73 @@
 # Veilspan
 
-> Veilspan is an independent Python library for reversible masking of personal data. The released package calls the official Desert Ant CLI locally. A developer can review a masked support request, send the reviewed text to a language model, and restore known placeholders in a reply on the same machine.
+> Local, reversible masking of personal data in Python. Use the Structured rules for predictable fields or add models for text in context. Always review output before sharing.
 
-Base URL: https://sanketpatel32.github.io/veilspan/
+## Quickstart
 
-For an interactive demonstration, use the [live playground](https://sanketpatel32.github.io/veilspan/). Its browser worker runs the actual v0.2.0 Structured rules using Pyodide. It loads only static assets and does not submit the message or draft to a service. Use fictional text only. Free-form names can stay visible. The playground does not run Balanced, High Recall or any AI service. Its browser timings exclude startup. It does not change the package available on PyPI.
+Veilspan 0.2.0 requires Python 3.10+. Install with `python -m pip install --upgrade veilspan`. Check the rules offline with `python -m veilspan setup --backend python`. No CLI or model is required for this example.
 
-Share only these fixed sample links. Do not put text, originals or mappings in links.
+```python
+from veilspan import redact_structured
+
+text = "Please email maya@example.org about the refund."
+result = redact_structured(text)
+print(result.redacted_text)
+
+draft = "I sent the receipt to [EMAIL_1]."
+print(result.restore(draft))
+```
+
+```text
+Please email [EMAIL_1] about the refund.
+I sent the receipt to maya@example.org.
+```
+
+Veilspan supplies no LLM. Only send reviewed masked text to external services. Keep original text, mappings, item lists, result objects, to_dict() output and restored replies private. Review drafts for invented placeholders. Use the matching result only in a trusted destination. A result with zero detections can still contain private data.
+
+## Choosing a mode
+
+- Structured runs `redact_structured(text)` or `Redact(backend="python")` without downloads after installation. Free-form names and places can remain visible.
+- Balanced is the default `Redact()`. It combines rules and a local Desert Ant model. The first use may obtain a verified CLI on supported platforms. The CLI manages its own weights and license checks.
+- High Recall uses `RedactionOptions(high_recall=True)` with a client. Install `python -m pip install "veilspan[high-recall]"` and run `python -m veilspan setup --high-recall`. It adds English analysis and can mask extra words. The Python backend plus this extra skips Desert Ant and differs from the benchmarked High Recall configuration.
+- `client.redact_many(texts)` returns results in order with a mapping per record. Reuse a client, chunk large batches and call `summary()` for counts. Use `profile="healthcare"` or `profile="finance"` in RedactionOptions for additional labeled fields.
+- Explicit labels leave other categories visible. Age uses `Label.AGE`. Birthdays and ordinary dates use `Label.DATE`. `include_age_statistics=True` adds labeled group means and medians. `Label.ORG` requires the optional English analyzer.
+
+## Documentation
+
+- [Python reference, settings and result schema](https://sanketpatel32.github.io/veilspan/index.md)
+- [Installation and examples](https://sanketpatel32.github.io/veilspan/guide/)
+- [PyPI version 0.2.0](https://pypi.org/project/veilspan/0.2.0/)
+- [Upgrade from 0.1.0](https://github.com/sanketpatel32/veilspan/blob/v0.2.0/CHANGELOG.md)
+- [Run examples locally](https://github.com/sanketpatel32/veilspan/tree/v0.2.0/examples)
+- [Log lines and credential limits](https://sanketpatel32.github.io/veilspan/guide/#logs)
+- [JSON event fields](https://sanketpatel32.github.io/veilspan/guide/#json)
+- [CSV export and batch restoration](https://sanketpatel32.github.io/veilspan/guide/#python-only)
+- [Health records](https://sanketpatel32.github.io/veilspan/guide/#healthcare)
+- [Payment notes](https://sanketpatel32.github.io/veilspan/guide/#finance)
+- [Model setup, downloads and licensing](https://sanketpatel32.github.io/veilspan/guide/#runtime)
+
+## Browser examples
+
+The [playground](https://sanketpatel32.github.io/veilspan/) runs the Structured Python rules in a local browser worker. Only static code and assets are loaded. No model or AI service runs in the demo. Use fictional samples. Never put private data into shared URLs.
 
 - [Support ticket](https://sanketpatel32.github.io/veilspan/#support)
 - [Bug report](https://sanketpatel32.github.io/veilspan/#bug)
 - [Intake form](https://sanketpatel32.github.io/veilspan/#intake)
 - [Meeting notes](https://sanketpatel32.github.io/veilspan/#notes)
 
-The published version is 0.1.0. Use Python 3.10 or later. Install the official Desert Ant CLI separately, then run `python -m pip install veilspan`. The model is downloaded on first use. This integration supports single-user CLI use.
+## Evaluation
 
-```python
-from veilspan import Redact
+These studies used development builds and records. Avoid extrapolating to untested workloads.
 
-with Redact() as client:
-    result = client.redaction("Email Anna at anna@example.org.")
-    masked = result.redacted_text
-    reply = result.restore("Sent to [EMAIL_1].")
-```
+- [Redaction speed](https://sanketpatel32.github.io/veilspan/benchmarks/?sample=short) compares time to masked text on 120 short messages with Presidio and scrubadub. [Raw JSON](https://sanketpatel32.github.io/veilspan/benchmarks/short-text.json) and [CSV](https://sanketpatel32.github.io/veilspan/benchmarks/short-text.csv)
+- [Six-dataset retest](https://sanketpatel32.github.io/veilspan/benchmarks/?sample=retest) covers 15,752 development documents. [Raw JSON](https://sanketpatel32.github.io/veilspan/benchmarks/results-retest-v0.2.0.json) and [CSV](https://sanketpatel32.github.io/veilspan/benchmarks/results-retest-v0.2.0.csv)
+- [Separate age review](https://sanketpatel32.github.io/veilspan/benchmarks/#ages) measured 468 of 491 fully masked ages after tuning. The additional replay of group statistics does not change that study.
+- [Age counts, labels and follow-up scope](https://sanketpatel32.github.io/veilspan/benchmarks/age-review-v0.2.0.json) and [CSV](https://sanketpatel32.github.io/veilspan/benchmarks/age-review-v0.2.0.csv)
+- [Original three-run study on six datasets](https://sanketpatel32.github.io/veilspan/benchmarks/results-expanded-v0.2.0.json) timed detection positions for Presidio and scrubadub. Keep these measurements separate from full redaction speed. [CSV](https://sanketpatel32.github.io/veilspan/benchmarks/results-expanded-v0.2.0.csv)
+- [Earlier Gretel and Nemotron study on 3,000 documents](https://sanketpatel32.github.io/veilspan/benchmarks/results-v0.2.0.json)
+- [Methodology and earlier results](https://sanketpatel32.github.io/veilspan/benchmarks/README.md)
+- [Mode comparison](https://sanketpatel32.github.io/veilspan/benchmarks/#modes)
 
-Veilspan makes no call to a language model for you. Review masked text for missed values before sharing. Keep the result object, original values, mappings and restored replies private. Restore only into trusted destinations. A generated reply can invent placeholders.
+## Attribution
 
-Version 0.2.0 is an unreleased preview. Balanced, High Recall and Structured are settings of one SDK. Balanced is the preview default for mixed text. High Recall adds English Presidio analysis for human review. Structured uses rules alone for predictable formats. Automatic CLI setup, the `backend` argument, `redact_structured`, `redact_many`, profiles, `include_age_statistics` and the high-recall extra are unavailable in 0.1.0.
-
-For the [CLI-free preview](https://sanketpatel32.github.io/veilspan/guide/#python-only), use `Redact(backend="python")` for batches or `redact_structured(text)` for one record. These use the same Structured rules and need only Python after installation. They can miss names in prose. The Python client can add the optional English analyzer with `RedactionOptions(high_recall=True)` and the high-recall extra. This requires the English model and skips Desert Ant. The published High Recall scores include Desert Ant and do not apply to that combination. Plain `Redact()` still uses Desert Ant.
-
-In the preview, personal ages are in the AGE category. Labeled means and medians are opt-in with `RedactionOptions(include_age_statistics=True)`. If filtering labels, include `Label.AGE`. A separate 5,000-document review found 468 of 491 labeled ages fully hidden by Balanced after tuning, with 460 exact AGE matches. A later targeted replay on 18 documents found six additional group averages. Keep the reported 23 misses in the original score.
-
-## Use the released package
-
-- [Quickstart and worked example](https://sanketpatel32.github.io/veilspan/index.md)
-- [Version 0.1.0 API and installation notes](https://raw.githubusercontent.com/sanketpatel32/veilspan/v0.1.0/README.md)
-- [PyPI package](https://pypi.org/project/veilspan/)
-- [Install the official Desert Ant CLI](https://github.com/Desert-Ant-Labs/desert-ant-cli#install)
-
-## Evaluation and limits
-
-- [Time to masked text in Python](https://sanketpatel32.github.io/veilspan/benchmarks/?sample=short) compares 120 short English messages across six sources. Median throughput over three warm passes was 7,533.5 messages/s for the Structured preview, 3,068.1 for scrubadub, 114.4 for Presidio with Anonymizer, 70.5 for Balanced, 60.8 for Veilspan v0.1.0 and 52.2 for High Recall. These are local Python timings. Browser and startup costs are excluded.
-- [Short-message rates, median and P95 latency, exact precision and recall](https://sanketpatel32.github.io/veilspan/benchmarks/short-text.csv)
-- [Short-message measurements, versions and source revisions](https://sanketpatel32.github.io/veilspan/benchmarks/short-text.json)
-- [Which Veilspan mode to use, example outputs and measured speeds](https://sanketpatel32.github.io/veilspan/benchmarks/#modes)
-- [Methods, sample selection and limitations](https://sanketpatel32.github.io/veilspan/benchmarks/README.md)
-- [Preview accuracy retest on the same 15,752 development documents, before the age review](https://sanketpatel32.github.io/veilspan/benchmarks/results-retest-v0.2.0.json)
-- [Retest accuracy and exposure by workload](https://sanketpatel32.github.io/veilspan/benchmarks/results-retest-v0.2.0.csv)
-- [Age example and review](https://sanketpatel32.github.io/veilspan/benchmarks/#ages)
-- [Age counts, exact scores and follow-up scope](https://sanketpatel32.github.io/veilspan/benchmarks/age-review-v0.2.0.json)
-- [Original three-run study across six datasets](https://sanketpatel32.github.io/veilspan/benchmarks/results-expanded-v0.2.0.json) timed detection positions for Presidio and scrubadub. Do not combine its rates with the short-message study.
-- [Spreadsheet of F1, recall, exposure, throughput and latency by workload](https://sanketpatel32.github.io/veilspan/benchmarks/results-expanded-v0.2.0.csv)
-- [Earlier study of 3,000 documents from Gretel and Nemotron](https://sanketpatel32.github.io/veilspan/benchmarks/results-v0.2.0.json)
-- [Interactive comparison](https://sanketpatel32.github.io/veilspan/benchmarks/)
-
-## Licenses
-
-- [Apache 2.0 for the Python wrapper](https://raw.githubusercontent.com/sanketpatel32/veilspan/v0.1.0/LICENSE)
-- [Desert Ant Labs license for the separate runtime and models](https://license.desertant.com/)
-- [Desert Ant Labs terms and production requirements](https://license.desertant.com/terms)
+The Python library uses [Apache 2.0](https://github.com/sanketpatel32/veilspan/blob/v0.2.0/LICENSE). See [NOTICE](https://github.com/sanketpatel32/veilspan/blob/v0.2.0/NOTICE). The single-user default model integration is powered by [Desert Ant Labs](https://desertant.com). Respect their [terms](https://license.desertant.com/terms) and [attribution requirements](https://license.desertant.com/attribution).

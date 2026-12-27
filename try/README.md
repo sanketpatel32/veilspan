@@ -2,7 +2,7 @@
 
 [Open the live playground](https://sanketpatel32.github.io/veilspan/) to edit a fictional [support ticket](https://sanketpatel32.github.io/veilspan/#support), [bug report](https://sanketpatel32.github.io/veilspan/#bug), [intake form](https://sanketpatel32.github.io/veilspan/#intake) or [meeting note](https://sanketpatel32.github.io/veilspan/#notes). Review the output, select **Restore a reply**, edit the draft, then select **Restore details**. No AI service is connected.
 
-This is a documentation demo of the **v0.2.0 preview**. The current PyPI version is [v0.1.0](https://pypi.org/project/veilspan/0.1.0/). Installing it does not give you the preview API.
+The playground uses the same Structured Python code as [Veilspan 0.2.0 on PyPI](https://pypi.org/project/veilspan/0.2.0/). It keeps the original, hash-pinned test wheel for reproducibility. Its metadata can differ from the published wheel. [Run the same rules in Python](https://sanketpatel32.github.io/veilspan/guide/).
 
 ## Data handling and limits
 

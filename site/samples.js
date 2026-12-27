@@ -1,4 +1,4 @@
-// Saved outputs of the Structured preview. Only fictional samples reach the code snippets.
+// Saved outputs of the Structured rules. Only fictional samples reach the code snippets.
 const playgroundSamples = {
   support: {
     hint: "Put the email and phone number back into a draft.",
@@ -46,7 +46,7 @@ function originalSample(sample) {
 
 function sampleCode(sample) {
   return [
-    "# Veilspan v0.2.0 preview · Structured",
+    "# Veilspan 0.2.0 · Structured",
     "from veilspan import RedactionOptions, redact_structured",
     "",
     "message = " + JSON.stringify(originalSample(sample)),

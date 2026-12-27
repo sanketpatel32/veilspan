@@ -29,7 +29,7 @@ const metrics = {
     "How many of 100 synthetic messages without personal information triggered masking. This separate test uses 20 templates.",
 }
 const systems = {
-  stable: ["Veilspan", "v0.1.0 stable"],
+  stable: ["Veilspan", "v0.1.0"],
   balanced: ["Veilspan Balanced", "v0.2.0 preview"],
   high_recall: ["Veilspan High Recall", "v0.2.0 preview"],
   structured: ["Veilspan Structured", "v0.2.0 preview"],
@@ -109,7 +109,7 @@ function describeStudy(sample, selected, short) {
     return
   }
   context.textContent = releasedOnly.checked
-    ? "Released tools show their original scores."
+    ? "Showing the packages released when the study ran."
     : "Only preview modes were retested on development data."
   if (short || reports.expanded) {
     const params = short

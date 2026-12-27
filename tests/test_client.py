@@ -1,7 +1,9 @@
 """Offline contract tests plus opt-in tests against the published CLI."""
 
 import os
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor, TimeoutError
+from threading import Event, Lock
+from unittest.mock import Mock
 
 import pytest
 
@@ -49,11 +51,84 @@ def test_cannot_silently_lose_input():
             )
 
 
-def test_missing_cli(monkeypatch):
+def test_missing_cli(monkeypatch, tmp_path):
     monkeypatch.delenv("VEILSPAN_CLI", raising=False)
     monkeypatch.setenv("PATH", "")
+    monkeypatch.setenv("VEILSPAN_CACHE_DIR", str(tmp_path))
+    monkeypatch.setenv("VEILSPAN_AUTO_DOWNLOAD", "0")
     with pytest.raises(FileNotFoundError, match="VEILSPAN_CLI"):
         Redact()
+
+
+@pytest.fixture
+def offline_client():
+    client = Redact.__new__(Redact)
+    client._process = Mock()
+    client._process.poll.return_value = None
+    client._id = 0
+    client._lock = Lock()
+    client.timeout = 5
+    with ThreadPoolExecutor(max_workers=1) as worker:
+        client._worker = worker
+        yield client
+
+
+def test_request_is_written_before_local_work(offline_client):
+    client = offline_client
+    sent, local = Event(), Event()
+
+    def send(message):
+        assert message == {"method": "test", "params": {}, "id": 1}
+        sent.set()
+
+    def receive():
+        assert local.wait(3)
+        return {"ok": True}
+
+    def detect():
+        assert sent.is_set()
+        local.set()
+
+    client._send = send
+    client._receive = receive
+    assert client._request("test", {}, detect) == {"ok": True}
+
+
+def test_failed_write_does_not_start_detection(offline_client):
+    client = offline_client
+    client._send = Mock(side_effect=BrokenPipeError)
+    client._receive = Mock()
+    during = Mock()
+    with pytest.raises(BrokenPipeError):
+        client._request("test", {}, during)
+    client._receive.assert_not_called()
+    during.assert_not_called()
+
+
+def test_local_timeout_drains_reply_and_keeps_cli_usable(offline_client):
+    client = offline_client
+    client._send = Mock()
+    client._receive = Mock(side_effect=[{"id": 1}, {"id": 2}])
+    with pytest.raises(TimeoutError, match="local"):
+        client._request("first", {}, Mock(side_effect=TimeoutError("local")))
+    client._process.kill.assert_not_called()
+    assert client._request("second", {}) == {"id": 2}
+
+
+@pytest.mark.parametrize("operation", ["send", "receive"])
+def test_shared_deadline_stops_stalled_pipe(offline_client, operation, monkeypatch):
+    client = offline_client
+    client._worker = Mock()
+    sent = Future()
+    if operation == "receive":
+        sent.set_result(None)
+    client._worker.submit.side_effect = [sent, Future()]
+    # Advance the clock without sleeping or blocking a real pipe.
+    monkeypatch.setattr("veilspan.client.monotonic", Mock(side_effect=[10, 15, 15]))
+    with pytest.raises(TimeoutError, match="timed out"):
+        client._request("test", {})
+    client._process.kill.assert_called_once_with()
+    client._process.wait.assert_called_once_with()
 
 
 @pytest.mark.skipif(

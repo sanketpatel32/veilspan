@@ -13,9 +13,14 @@ from veilspan.models import (
 
 
 class TestLabelEnum:
-    def test_all_22_labels_exist(self):
-        assert len(Label) == 22
-        assert len(ALL_LABELS) == 22
+    def test_all_labels_exist(self):
+        assert ALL_LABELS == frozenset(Label)
+        assert {
+            Label.DATE,
+            Label.PERSON,
+            Label.MEDICAL_RECORD_NUMBER,
+            Label.STREET_ADDRESS,
+        } <= ALL_LABELS
         assert Label.GIVEN_NAME in ALL_LABELS
         assert Label.SURNAME in ALL_LABELS
         assert Label.EMAIL in ALL_LABELS
@@ -26,7 +31,7 @@ class TestLabelEnum:
 
     def test_default_labels_excludes_org(self):
         assert Label.ORG not in DEFAULT_LABELS
-        assert len(DEFAULT_LABELS) == 21
+        assert DEFAULT_LABELS == ALL_LABELS - {Label.ORG}
         assert Label.GIVEN_NAME in DEFAULT_LABELS
         assert Label.IMEI in DEFAULT_LABELS
 

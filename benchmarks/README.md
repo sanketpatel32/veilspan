@@ -2,9 +2,11 @@
 
 [Interactive leaderboard](https://sanketpatel32.github.io/veilspan/benchmarks/) · [Redaction speed](#short-message-speed) · [Mode guide](https://sanketpatel32.github.io/veilspan/benchmarks/#modes) · [Retest CSV](results-retest-v0.2.0.csv) · [Retest JSON](results-retest-v0.2.0.json) · [Age review](age-review.md)
 
+[Veilspan 0.2.0 is available on PyPI](https://pypi.org/project/veilspan/0.2.0/). In these studies, “preview” identifies the build used when we took the measurements. Different studies used different development builds. The filter for released tools shows only versions published at the time of each study.
+
 ## Preview retest
 
-Balanced scored **59.74% exact F1** on 15,752 English documents with 81,100 target values. We retested the three unreleased Veilspan modes on six datasets we used during development. The reference rows for Veilspan 0.1.0, Presidio and scrubadub retain the original measurements on those exact records. Use these results to compare behavior on known data. A separate [age review](age-review.md) covers later changes.
+Balanced scored **59.74% exact F1** on 15,752 English documents with 81,100 target values. We retested three Veilspan modes before release on six datasets we used during development. The reference rows for Veilspan 0.1.0, Presidio and scrubadub retain the original measurements on those exact records. Use these results to compare behavior on known data. A separate [age review](age-review.md) covers later changes.
 
 | Rank | Configuration | Exact F1 | Precision | Recall | Doc miss rate | Exposed | Extra masking |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -77,7 +79,7 @@ The [runner](short_text.py) writes aggregate JSON and CSV. The JSON includes the
 
 We ran six configurations on **15,752 distinct English documents with 81,100 labeled values** from six datasets. These are fresh records, separate from the [earlier 3,000-document comparison](#earlier-leaderboard). We ran each detector three times and checked that its outputs repeated. The [released-only comparison](https://sanketpatel32.github.io/veilspan/benchmarks/?sample=expanded&released=1#benchmarks) excludes all three preview modes.
 
-Balanced, High Recall and Structured are modes of the same unreleased Veilspan v0.2.0 package. Start with Balanced for mixed text. Use High Recall for review workflows where missing an identifier costs more than masking extra words. Structured uses rules alone for predictable fields in logs and forms. It can leave names visible. [PyPI](https://pypi.org/project/veilspan/) lists the released version.
+Balanced, High Recall and Structured are modes of the same Veilspan v0.2.0 package. Start with Balanced for mixed text. Use High Recall for review workflows where missing an identifier costs more than masking extra words. Structured uses rules alone for predictable fields in logs and forms. It can leave names visible. [Use the Python guide](https://sanketpatel32.github.io/veilspan/guide/#modes) to try each mode.
 
 ## Leaderboard
 
@@ -354,13 +356,13 @@ We timed the candidate with the CLI and models already installed. The subsequent
 
 [Presidio Analyzer 2.2.366](https://github.com/microsoft/presidio) used the default English recognizers with spaCy 3.8.21 and en_core_web_sm 3.8.0, both standalone and inside high recall. [scrubadub 2.0.1](https://github.com/LeapBeyond/scrubadub) used the default Scrubber. No raw examples or predictions are included in the reports.
 
-The comparison needs an installed **0.2.0** candidate wheel or release. The public 0.1.0 package alone cannot run the new modes. From the project root with [uv](https://docs.astral.sh/uv/), the official CLI on PATH (or `VEILSPAN_CLI` set), and the 0.2.0 wheel in `dist/`, run the following. On Windows replace `bin/python` with `Scripts/python.exe`.
+For a new comparison, install **0.2.0** from PyPI alongside the isolated 0.1.0 baseline. The release includes changes since the earlier studies, so expect differences. From the project root use [uv](https://docs.astral.sh/uv/) with the official CLI on PATH or `VEILSPAN_CLI` set. On Windows replace `bin/python` with `Scripts/python.exe`.
 
 ```sh
 uv venv .cache/v01 --python 3.12
 uv pip install --python .cache/v01/bin/python veilspan==0.1.0 psutil==7.1.3
 uv venv .cache/eval --python 3.12
-uv pip install --python .cache/eval/bin/python -r benchmarks/requirements.txt pytest dist/veilspan-0.2.0-py3-none-any.whl
+uv pip install --python .cache/eval/bin/python -r benchmarks/requirements.txt pytest veilspan==0.2.0
 .cache/eval/bin/python -m pytest benchmarks/test_metrics.py benchmarks/test_report.py benchmarks/test_expanded.py
 node --test benchmarks/leaderboard.test.cjs
 
