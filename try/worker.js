@@ -2,8 +2,8 @@
 import { loadPyodide } from "./vendor/pyodide-314.0.8/pyodide.mjs"
 
 const runtime = new URL("./vendor/pyodide-314.0.8/", import.meta.url).href
-const wheel = "./vendor/veilspan-0.2.0-py3-none-any.whl"
-const integrity = "sha256-rSlnafPLLXFf28IkxNXwgZX84eXMhdnc2HJxlIKU6pI="
+const wheel = "./vendor/veilspan-0.2.0-py3-none-any.whl?v=135027eb"
+const integrity = "sha256-E1An66cSHhBuQlQ+t0OHvJrhSMrxTdo0ZGh0Q01X8eA="
 
 async function asset(path, options) {
   const response = await fetch(new URL(path, import.meta.url), {

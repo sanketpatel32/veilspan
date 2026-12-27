@@ -2,7 +2,7 @@
 
 Mask personal data in Python before sharing a support ticket, log or AI prompt. Veilspan replaces detected values with placeholders like `[EMAIL_1]`. You can put the original details back into a trusted reply on your own machine.
 
-[Try the playground](https://sanketpatel32.github.io/veilspan/) · [Python guide](https://sanketpatel32.github.io/veilspan/guide/) · [Working examples](https://github.com/sanketpatel32/veilspan/tree/v0.2.0/examples) · [API reference](https://github.com/sanketpatel32/veilspan/blob/v0.2.0/index.md) · [Benchmarks](https://sanketpatel32.github.io/veilspan/benchmarks/)
+[Try the playground](https://sanketpatel32.github.io/veilspan/) · [Python guide](https://sanketpatel32.github.io/veilspan/guide/) · [Working examples](https://github.com/sanketpatel32/veilspan/tree/main/examples) · [API reference](https://github.com/sanketpatel32/veilspan/blob/v0.2.0/index.md) · [Benchmarks](https://sanketpatel32.github.io/veilspan/benchmarks/)
 
 ## Install and try it
 
@@ -38,7 +38,7 @@ Keep the result object private. It holds the original values and the mapping. A 
 | --- | --- |
 | Send a customer issue to an AI assistant | [Mask a ticket and restore the draft](https://sanketpatel32.github.io/veilspan/#support) |
 | Share an error report | [Inspect IP addresses and credentials in a log](https://sanketpatel32.github.io/veilspan/guide/#logs) |
-| Prepare a CSV export for review | [Batch messages without copying other columns](https://github.com/sanketpatel32/veilspan/blob/v0.2.0/examples/batch_csv.py) |
+| Prepare a CSV export for review | [Batch messages without copying other columns](https://github.com/sanketpatel32/veilspan/blob/main/examples/batch_csv.py) |
 | Write a JSON event | [Choose which fields leave your app](https://sanketpatel32.github.io/veilspan/guide/#json) |
 | Review intake or billing notes | [Use the healthcare and finance profiles](https://sanketpatel32.github.io/veilspan/guide/#healthcare) |
 | Process names in prose or meeting notes | [Set up a local model](https://sanketpatel32.github.io/veilspan/guide/#balanced) |
@@ -57,7 +57,7 @@ for result in results:
     assert result.restore(result.redacted_text) == result.original_text
 ```
 
-Each ticket starts its own mapping. Both messages contain `[EMAIL_1]` after masking, but each restores a different address. Keep each result with its own record. The client preserves input order and reuses exact duplicates during that batch. Process large files in chunks as in the [CSV example](https://github.com/sanketpatel32/veilspan/blob/v0.2.0/examples/batch_csv.py).
+Each ticket starts its own mapping. Both messages contain `[EMAIL_1]` after masking, but each restores a different address. Keep each result with its own record. The client preserves input order and reuses exact duplicates during that batch. Process large files in chunks as in the [CSV example](https://github.com/sanketpatel32/veilspan/blob/main/examples/batch_csv.py).
 
 ### Count matches in a log
 
@@ -137,24 +137,28 @@ This adds a local English model and can mask unrelated words. To skip Desert Ant
 
 ## How fast is redaction?
 
-We measured the time to return masked text for 120 short messages from six datasets, with 431 labeled values. Structured was fastest. Balanced had the best exact F1 and High Recall found the most exact matches.
+We timed all six tools through the return of masked text on the same 120 short English messages. **Structured** was fastest. **Balanced** matched 270 of 431 labeled values exactly, 51 more than Structured. **High Recall** matched 310.
 
 | Tool | Messages/s | Median | P95 | Recall | Exact F1 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Veilspan Structured (0.2 preview) | **7,533.5** | **0.107 ms** | **0.344 ms** | 50.81% | 59.35% |
-| scrubadub 2.0.1 | 3,068.1 | 0.189 ms | 1.441 ms | 10.90% | 18.91% |
-| Microsoft Presidio + spaCy small | 114.4 | 8.122 ms | 20.648 ms | 48.49% | 38.60% |
-| Veilspan Balanced (0.2 preview) | 70.5 | 12.337 ms | 23.294 ms | 62.65% | **59.73%** |
-| Veilspan 0.1.0 | 60.8 | 13.867 ms | 30.478 ms | 31.55% | 34.92% |
-| Veilspan High Recall (0.2 preview) | 52.2 | 18.283 ms | 37.298 ms | **71.93%** | 53.73% |
+| Veilspan Structured 0.2.0 | **5,960** | **0.133 ms** | **0.412 ms** | 50.81% | 59.35% |
+| scrubadub 2.0.1 | 2,881.8 | 0.203 ms | 1.368 ms | 10.90% | 18.91% |
+| Microsoft Presidio 2.2.366 + spaCy small | 101.1 | 8.631 ms | 20.588 ms | 48.49% | 38.60% |
+| Veilspan 0.1.0 | 73.8 | 12.458 ms | 21.703 ms | 31.55% | 34.92% |
+| Veilspan Balanced 0.2.0 | 73.4 | 12.097 ms | 22.198 ms | 62.65% | **59.73%** |
+| Veilspan High Recall 0.2.0 | 49.8 | 18.260 ms | 39.205 ms | **71.93%** | 53.73% |
 
-These are three warm passes on one Windows PC. Messages averaged 275 characters. P95 is the time within which 95% of calls finished. Recall counts matches with both boundaries correct. Exact F1 balances recall with precision. The 0.2 rows identify the builds we measured before release. Startup, browser performance and restoration are excluded.
+Structured uses Python rules. Balanced also runs the local Desert Ant model on each message to find names and other details in context. High Recall adds Presidio. Keep a client open across requests and use `redact_many` to process exact duplicates only once per batch.
 
-[Sort the speed results](https://sanketpatel32.github.io/veilspan/benchmarks/?sample=short) · [Check the method and download data](https://github.com/sanketpatel32/veilspan/tree/v0.2.0/benchmarks#short-message-speed)
+For CSV files, the [Balanced example](https://github.com/sanketpatel32/veilspan/blob/main/examples/batch_csv.py) reuses a single client. A file of 120 distinct messages took 1.82 seconds with reuse and 9.06 seconds when starting a client per row. Both include startup and shutdown. On a separate batch of 431 standalone fields the example avoided 146 model calls and processed 1.67× as many fields per second as ordinary Balanced. It skips the model only if one rule covers the entire field. [Batch timings and memory](https://github.com/sanketpatel32/veilspan/tree/main/benchmarks#balanced-batches)
+
+We used the [0.2.0 PyPI wheel](https://pypi.org/project/veilspan/0.2.0/) and three warm passes on one Windows PC. P95 is the time within which 95% of calls finished. Recall counts exact boundaries. F1 balances precision and recall. Setup, downloads and restoration are excluded.
+
+[Compare all metrics](https://sanketpatel32.github.io/veilspan/benchmarks/) · [Short messages](https://sanketpatel32.github.io/veilspan/benchmarks/?sample=short) · [Method and downloads](https://github.com/sanketpatel32/veilspan/tree/main/benchmarks#short-message-speed)
 
 ## What can it miss?
 
-Even the best-scoring mode can leave identifying text visible. In the [earlier retest on 15,752 development documents](https://sanketpatel32.github.io/veilspan/benchmarks/?sample=retest), High Recall left 14.92% of labeled characters visible and masked 7.51% of other characters. That study predates [later age improvements](https://github.com/sanketpatel32/veilspan/blob/v0.2.0/benchmarks/age-review.md). Test representative examples from your own workflow. Reversible masking does not guarantee anonymity or compliance.
+In the [full release comparison](https://sanketpatel32.github.io/veilspan/benchmarks/), we timed and scored all six configurations on 15,752 English documents with 81,100 labeled values. Balanced scored 59.74% exact F1. High Recall still left 14.92% of sensitive characters visible and masked 7.51% of other characters. These records informed development. Review your own examples before sharing anything. Reversible masking does not guarantee anonymity or compliance.
 
 ## Upgrading and getting help
 
@@ -170,4 +174,4 @@ The default model integration is powered by [Desert Ant Labs](https://desertant.
 
 ## Development
 
-From a checkout, run `uv run python -m pytest` for offline tests. Set `VEILSPAN_LIVE=1` for CLI tests. Install the English dependencies and model and set `VEILSPAN_HIGH_RECALL=1` for the additional integration tests. The [benchmark suite](https://github.com/sanketpatel32/veilspan/tree/v0.2.0/benchmarks) uses a separate environment.
+From a checkout, run `uv run python -m pytest` for offline tests. Set `VEILSPAN_LIVE=1` for CLI tests. Install the English dependencies and model and set `VEILSPAN_HIGH_RECALL=1` for the additional integration tests. The [benchmark suite](https://github.com/sanketpatel32/veilspan/tree/main/benchmarks) uses a separate environment.

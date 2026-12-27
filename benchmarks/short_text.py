@@ -9,10 +9,8 @@ import subprocess
 import sys
 from contextlib import ExitStack
 from datetime import datetime, timezone
-from importlib.metadata import version
 from pathlib import Path
 from time import perf_counter_ns
-from zipfile import ZipFile
 
 HERE = Path(__file__).resolve().parent
 PER_SOURCE = 20
@@ -83,50 +81,6 @@ def inputs():
     return [row for batch in zip(*groups, strict=True) for row in batch], sources
 
 
-def tools(system, stack, versions):
-    """Return the native masking call and a separate, untimed span check."""
-    from worker import load_detector, presidio_engine
-
-    if system == "scrubadub":
-        import scrubadub
-
-        versions["scrubadub"] = version("scrubadub")
-        scrubber = scrubadub.Scrubber()
-        return scrubber.clean, lambda t: [
-            (f.beg, f.end) for f in scrubber.iter_filth(t)
-        ]
-
-    if system == "presidio":
-        from presidio_anonymizer import AnonymizerEngine
-
-        for dist in (
-            "presidio-analyzer",
-            "presidio-anonymizer",
-            "spacy",
-            "en-core-web-sm",
-        ):
-            versions[dist] = version(dist)
-        analyzer, anonymizer = presidio_engine(), AnonymizerEngine()
-
-        def analyze(text):
-            return analyzer.analyze(text=text, language="en")
-
-        def redact(text):
-            return anonymizer.anonymize(text=text, analyzer_results=analyze(text)).text
-
-        return redact, lambda t: [(i.start, i.end) for i in analyze(t)]
-
-    detect = load_detector(system, stack, versions)
-
-    def verify(text):
-        result = detect(text)
-        if result.restore(result.redacted_text) != text:
-            raise ValueError("Restoration mismatch")
-        return [item.span for item in result]
-
-    return lambda t: detect(t).redacted_text, verify
-
-
 def measure(redact, texts):
     for text in texts[:WARMUP]:
         redact(text)
@@ -148,42 +102,25 @@ def measure(redact, texts):
 
 
 def worker(system):
+    from worker import load_redactor
+
     texts = json.load(sys.stdin.buffer)
     versions = {"python": platform.python_version()}
     with ExitStack() as stack:
-        redact, detect = tools(system, stack, versions)
-        passes, changed = measure(redact, texts)
-        spans = [detect(text) for text in texts]
+        redact, offsets = load_redactor(system, stack, versions)
+        passes, changed = measure(lambda text: redact(text)[0], texts)
+        spans = [offsets(text, redact(text)[1]) for text in texts]
     json.dump(
         {"passes": passes, "changed": changed, "spans": spans, "versions": versions},
         sys.stdout,
     )
 
 
-def preview_digest():
-    """Refuse stale environments even when the preview version is unchanged."""
-    import veilspan
-
-    wheel = HERE.parent / "try/vendor/veilspan-0.2.0-py3-none-any.whl"
-    base = Path(veilspan.__file__).resolve().parent.parent
-    with ZipFile(wheel) as archive:
-        for file in archive.namelist():
-            if (
-                file.startswith("veilspan/")
-                and file.endswith(".py")
-                and archive.read(file) != (base / file).read_bytes()
-            ):
-                raise ValueError(
-                    "Install the preview wheel from try/vendor before timing"
-                )
-    return hashlib.sha256(wheel.read_bytes()).hexdigest()
-
-
 def compare(baseline):
-    from compare import SYSTEMS
+    from compare import SYSTEMS, release_digest
     from metrics import score, timing
 
-    wheel_sha256 = preview_digest()
+    wheel_sha256 = release_digest()
     rows, sources = inputs()
     texts = [text for text, _ in rows]
     characters = sum(map(len, texts))
@@ -201,18 +138,20 @@ def compare(baseline):
         stats, _ = score(rows, data["spans"])
         results[system] = {
             "versions": data["versions"],
+            **stats,
             **timing(data["passes"], characters),
             "changed_documents": data["changed"],
-            **{
-                k: stats[k] for k in ("exact", "predicted", "precision", "recall", "f1")
-            },
+            "unlabeled_changed": sum(
+                not gold and bool(matches)
+                for (_, gold), matches in zip(rows, data["spans"], strict=True)
+            ),
         }
     return {
         "measured_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "platform": platform.system() + " " + platform.machine(),
         "processor": platform.processor(),
         "scope": "single document to masked string, warm Python clients",
-        "preview_wheel_sha256": wheel_sha256,
+        "release_wheel_sha256": wheel_sha256,
         "sources": sources,
         "documents_per_source": PER_SOURCE,
         "documents": len(rows),
@@ -251,6 +190,13 @@ def write_report(report, path):
             "precision",
             "recall",
             "f1",
+            "full_recall",
+            "fully_covered",
+            "partial",
+            "missed",
+            "leak_rate",
+            "exposed_rate",
+            "extra_rate",
         ]
         writer = csv.DictWriter(
             stream, fields, extrasaction="ignore", lineterminator="\n"

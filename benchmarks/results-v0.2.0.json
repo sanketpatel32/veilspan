@@ -1,5 +1,7 @@
 {
-  "started_utc": "2026-12-26T13:06:11+00:00",
+  "release_wheel_sha256": "135027eba7121e106e42543eb74387bc9ae148caf14dda34646874434d57f1e0",
+  "scope": "single document to masked string, warm Python clients",
+  "started_utc": "2026-12-27T13:45:32+00:00",
   "system": "Windows",
   "arch": "AMD64",
   "cpu": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
@@ -48,19 +50,19 @@
         "cli": "1.4.0"
       },
       "first_ms_by_run": [
-        76.7338,
-        78.5173,
-        83.0971
+        97.1731,
+        84.1276,
+        71.7614
       ],
       "resident_mib_by_run": [
-        80.9453125,
-        81.16015625,
-        80.83984375
+        82.3125,
+        82.27734375,
+        82.43359375
       ],
       "round_trip_checked": true,
       "clean_changed": 24,
-      "first_ms": 78.5173,
-      "resident_mib": 80.9453125
+      "first_ms": 84.1276,
+      "resident_mib": 82.3125
     },
     "balanced": {
       "versions": {
@@ -69,41 +71,42 @@
         "cli": "1.4.0"
       },
       "first_ms_by_run": [
-        110.8725,
-        91.5681,
-        90.3588
+        127.7333,
+        149.28,
+        141.7531
       ],
       "resident_mib_by_run": [
-        81.41796875,
-        81.30859375,
-        81.4296875
+        83.296875,
+        83.48046875,
+        83.46875
       ],
       "round_trip_checked": true,
       "clean_changed": 24,
-      "first_ms": 91.5681,
-      "resident_mib": 81.41796875
+      "first_ms": 141.7531,
+      "resident_mib": 83.46875
     },
     "presidio": {
       "versions": {
         "python": "3.12.10",
         "presidio-analyzer": "2.2.366",
         "spacy": "3.8.21",
-        "en-core-web-sm": "3.8.0"
+        "en-core-web-sm": "3.8.0",
+        "presidio-anonymizer": "2.2.366"
       },
       "first_ms_by_run": [
-        1631.9866,
-        1428.3186,
-        1320.6223
+        1573.8576,
+        1278.3399,
+        1307.6757
       ],
       "resident_mib_by_run": [
-        147.41796875,
-        148.61328125,
-        149.0
+        151.30859375,
+        151.51171875,
+        152.0390625
       ],
       "round_trip_checked": false,
       "clean_changed": 48,
-      "first_ms": 1428.3186,
-      "resident_mib": 148.61328125
+      "first_ms": 1307.6757,
+      "resident_mib": 151.51171875
     },
     "high_recall": {
       "versions": {
@@ -115,19 +118,19 @@
         "cli": "1.4.0"
       },
       "first_ms_by_run": [
-        1687.704,
-        1501.5567,
-        1601.7833
+        1380.2133,
+        1379.8456,
+        1919.1184
       ],
       "resident_mib_by_run": [
-        204.515625,
-        204.92578125,
-        204.1015625
+        203.4296875,
+        203.2578125,
+        203.921875
       ],
       "round_trip_checked": true,
       "clean_changed": 58,
-      "first_ms": 1601.7833,
-      "resident_mib": 204.515625
+      "first_ms": 1380.2133,
+      "resident_mib": 203.4296875
     },
     "scrubadub": {
       "versions": {
@@ -135,19 +138,19 @@
         "scrubadub": "2.0.1"
       },
       "first_ms_by_run": [
-        2769.9891,
-        1659.6737,
-        1444.0144
+        2654.9429,
+        1423.3399,
+        1346.7234
       ],
       "resident_mib_by_run": [
-        150.078125,
-        150.20703125,
-        150.0546875
+        150.0859375,
+        150.34765625,
+        150.0078125
       ],
       "round_trip_checked": false,
       "clean_changed": 0,
-      "first_ms": 1659.6737,
-      "resident_mib": 150.078125
+      "first_ms": 1423.3399,
+      "resident_mib": 150.0859375
     },
     "structured": {
       "versions": {
@@ -155,19 +158,19 @@
         "veilspan": "0.2.0"
       },
       "first_ms_by_run": [
-        32.2099,
-        29.7928,
-        28.0697
+        57.6231,
+        54.3042,
+        60.9433
       ],
       "resident_mib_by_run": [
-        26.3046875,
-        26.16796875,
-        26.1875
+        28.05859375,
+        27.95703125,
+        28.1953125
       ],
       "round_trip_checked": true,
       "clean_changed": 0,
-      "first_ms": 29.7928,
-      "resident_mib": 26.1875
+      "first_ms": 57.6231,
+      "resident_mib": 28.05859375
     }
   },
   "sets": {
@@ -409,43 +412,44 @@
               "partial": 0
             }
           },
-          "median_ms": 11.66625,
-          "p95_ms": 21.2671,
-          "p99_ms": 27.9125,
-          "docs_s": 77.3289480190017,
-          "chars_s": 17132.228433609827,
+          "unlabeled_changed": 0,
+          "median_ms": 12.38365,
+          "p95_ms": 21.9566,
+          "p99_ms": 28.9436,
+          "docs_s": 72.68756364341354,
+          "chars_s": 16103.92972519827,
           "docs_s_by_run": [
-            78.7388579791628,
-            77.3289480190017,
-            69.10471892768162
+            72.68756364341354,
+            66.87638476750163,
+            83.95951317789059
           ]
         },
         "balanced": {
           "gold": 2178,
-          "predicted": 1870,
-          "exact": 1522,
-          "raw_predicted": 1870,
-          "raw_exact": 1522,
-          "extra_chars": 1401,
+          "predicted": 1889,
+          "exact": 1523,
+          "raw_predicted": 1889,
+          "raw_exact": 1523,
+          "extra_chars": 1513,
           "other_chars": 81851,
           "sensitive_chars": 28924,
-          "exposed_chars": 7616,
+          "exposed_chars": 7242,
           "positive_docs": 500,
-          "leak_docs": 354,
+          "leak_docs": 340,
           "direct_gold": 1678,
-          "direct_covered": 1257,
-          "partial": 125,
-          "fully_covered": 1559,
-          "precision": 0.813903743315508,
-          "recall": 0.6988062442607897,
-          "f1": 0.7519762845849802,
-          "raw_f1": 0.7519762845849802,
-          "full_recall": 0.7157943067033976,
-          "missed": 494,
-          "direct_recall": 0.7491060786650775,
-          "leak_rate": 0.708,
-          "exposed_rate": 0.2633107454017425,
-          "extra_rate": 0.01711646772794468,
+          "direct_covered": 1269,
+          "partial": 122,
+          "fully_covered": 1587,
+          "precision": 0.8062466913710958,
+          "recall": 0.699265381083563,
+          "f1": 0.7489550036882223,
+          "raw_f1": 0.7489550036882223,
+          "full_recall": 0.7286501377410468,
+          "missed": 469,
+          "direct_recall": 0.7562574493444577,
+          "leak_rate": 0.68,
+          "exposed_rate": 0.25038030701147834,
+          "extra_rate": 0.018484807760442756,
           "by_type": {
             "account_number": {
               "gold": 13,
@@ -459,7 +463,7 @@
             },
             "api_key": {
               "gold": 3,
-              "covered": 0,
+              "covered": 2,
               "partial": 0
             },
             "bank_routing_number": {
@@ -514,7 +518,7 @@
             },
             "date": {
               "gold": 112,
-              "covered": 70,
+              "covered": 71,
               "partial": 15
             },
             "date_of_birth": {
@@ -529,7 +533,7 @@
             },
             "device_identifier": {
               "gold": 26,
-              "covered": 4,
+              "covered": 5,
               "partial": 0
             },
             "email": {
@@ -544,7 +548,7 @@
             },
             "first_name": {
               "gold": 127,
-              "covered": 114,
+              "covered": 116,
               "partial": 0
             },
             "health_plan_beneficiary_number": {
@@ -564,7 +568,7 @@
             },
             "last_name": {
               "gold": 111,
-              "covered": 99,
+              "covered": 100,
               "partial": 0
             },
             "license_plate": {
@@ -579,8 +583,8 @@
             },
             "name": {
               "gold": 108,
-              "covered": 3,
-              "partial": 49
+              "covered": 12,
+              "partial": 45
             },
             "national_id": {
               "gold": 7,
@@ -589,7 +593,7 @@
             },
             "password": {
               "gold": 6,
-              "covered": 0,
+              "covered": 5,
               "partial": 0
             },
             "phone_number": {
@@ -635,7 +639,7 @@
             "unique_identifier": {
               "gold": 15,
               "covered": 1,
-              "partial": 0
+              "partial": 1
             },
             "url": {
               "gold": 1,
@@ -644,7 +648,7 @@
             },
             "user_name": {
               "gold": 29,
-              "covered": 1,
+              "covered": 8,
               "partial": 0
             },
             "vehicle_identifier": {
@@ -653,19 +657,20 @@
               "partial": 0
             }
           },
-          "median_ms": 13.35505,
-          "p95_ms": 30.156,
-          "p99_ms": 40.6371,
-          "docs_s": 74.1707894870857,
-          "chars_s": 16432.538410863835,
+          "unlabeled_changed": 0,
+          "median_ms": 12.6237,
+          "p95_ms": 22.0753,
+          "p99_ms": 32.4078,
+          "docs_s": 71.73052105696071,
+          "chars_s": 15891.896940169645,
           "docs_s_by_run": [
-            48.26998118735407,
-            76.60991679825952,
-            74.1707894870857
+            61.84575769458014,
+            71.73052105696071,
+            80.0024730364465
           ],
           "coverage_delta_ci": [
-            0.3091299720244281,
-            0.3465678190572505
+            0.3215405374368397,
+            0.3595626463651091
           ]
         },
         "presidio": {
@@ -901,15 +906,16 @@
               "partial": 0
             }
           },
-          "median_ms": 10.110800000000001,
-          "p95_ms": 24.3548,
-          "p99_ms": 38.3697,
-          "docs_s": 97.31649189695203,
-          "chars_s": 21560.468779769722,
+          "unlabeled_changed": 0,
+          "median_ms": 12.461,
+          "p95_ms": 37.4163,
+          "p99_ms": 67.4329,
+          "docs_s": 60.74455081895196,
+          "chars_s": 13457.955233938806,
           "docs_s_by_run": [
-            60.35890005562073,
-            97.31649189695203,
-            110.75850034939876
+            60.74455081895196,
+            43.76189809425861,
+            115.360446483689
           ],
           "coverage_delta_ci": [
             0.2344409936987764,
@@ -918,30 +924,30 @@
         },
         "high_recall": {
           "gold": 2178,
-          "predicted": 2761,
-          "exact": 1579,
-          "raw_predicted": 2761,
-          "raw_exact": 1579,
-          "extra_chars": 7310,
+          "predicted": 2783,
+          "exact": 1592,
+          "raw_predicted": 2783,
+          "raw_exact": 1592,
+          "extra_chars": 7404,
           "other_chars": 81851,
           "sensitive_chars": 28924,
-          "exposed_chars": 2592,
+          "exposed_chars": 2380,
           "positive_docs": 500,
-          "leak_docs": 218,
+          "leak_docs": 207,
           "direct_gold": 1678,
-          "direct_covered": 1479,
-          "partial": 193,
-          "fully_covered": 1877,
-          "precision": 0.5718942412169504,
-          "recall": 0.7249770431588614,
-          "f1": 0.6394006883984612,
-          "raw_f1": 0.6394006883984612,
-          "full_recall": 0.8617998163452709,
-          "missed": 108,
-          "direct_recall": 0.8814064362336115,
-          "leak_rate": 0.436,
-          "exposed_rate": 0.08961416125017287,
-          "extra_rate": 0.0893086217639369,
+          "direct_covered": 1481,
+          "partial": 191,
+          "fully_covered": 1893,
+          "precision": 0.5720445562342795,
+          "recall": 0.7309458218549127,
+          "f1": 0.6418060874823625,
+          "raw_f1": 0.6418060874823625,
+          "full_recall": 0.8691460055096418,
+          "missed": 94,
+          "direct_recall": 0.8825983313468415,
+          "leak_rate": 0.414,
+          "exposed_rate": 0.08228460793804453,
+          "extra_rate": 0.0904570500054978,
           "by_type": {
             "account_number": {
               "gold": 13,
@@ -955,8 +961,8 @@
             },
             "api_key": {
               "gold": 3,
-              "covered": 0,
-              "partial": 2
+              "covered": 2,
+              "partial": 1
             },
             "bank_routing_number": {
               "gold": 22,
@@ -1075,8 +1081,8 @@
             },
             "name": {
               "gold": 108,
-              "covered": 73,
-              "partial": 28
+              "covered": 75,
+              "partial": 26
             },
             "national_id": {
               "gold": 7,
@@ -1085,7 +1091,7 @@
             },
             "password": {
               "gold": 6,
-              "covered": 0,
+              "covered": 5,
               "partial": 0
             },
             "phone_number": {
@@ -1131,7 +1137,7 @@
             "unique_identifier": {
               "gold": 15,
               "covered": 5,
-              "partial": 0
+              "partial": 1
             },
             "url": {
               "gold": 1,
@@ -1140,7 +1146,7 @@
             },
             "user_name": {
               "gold": 29,
-              "covered": 4,
+              "covered": 11,
               "partial": 0
             },
             "vehicle_identifier": {
@@ -1149,19 +1155,20 @@
               "partial": 0
             }
           },
-          "median_ms": 18.8304,
-          "p95_ms": 35.298,
-          "p99_ms": 45.2282,
-          "docs_s": 47.6231336839177,
-          "chars_s": 10550.905267671966,
+          "unlabeled_changed": 0,
+          "median_ms": 16.9603,
+          "p95_ms": 33.2505,
+          "p99_ms": 44.1117,
+          "docs_s": 51.57034059342651,
+          "chars_s": 11425.408958473643,
           "docs_s_by_run": [
-            47.6231336839177,
-            48.79792842253494,
-            44.41472566320868
+            51.57034059342651,
+            53.80290210701849,
+            51.33720586989612
           ],
           "coverage_delta_ci": [
-            0.4520662991159671,
-            0.4966171744622537
+            0.45953175397619844,
+            0.5034757618341181
           ]
         },
         "scrubadub": {
@@ -1397,15 +1404,16 @@
               "partial": 0
             }
           },
-          "median_ms": 0.2222,
-          "p95_ms": 0.5993,
-          "p99_ms": 1.2134,
-          "docs_s": 3518.0868362337615,
-          "chars_s": 779432.1385675898,
+          "unlabeled_changed": 0,
+          "median_ms": 0.2248,
+          "p95_ms": 0.6297,
+          "p99_ms": 1.1912,
+          "docs_s": 3736.0579656865493,
+          "chars_s": 827723.642297855,
           "docs_s_by_run": [
-            3518.0868362337615,
-            3219.7719757486775,
-            3770.431970850036
+            3068.5257022781348,
+            3736.0579656865493,
+            3889.9184206308823
           ],
           "coverage_delta_ci": [
             -0.27920120938501486,
@@ -1414,30 +1422,30 @@
         },
         "structured": {
           "gold": 2178,
-          "predicted": 1215,
-          "exact": 1062,
-          "raw_predicted": 1215,
-          "raw_exact": 1062,
-          "extra_chars": 1035,
+          "predicted": 1310,
+          "exact": 1128,
+          "raw_predicted": 1310,
+          "raw_exact": 1128,
+          "extra_chars": 1150,
           "other_chars": 81851,
           "sensitive_chars": 28924,
-          "exposed_chars": 13931,
+          "exposed_chars": 12665,
           "positive_docs": 500,
-          "leak_docs": 462,
+          "leak_docs": 431,
           "direct_gold": 1678,
-          "direct_covered": 892,
-          "fully_covered": 1078,
-          "partial": 47,
-          "precision": 0.8740740740740741,
-          "recall": 0.48760330578512395,
-          "f1": 0.6259946949602122,
-          "raw_f1": 0.6259946949602122,
-          "full_recall": 0.494949494949495,
-          "missed": 1053,
-          "direct_recall": 0.531585220500596,
-          "leak_rate": 0.924,
-          "exposed_rate": 0.4816415433549993,
-          "extra_rate": 0.012644927978888469,
+          "direct_covered": 967,
+          "fully_covered": 1177,
+          "partial": 49,
+          "precision": 0.8610687022900764,
+          "recall": 0.5179063360881543,
+          "f1": 0.6467889908256881,
+          "raw_f1": 0.6467889908256881,
+          "full_recall": 0.5404040404040404,
+          "missed": 952,
+          "direct_recall": 0.5762812872467223,
+          "leak_rate": 0.862,
+          "exposed_rate": 0.4378716636703084,
+          "extra_rate": 0.014049919976542742,
           "by_type": {
             "account_number": {
               "gold": 13,
@@ -1451,7 +1459,7 @@
             },
             "api_key": {
               "gold": 3,
-              "covered": 0,
+              "covered": 2,
               "partial": 0
             },
             "bank_routing_number": {
@@ -1506,7 +1514,7 @@
             },
             "date": {
               "gold": 112,
-              "covered": 70,
+              "covered": 71,
               "partial": 15
             },
             "date_of_birth": {
@@ -1521,7 +1529,7 @@
             },
             "device_identifier": {
               "gold": 26,
-              "covered": 1,
+              "covered": 2,
               "partial": 0
             },
             "email": {
@@ -1536,7 +1544,7 @@
             },
             "first_name": {
               "gold": 127,
-              "covered": 0,
+              "covered": 31,
               "partial": 0
             },
             "health_plan_beneficiary_number": {
@@ -1551,12 +1559,12 @@
             },
             "ipv6": {
               "gold": 8,
-              "covered": 0,
+              "covered": 8,
               "partial": 0
             },
             "last_name": {
               "gold": 111,
-              "covered": 0,
+              "covered": 26,
               "partial": 0
             },
             "license_plate": {
@@ -1571,8 +1579,8 @@
             },
             "name": {
               "gold": 108,
-              "covered": 0,
-              "partial": 0
+              "covered": 9,
+              "partial": 1
             },
             "national_id": {
               "gold": 7,
@@ -1581,12 +1589,12 @@
             },
             "password": {
               "gold": 6,
-              "covered": 0,
+              "covered": 5,
               "partial": 0
             },
             "phone_number": {
               "gold": 83,
-              "covered": 39,
+              "covered": 48,
               "partial": 3
             },
             "postcode": {
@@ -1627,7 +1635,7 @@
             "unique_identifier": {
               "gold": 15,
               "covered": 0,
-              "partial": 0
+              "partial": 1
             },
             "url": {
               "gold": 1,
@@ -1636,7 +1644,7 @@
             },
             "user_name": {
               "gold": 29,
-              "covered": 0,
+              "covered": 7,
               "partial": 0
             },
             "vehicle_identifier": {
@@ -1645,19 +1653,20 @@
               "partial": 0
             }
           },
-          "median_ms": 0.1188,
-          "p95_ms": 0.2769,
-          "p99_ms": 0.3758,
-          "docs_s": 7564.079096062292,
-          "chars_s": 1675821.7237326007,
+          "unlabeled_changed": 0,
+          "median_ms": 0.1096,
+          "p95_ms": 0.2652,
+          "p99_ms": 0.3849,
+          "docs_s": 8080.102908190639,
+          "chars_s": 1790146.799309636,
           "docs_s_by_run": [
-            7564.079096062292,
-            7139.583134019971,
-            7685.438093027617
+            8080.102908190639,
+            8245.341794153393,
+            7534.988720121886
           ],
           "coverage_delta_ci": [
-            0.07465878335383701,
-            0.1394312131197358
+            0.11997927797316447,
+            0.18493690573087268
           ]
         }
       }
@@ -1895,43 +1904,44 @@
               "partial": 0
             }
           },
-          "median_ms": 12.01965,
-          "p95_ms": 20.5326,
-          "p99_ms": 27.5257,
-          "docs_s": 75.92469752056056,
-          "chars_s": 16408.390079958426,
+          "unlabeled_changed": 0,
+          "median_ms": 11.57095,
+          "p95_ms": 19.4591,
+          "p99_ms": 28.2879,
+          "docs_s": 81.77810928079073,
+          "chars_s": 17673.394309108808,
           "docs_s_by_run": [
-            75.92469752056056,
-            78.40375290539806,
-            71.84298847060847
+            74.42049873939118,
+            82.8976337326388,
+            81.77810928079073
           ]
         },
         "balanced": {
           "gold": 4242,
-          "predicted": 3737,
-          "exact": 2965,
-          "raw_predicted": 3737,
-          "raw_exact": 2965,
-          "extra_chars": 2726,
+          "predicted": 3733,
+          "exact": 2934,
+          "raw_predicted": 3733,
+          "raw_exact": 2934,
+          "extra_chars": 2873,
           "other_chars": 158994,
           "sensitive_chars": 57120,
-          "exposed_chars": 14473,
+          "exposed_chars": 13845,
           "positive_docs": 1000,
-          "leak_docs": 696,
+          "leak_docs": 674,
           "direct_gold": 3237,
-          "direct_covered": 2493,
-          "fully_covered": 3030,
-          "partial": 299,
-          "precision": 0.7934171795557934,
-          "recall": 0.6989627534181989,
-          "f1": 0.7432009023687178,
-          "raw_f1": 0.7432009023687178,
-          "full_recall": 0.7142857142857143,
-          "missed": 913,
-          "direct_recall": 0.7701575532900834,
-          "leak_rate": 0.696,
-          "exposed_rate": 0.25337885154061623,
-          "extra_rate": 0.01714530108054392,
+          "direct_covered": 2522,
+          "fully_covered": 3079,
+          "partial": 290,
+          "precision": 0.7859630324136083,
+          "recall": 0.6916548797736917,
+          "f1": 0.7357993730407524,
+          "raw_f1": 0.7357993730407524,
+          "full_recall": 0.7258368694012258,
+          "missed": 873,
+          "direct_recall": 0.7791164658634538,
+          "leak_rate": 0.674,
+          "exposed_rate": 0.2423844537815126,
+          "extra_rate": 0.018069864271607734,
           "by_type": {
             "account_number": {
               "gold": 31,
@@ -1945,7 +1955,7 @@
             },
             "api_key": {
               "gold": 14,
-              "covered": 0,
+              "covered": 4,
               "partial": 0
             },
             "bank_routing_number": {
@@ -1995,7 +2005,7 @@
             },
             "date": {
               "gold": 226,
-              "covered": 151,
+              "covered": 153,
               "partial": 23
             },
             "date_of_birth": {
@@ -2025,7 +2035,7 @@
             },
             "first_name": {
               "gold": 233,
-              "covered": 216,
+              "covered": 219,
               "partial": 0
             },
             "health_plan_beneficiary_number": {
@@ -2045,7 +2055,7 @@
             },
             "last_name": {
               "gold": 210,
-              "covered": 193,
+              "covered": 196,
               "partial": 0
             },
             "license_plate": {
@@ -2060,8 +2070,8 @@
             },
             "name": {
               "gold": 204,
-              "covered": 5,
-              "partial": 94
+              "covered": 28,
+              "partial": 85
             },
             "national_id": {
               "gold": 14,
@@ -2070,7 +2080,7 @@
             },
             "password": {
               "gold": 12,
-              "covered": 0,
+              "covered": 5,
               "partial": 0
             },
             "phone_number": {
@@ -2125,7 +2135,7 @@
             },
             "user_name": {
               "gold": 89,
-              "covered": 5,
+              "covered": 14,
               "partial": 2
             },
             "vehicle_identifier": {
@@ -2134,19 +2144,20 @@
               "partial": 0
             }
           },
-          "median_ms": 13.9688,
-          "p95_ms": 31.6005,
-          "p99_ms": 45.5819,
-          "docs_s": 71.92498845136423,
-          "chars_s": 15543.996954178128,
+          "unlabeled_changed": 0,
+          "median_ms": 13.753699999999998,
+          "p95_ms": 27.4382,
+          "p99_ms": 41.504,
+          "docs_s": 74.80035448785596,
+          "chars_s": 16165.403809788502,
           "docs_s_by_run": [
-            45.45268871221156,
-            71.92498845136423,
-            74.14999762979532
+            48.38203367240527,
+            74.80035448785596,
+            80.73410292632543
           ],
           "coverage_delta_ci": [
-            0.304135327277546,
-            0.32971892567666816
+            0.3155634659656767,
+            0.34194974449581694
           ]
         },
         "presidio": {
@@ -2377,15 +2388,16 @@
               "partial": 0
             }
           },
-          "median_ms": 10.336649999999999,
-          "p95_ms": 24.379,
-          "p99_ms": 34.7361,
-          "docs_s": 98.82247682449861,
-          "chars_s": 21356.920756449694,
+          "unlabeled_changed": 0,
+          "median_ms": 10.80735,
+          "p95_ms": 25.3151,
+          "p99_ms": 38.0532,
+          "docs_s": 83.47075053434844,
+          "chars_s": 18039.19778098018,
           "docs_s_by_run": [
-            58.30433003870335,
-            98.82247682449861,
-            114.8879846744943
+            61.88030318452562,
+            83.47075053434844,
+            105.85107594072683
           ],
           "coverage_delta_ci": [
             0.23165023714791028,
@@ -2394,30 +2406,30 @@
         },
         "high_recall": {
           "gold": 4242,
-          "predicted": 5379,
-          "exact": 3086,
-          "raw_predicted": 5379,
-          "raw_exact": 3086,
-          "extra_chars": 14272,
+          "predicted": 5386,
+          "exact": 3083,
+          "raw_predicted": 5386,
+          "raw_exact": 3083,
+          "extra_chars": 14356,
           "other_chars": 158994,
           "sensitive_chars": 57120,
-          "exposed_chars": 5682,
+          "exposed_chars": 5354,
           "positive_docs": 1000,
-          "leak_docs": 449,
+          "leak_docs": 433,
           "direct_gold": 3237,
-          "direct_covered": 2879,
-          "fully_covered": 3605,
-          "partial": 397,
-          "precision": 0.5737125859825246,
-          "recall": 0.7274870344177274,
-          "f1": 0.6415133561999792,
-          "raw_f1": 0.6415133561999792,
-          "full_recall": 0.8498349834983498,
-          "missed": 240,
-          "direct_recall": 0.8894037689218413,
-          "leak_rate": 0.449,
-          "exposed_rate": 0.09947478991596638,
-          "extra_rate": 0.08976439362491666,
+          "direct_covered": 2889,
+          "fully_covered": 3631,
+          "partial": 388,
+          "precision": 0.5724099517266988,
+          "recall": 0.7267798208392268,
+          "f1": 0.6404237640216036,
+          "raw_f1": 0.6404237640216036,
+          "full_recall": 0.855964167845356,
+          "missed": 223,
+          "direct_recall": 0.8924930491195552,
+          "leak_rate": 0.433,
+          "exposed_rate": 0.09373249299719888,
+          "extra_rate": 0.0902927154483817,
           "by_type": {
             "account_number": {
               "gold": 31,
@@ -2431,8 +2443,8 @@
             },
             "api_key": {
               "gold": 14,
-              "covered": 1,
-              "partial": 2
+              "covered": 5,
+              "partial": 0
             },
             "bank_routing_number": {
               "gold": 52,
@@ -2511,7 +2523,7 @@
             },
             "first_name": {
               "gold": 233,
-              "covered": 231,
+              "covered": 232,
               "partial": 0
             },
             "health_plan_beneficiary_number": {
@@ -2531,7 +2543,7 @@
             },
             "last_name": {
               "gold": 210,
-              "covered": 206,
+              "covered": 207,
               "partial": 0
             },
             "license_plate": {
@@ -2546,8 +2558,8 @@
             },
             "name": {
               "gold": 204,
-              "covered": 138,
-              "partial": 50
+              "covered": 146,
+              "partial": 44
             },
             "national_id": {
               "gold": 14,
@@ -2556,7 +2568,7 @@
             },
             "password": {
               "gold": 12,
-              "covered": 0,
+              "covered": 5,
               "partial": 0
             },
             "phone_number": {
@@ -2611,8 +2623,8 @@
             },
             "user_name": {
               "gold": 89,
-              "covered": 21,
-              "partial": 8
+              "covered": 28,
+              "partial": 7
             },
             "vehicle_identifier": {
               "gold": 19,
@@ -2620,19 +2632,20 @@
               "partial": 0
             }
           },
-          "median_ms": 19.69485,
-          "p95_ms": 39.0144,
-          "p99_ms": 57.2369,
-          "docs_s": 45.54172701761453,
-          "chars_s": 9842.204792684744,
+          "unlabeled_changed": 0,
+          "median_ms": 17.4101,
+          "p95_ms": 33.79,
+          "p99_ms": 47.175,
+          "docs_s": 54.39491996704081,
+          "chars_s": 11755.503733757057,
           "docs_s_by_run": [
-            40.433350580718134,
-            45.54172701761453,
-            51.96978773808094
+            45.42272951658946,
+            54.39491996704081,
+            57.556211712996436
           ],
           "coverage_delta_ci": [
-            0.43758725432526335,
-            0.46813232961459633
+            0.4436262764368079,
+            0.4741111349368567
           ]
         },
         "scrubadub": {
@@ -2863,15 +2876,16 @@
               "partial": 0
             }
           },
-          "median_ms": 0.2254,
-          "p95_ms": 0.535,
-          "p99_ms": 0.81,
-          "docs_s": 3840.14697010484,
-          "chars_s": 829909.5222972374,
+          "unlabeled_changed": 0,
+          "median_ms": 0.2467,
+          "p95_ms": 0.6872,
+          "p99_ms": 1.0891,
+          "docs_s": 4001.003451665678,
+          "chars_s": 864672.8599532762,
           "docs_s_by_run": [
-            3647.435925493097,
-            3840.14697010484,
-            4150.297202782691
+            2434.0292872139953,
+            4001.003451665678,
+            4264.5032557350105
           ],
           "coverage_delta_ci": [
             -0.2705463991770695,
@@ -2880,44 +2894,44 @@
         },
         "structured": {
           "gold": 4242,
-          "predicted": 2484,
-          "exact": 2121,
-          "raw_predicted": 2484,
-          "raw_exact": 2121,
-          "extra_chars": 2025,
+          "predicted": 2649,
+          "exact": 2223,
+          "raw_predicted": 2649,
+          "raw_exact": 2223,
+          "extra_chars": 2189,
           "other_chars": 158994,
           "sensitive_chars": 57120,
-          "exposed_chars": 26439,
+          "exposed_chars": 23997,
           "positive_docs": 1000,
-          "leak_docs": 917,
+          "leak_docs": 862,
           "direct_gold": 3237,
-          "direct_covered": 1768,
-          "fully_covered": 2135,
-          "partial": 126,
-          "precision": 0.8538647342995169,
-          "recall": 0.5,
-          "f1": 0.6306868867082962,
-          "raw_f1": 0.6306868867082962,
-          "full_recall": 0.5033003300330033,
-          "missed": 1981,
-          "direct_recall": 0.5461847389558233,
-          "leak_rate": 0.917,
-          "exposed_rate": 0.46286764705882355,
-          "extra_rate": 0.012736329672817842,
+          "direct_covered": 1931,
+          "fully_covered": 2329,
+          "partial": 133,
+          "precision": 0.8391845979614949,
+          "recall": 0.5240452616690241,
+          "f1": 0.6451893774488463,
+          "raw_f1": 0.6451893774488463,
+          "full_recall": 0.549033474776049,
+          "missed": 1780,
+          "direct_recall": 0.5965400061785604,
+          "leak_rate": 0.862,
+          "exposed_rate": 0.4201155462184874,
+          "extra_rate": 0.013767815137678151,
           "by_type": {
             "account_number": {
               "gold": 31,
-              "covered": 0,
+              "covered": 1,
               "partial": 0
             },
             "address": {
               "gold": 109,
               "covered": 46,
-              "partial": 12
+              "partial": 13
             },
             "api_key": {
               "gold": 14,
-              "covered": 0,
+              "covered": 4,
               "partial": 0
             },
             "bank_routing_number": {
@@ -2943,7 +2957,7 @@
             "company_name": {
               "gold": 23,
               "covered": 0,
-              "partial": 0
+              "partial": 1
             },
             "coordinate": {
               "gold": 16,
@@ -2967,7 +2981,7 @@
             },
             "date": {
               "gold": 226,
-              "covered": 151,
+              "covered": 153,
               "partial": 23
             },
             "date_of_birth": {
@@ -2997,7 +3011,7 @@
             },
             "first_name": {
               "gold": 233,
-              "covered": 0,
+              "covered": 62,
               "partial": 0
             },
             "health_plan_beneficiary_number": {
@@ -3012,12 +3026,12 @@
             },
             "ipv6": {
               "gold": 11,
-              "covered": 0,
+              "covered": 11,
               "partial": 0
             },
             "last_name": {
               "gold": 210,
-              "covered": 0,
+              "covered": 56,
               "partial": 0
             },
             "license_plate": {
@@ -3032,8 +3046,8 @@
             },
             "name": {
               "gold": 204,
-              "covered": 0,
-              "partial": 0
+              "covered": 23,
+              "partial": 5
             },
             "national_id": {
               "gold": 14,
@@ -3042,12 +3056,12 @@
             },
             "password": {
               "gold": 12,
-              "covered": 0,
+              "covered": 5,
               "partial": 0
             },
             "phone_number": {
               "gold": 187,
-              "covered": 99,
+              "covered": 120,
               "partial": 6
             },
             "postcode": {
@@ -3097,7 +3111,7 @@
             },
             "user_name": {
               "gold": 89,
-              "covered": 0,
+              "covered": 9,
               "partial": 0
             },
             "vehicle_identifier": {
@@ -3106,19 +3120,20 @@
               "partial": 0
             }
           },
-          "median_ms": 0.1127,
-          "p95_ms": 0.2605,
-          "p99_ms": 0.3942,
-          "docs_s": 7864.448367930352,
-          "chars_s": 1699617.3945869002,
+          "unlabeled_changed": 0,
+          "median_ms": 0.1083,
+          "p95_ms": 0.2477,
+          "p99_ms": 0.3713,
+          "docs_s": 8295.120478329827,
+          "chars_s": 1792691.6670537724,
           "docs_s_by_run": [
-            7369.207618581604,
-            7864.448367930352,
-            7910.904232175546
+            8295.120478329827,
+            8583.963610861461,
+            7475.148867589698
           ],
           "coverage_delta_ci": [
-            0.08358517738870075,
-            0.128230802890839
+            0.12967626491315867,
+            0.1727752413973684
           ]
         }
       }
@@ -3426,43 +3441,44 @@
               "partial": 0
             }
           },
-          "median_ms": 20.904600000000002,
-          "p95_ms": 49.7844,
-          "p99_ms": 62.9164,
-          "docs_s": 40.68791646269475,
-          "chars_s": 34750.898444124185,
+          "unlabeled_changed": 0,
+          "median_ms": 20.732,
+          "p95_ms": 51.4215,
+          "p99_ms": 74.3481,
+          "docs_s": 38.639764076110566,
+          "chars_s": 33001.604261180815,
           "docs_s_by_run": [
-            40.68791646269475,
-            40.18840194227653,
-            42.21788019767965
+            43.44631913573662,
+            38.639764076110566,
+            36.58981892386503
           ]
         },
         "balanced": {
           "gold": 4086,
-          "predicted": 2699,
-          "exact": 2306,
-          "raw_predicted": 2699,
-          "raw_exact": 2306,
-          "extra_chars": 1138,
+          "predicted": 2777,
+          "exact": 2361,
+          "raw_predicted": 2777,
+          "raw_exact": 2361,
+          "extra_chars": 1234,
           "other_chars": 370948,
           "sensitive_chars": 56094,
-          "exposed_chars": 19907,
+          "exposed_chars": 18779,
           "positive_docs": 500,
-          "leak_docs": 454,
+          "leak_docs": 450,
           "direct_gold": 1547,
-          "direct_covered": 1414,
-          "fully_covered": 2421,
-          "partial": 173,
-          "precision": 0.8543905150055576,
-          "recall": 0.5643661282427802,
-          "f1": 0.679734708916728,
-          "raw_f1": 0.679734708916728,
-          "full_recall": 0.5925110132158591,
-          "missed": 1492,
-          "direct_recall": 0.9140271493212669,
-          "leak_rate": 0.908,
-          "exposed_rate": 0.3548864406175348,
-          "extra_rate": 0.0030678154350475,
+          "direct_covered": 1418,
+          "fully_covered": 2500,
+          "partial": 175,
+          "precision": 0.8501980554555275,
+          "recall": 0.577826725403818,
+          "f1": 0.6880373014716596,
+          "raw_f1": 0.6880373014716596,
+          "full_recall": 0.6118453255017132,
+          "missed": 1411,
+          "direct_recall": 0.9166127989657401,
+          "leak_rate": 0.9,
+          "exposed_rate": 0.33477733803971904,
+          "extra_rate": 0.0033266118162114367,
           "by_type": {
             "account_number": {
               "gold": 96,
@@ -3471,13 +3487,13 @@
             },
             "age": {
               "gold": 55,
-              "covered": 0,
+              "covered": 49,
               "partial": 0
             },
             "api_key": {
               "gold": 9,
-              "covered": 0,
-              "partial": 1
+              "covered": 3,
+              "partial": 0
             },
             "bank_routing_number": {
               "gold": 61,
@@ -3506,7 +3522,7 @@
             },
             "company_name": {
               "gold": 253,
-              "covered": 103,
+              "covered": 104,
               "partial": 49
             },
             "coordinate": {
@@ -3586,7 +3602,7 @@
             },
             "first_name": {
               "gold": 410,
-              "covered": 390,
+              "covered": 392,
               "partial": 0
             },
             "gender": {
@@ -3602,7 +3618,7 @@
             "http_cookie": {
               "gold": 25,
               "covered": 3,
-              "partial": 9
+              "partial": 13
             },
             "ipv4": {
               "gold": 17,
@@ -3611,8 +3627,8 @@
             },
             "ipv6": {
               "gold": 12,
-              "covered": 10,
-              "partial": 2
+              "covered": 11,
+              "partial": 1
             },
             "language": {
               "gold": 31,
@@ -3621,7 +3637,7 @@
             },
             "last_name": {
               "gold": 249,
-              "covered": 232,
+              "covered": 234,
               "partial": 0
             },
             "license_plate": {
@@ -3641,12 +3657,12 @@
             },
             "occupation": {
               "gold": 220,
-              "covered": 1,
+              "covered": 2,
               "partial": 1
             },
             "password": {
               "gold": 37,
-              "covered": 1,
+              "covered": 10,
               "partial": 0
             },
             "phone_number": {
@@ -3726,7 +3742,7 @@
             },
             "user_name": {
               "gold": 72,
-              "covered": 29,
+              "covered": 40,
               "partial": 3
             },
             "vehicle_identifier": {
@@ -3735,19 +3751,20 @@
               "partial": 0
             }
           },
-          "median_ms": 23.9513,
-          "p95_ms": 57.8671,
-          "p99_ms": 83.1636,
-          "docs_s": 39.26286422421759,
-          "chars_s": 33533.78412807666,
+          "unlabeled_changed": 0,
+          "median_ms": 22.308349999999997,
+          "p95_ms": 58.4901,
+          "p99_ms": 85.9515,
+          "docs_s": 41.747586012634954,
+          "chars_s": 35655.94525201531,
           "docs_s_by_run": [
-            28.283093743946534,
-            42.10168123549034,
-            39.26286422421759
+            28.64466003612298,
+            41.747586012634954,
+            42.525303576235146
           ],
           "coverage_delta_ci": [
-            0.13753507224258774,
-            0.16802116883084584
+            0.156373667471889,
+            0.18778675486538418
           ]
         },
         "presidio": {
@@ -4048,15 +4065,16 @@
               "partial": 0
             }
           },
-          "median_ms": 22.2073,
-          "p95_ms": 68.2429,
-          "p99_ms": 97.7721,
-          "docs_s": 44.21399442427928,
-          "chars_s": 37762.46521386614,
+          "unlabeled_changed": 0,
+          "median_ms": 20.5636,
+          "p95_ms": 65.5632,
+          "p99_ms": 99.4629,
+          "docs_s": 46.27196709581911,
+          "chars_s": 39520.14674506557,
           "docs_s_by_run": [
-            24.106677525085637,
-            44.21399442427928,
-            49.95650786425338
+            25.958297672905587,
+            46.27196709581911,
+            51.30046683424819
           ],
           "coverage_delta_ci": [
             0.2008292469173471,
@@ -4065,30 +4083,30 @@
         },
         "high_recall": {
           "gold": 4086,
-          "predicted": 4077,
-          "exact": 2446,
-          "raw_predicted": 4077,
-          "raw_exact": 2446,
-          "extra_chars": 14352,
+          "predicted": 4109,
+          "exact": 2496,
+          "raw_predicted": 4109,
+          "raw_exact": 2496,
+          "extra_chars": 14205,
           "other_chars": 370948,
           "sensitive_chars": 56094,
-          "exposed_chars": 11950,
+          "exposed_chars": 11397,
           "positive_docs": 500,
-          "leak_docs": 385,
+          "leak_docs": 378,
           "direct_gold": 1547,
-          "direct_covered": 1514,
-          "fully_covered": 3126,
-          "partial": 172,
-          "precision": 0.5999509443218053,
-          "recall": 0.5986294664708761,
-          "f1": 0.5992894769079995,
-          "raw_f1": 0.5992894769079995,
-          "full_recall": 0.7650513950073421,
-          "missed": 788,
-          "direct_recall": 0.9786683904330963,
-          "leak_rate": 0.77,
-          "exposed_rate": 0.21303526223838556,
-          "extra_rate": 0.03869005898400854,
+          "direct_covered": 1516,
+          "fully_covered": 3164,
+          "partial": 166,
+          "precision": 0.6074470674129958,
+          "recall": 0.6108663729809104,
+          "f1": 0.6091519219035998,
+          "raw_f1": 0.6091519219035998,
+          "full_recall": 0.7743514439549681,
+          "missed": 756,
+          "direct_recall": 0.9799612152553329,
+          "leak_rate": 0.756,
+          "exposed_rate": 0.20317681035404855,
+          "extra_rate": 0.038293777025351264,
           "by_type": {
             "account_number": {
               "gold": 96,
@@ -4097,13 +4115,13 @@
             },
             "age": {
               "gold": 55,
-              "covered": 33,
+              "covered": 50,
               "partial": 0
             },
             "api_key": {
               "gold": 9,
-              "covered": 6,
-              "partial": 1
+              "covered": 8,
+              "partial": 0
             },
             "bank_routing_number": {
               "gold": 61,
@@ -4132,7 +4150,7 @@
             },
             "company_name": {
               "gold": 253,
-              "covered": 216,
+              "covered": 217,
               "partial": 10
             },
             "coordinate": {
@@ -4212,7 +4230,7 @@
             },
             "first_name": {
               "gold": 410,
-              "covered": 407,
+              "covered": 408,
               "partial": 0
             },
             "gender": {
@@ -4247,7 +4265,7 @@
             },
             "last_name": {
               "gold": 249,
-              "covered": 247,
+              "covered": 248,
               "partial": 0
             },
             "license_plate": {
@@ -4267,13 +4285,13 @@
             },
             "occupation": {
               "gold": 220,
-              "covered": 11,
+              "covered": 12,
               "partial": 4
             },
             "password": {
               "gold": 37,
-              "covered": 6,
-              "partial": 3
+              "covered": 14,
+              "partial": 1
             },
             "phone_number": {
               "gold": 101,
@@ -4352,8 +4370,8 @@
             },
             "user_name": {
               "gold": 72,
-              "covered": 37,
-              "partial": 19
+              "covered": 44,
+              "partial": 16
             },
             "vehicle_identifier": {
               "gold": 23,
@@ -4361,19 +4379,20 @@
               "partial": 0
             }
           },
-          "median_ms": 34.2511,
-          "p95_ms": 86.3786,
-          "p99_ms": 123.4438,
-          "docs_s": 24.436800776073692,
-          "chars_s": 20871.080554032123,
+          "unlabeled_changed": 0,
+          "median_ms": 32.478049999999996,
+          "p95_ms": 81.5273,
+          "p99_ms": 106.6356,
+          "docs_s": 27.217522022295853,
+          "chars_s": 23246.05007889053,
           "docs_s_by_run": [
-            21.894972278972652,
-            24.436800776073692,
-            26.937367963460474
+            23.009997825647247,
+            28.593982851525105,
+            27.217522022295853
           ],
           "coverage_delta_ci": [
-            0.3057112444671433,
-            0.3441660216281345
+            0.31428482142857145,
+            0.3536648247217405
           ]
         },
         "scrubadub": {
@@ -4674,15 +4693,16 @@
               "partial": 0
             }
           },
-          "median_ms": 0.3296,
-          "p95_ms": 0.8713,
-          "p99_ms": 1.4224,
-          "docs_s": 2520.4395041589773,
-          "chars_s": 2152667.053470116,
+          "unlabeled_changed": 0,
+          "median_ms": 0.36924999999999997,
+          "p95_ms": 1.0687,
+          "p99_ms": 1.9662,
+          "docs_s": 2714.8992039372556,
+          "chars_s": 2318751.971695547,
           "docs_s_by_run": [
-            2520.4395041589773,
-            2279.9079464367546,
-            2749.154497534283
+            1539.7710545214454,
+            2724.9159227192044,
+            2714.8992039372556
           ],
           "coverage_delta_ci": [
             -0.3356495707431902,
@@ -4691,30 +4711,30 @@
         },
         "structured": {
           "gold": 4086,
-          "predicted": 1199,
-          "exact": 1034,
-          "raw_predicted": 1199,
-          "raw_exact": 1034,
-          "extra_chars": 271,
+          "predicted": 1428,
+          "exact": 1235,
+          "raw_predicted": 1428,
+          "raw_exact": 1235,
+          "extra_chars": 370,
           "other_chars": 370948,
           "sensitive_chars": 56094,
-          "exposed_chars": 40889,
+          "exposed_chars": 38470,
           "positive_docs": 500,
-          "leak_docs": 498,
+          "leak_docs": 491,
           "direct_gold": 1547,
-          "direct_covered": 619,
-          "fully_covered": 1091,
-          "partial": 96,
-          "precision": 0.8623853211009175,
-          "recall": 0.25305922662750857,
-          "f1": 0.3912961210974456,
-          "raw_f1": 0.3912961210974456,
-          "full_recall": 0.26700930004894763,
-          "missed": 2899,
-          "direct_recall": 0.4001292824822237,
-          "leak_rate": 0.996,
-          "exposed_rate": 0.7289371412272257,
-          "extra_rate": 0.0007305606176606964,
+          "direct_covered": 758,
+          "fully_covered": 1322,
+          "partial": 100,
+          "precision": 0.8648459383753502,
+          "recall": 0.3022515907978463,
+          "f1": 0.4479506710192238,
+          "raw_f1": 0.4479506710192238,
+          "full_recall": 0.3235438081253059,
+          "missed": 2664,
+          "direct_recall": 0.48998060762766643,
+          "leak_rate": 0.982,
+          "exposed_rate": 0.6858130994402253,
+          "extra_rate": 0.0009974443857360062,
           "by_type": {
             "account_number": {
               "gold": 96,
@@ -4723,12 +4743,12 @@
             },
             "age": {
               "gold": 55,
-              "covered": 0,
+              "covered": 49,
               "partial": 0
             },
             "api_key": {
               "gold": 9,
-              "covered": 0,
+              "covered": 3,
               "partial": 0
             },
             "bank_routing_number": {
@@ -4758,7 +4778,7 @@
             },
             "company_name": {
               "gold": 253,
-              "covered": 0,
+              "covered": 1,
               "partial": 0
             },
             "coordinate": {
@@ -4838,7 +4858,7 @@
             },
             "first_name": {
               "gold": 410,
-              "covered": 0,
+              "covered": 81,
               "partial": 0
             },
             "gender": {
@@ -4854,7 +4874,7 @@
             "http_cookie": {
               "gold": 25,
               "covered": 0,
-              "partial": 7
+              "partial": 11
             },
             "ipv4": {
               "gold": 17,
@@ -4863,7 +4883,7 @@
             },
             "ipv6": {
               "gold": 12,
-              "covered": 0,
+              "covered": 11,
               "partial": 0
             },
             "language": {
@@ -4873,7 +4893,7 @@
             },
             "last_name": {
               "gold": 249,
-              "covered": 0,
+              "covered": 58,
               "partial": 0
             },
             "license_plate": {
@@ -4893,12 +4913,12 @@
             },
             "occupation": {
               "gold": 220,
-              "covered": 0,
+              "covered": 1,
               "partial": 0
             },
             "password": {
               "gold": 37,
-              "covered": 0,
+              "covered": 9,
               "partial": 0
             },
             "phone_number": {
@@ -4978,7 +4998,7 @@
             },
             "user_name": {
               "gold": 72,
-              "covered": 0,
+              "covered": 18,
               "partial": 0
             },
             "vehicle_identifier": {
@@ -4987,19 +5007,20 @@
               "partial": 0
             }
           },
-          "median_ms": 0.32145,
-          "p95_ms": 0.9034,
-          "p99_ms": 1.2545,
-          "docs_s": 2638.117312855915,
-          "chars_s": 2253173.7870332315,
+          "unlabeled_changed": 0,
+          "median_ms": 0.2928,
+          "p95_ms": 1.0023,
+          "p99_ms": 1.5266,
+          "docs_s": 2718.129926610492,
+          "chars_s": 2321511.2802391956,
           "docs_s_by_run": [
-            2493.0419200012766,
-            2638.117312855915,
-            2696.56910120116
+            2718.129926610492,
+            2785.8645234082264,
+            2446.5765543590164
           ],
           "coverage_delta_ci": [
-            -0.19858343202515621,
-            -0.14734554253608273
+            -0.14381613988617245,
+            -0.08901025475919315
           ]
         }
       }
@@ -5307,43 +5328,44 @@
               "partial": 0
             }
           },
-          "median_ms": 24.84685,
-          "p95_ms": 69.058,
-          "p99_ms": 109.4608,
-          "docs_s": 37.800481032289404,
-          "chars_s": 35756.64682335455,
+          "unlabeled_changed": 0,
+          "median_ms": 21.4794,
+          "p95_ms": 56.2679,
+          "p99_ms": 75.4267,
+          "docs_s": 38.23360660994826,
+          "chars_s": 36166.35373415497,
           "docs_s_by_run": [
-            23.221508009653107,
-            38.1165588283784,
-            37.800481032289404
+            35.39968429499555,
+            38.23360660994826,
+            39.122548833430535
           ]
         },
         "balanced": {
           "gold": 8535,
-          "predicted": 5696,
-          "exact": 4957,
-          "raw_predicted": 5696,
-          "raw_exact": 4957,
-          "extra_chars": 1825,
+          "predicted": 5844,
+          "exact": 5032,
+          "raw_predicted": 5844,
+          "raw_exact": 5032,
+          "extra_chars": 2015,
           "other_chars": 826070,
           "sensitive_chars": 119861,
-          "exposed_chars": 40043,
+          "exposed_chars": 38279,
           "positive_docs": 1000,
-          "leak_docs": 914,
+          "leak_docs": 904,
           "direct_gold": 3279,
-          "direct_covered": 2972,
-          "partial": 321,
-          "fully_covered": 5186,
-          "precision": 0.8702598314606742,
-          "recall": 0.5807850029291154,
-          "f1": 0.6966481624622304,
-          "raw_f1": 0.6966481624622304,
-          "full_recall": 0.6076157000585823,
-          "missed": 3028,
-          "direct_recall": 0.9063738944800244,
-          "leak_rate": 0.914,
-          "exposed_rate": 0.33407864109259894,
-          "extra_rate": 0.002209255874199523,
+          "direct_covered": 2981,
+          "partial": 325,
+          "fully_covered": 5342,
+          "precision": 0.8610540725530459,
+          "recall": 0.5895723491505566,
+          "f1": 0.6999095903748522,
+          "raw_f1": 0.6999095903748522,
+          "full_recall": 0.6258933801991798,
+          "missed": 2868,
+          "direct_recall": 0.9091186337297956,
+          "leak_rate": 0.904,
+          "exposed_rate": 0.31936159384620516,
+          "extra_rate": 0.0024392605953490625,
           "by_type": {
             "account_number": {
               "gold": 207,
@@ -5352,13 +5374,13 @@
             },
             "age": {
               "gold": 86,
-              "covered": 1,
+              "covered": 83,
               "partial": 0
             },
             "api_key": {
               "gold": 46,
-              "covered": 0,
-              "partial": 1
+              "covered": 15,
+              "partial": 0
             },
             "bank_routing_number": {
               "gold": 87,
@@ -5423,7 +5445,7 @@
             "date": {
               "gold": 729,
               "covered": 640,
-              "partial": 9
+              "partial": 11
             },
             "date_of_birth": {
               "gold": 138,
@@ -5467,7 +5489,7 @@
             },
             "first_name": {
               "gold": 783,
-              "covered": 718,
+              "covered": 721,
               "partial": 0
             },
             "gender": {
@@ -5483,7 +5505,7 @@
             "http_cookie": {
               "gold": 48,
               "covered": 4,
-              "partial": 17
+              "partial": 21
             },
             "ipv4": {
               "gold": 66,
@@ -5502,7 +5524,7 @@
             },
             "last_name": {
               "gold": 557,
-              "covered": 504,
+              "covered": 510,
               "partial": 0
             },
             "license_plate": {
@@ -5527,7 +5549,7 @@
             },
             "password": {
               "gold": 93,
-              "covered": 1,
+              "covered": 27,
               "partial": 0
             },
             "phone_number": {
@@ -5607,8 +5629,8 @@
             },
             "user_name": {
               "gold": 152,
-              "covered": 51,
-              "partial": 8
+              "covered": 75,
+              "partial": 7
             },
             "vehicle_identifier": {
               "gold": 48,
@@ -5616,19 +5638,20 @@
               "partial": 0
             }
           },
-          "median_ms": 25.9511,
-          "p95_ms": 71.0118,
-          "p99_ms": 108.9985,
-          "docs_s": 36.608539907666746,
-          "chars_s": 34629.15276339911,
+          "unlabeled_changed": 0,
+          "median_ms": 22.9895,
+          "p95_ms": 62.4225,
+          "p99_ms": 95.242,
+          "docs_s": 37.572858139777786,
+          "chars_s": 35541.33127301814,
           "docs_s_by_run": [
-            22.436077528565907,
-            36.608539907666746,
-            37.088702011035096
+            30.6322301463411,
+            37.572858139777786,
+            38.58572989816207
           ],
           "coverage_delta_ci": [
-            0.14764143914423883,
-            0.16949541710924226
+            0.16554481835778193,
+            0.1881964066373774
           ]
         },
         "presidio": {
@@ -5929,15 +5952,16 @@
               "partial": 0
             }
           },
-          "median_ms": 21.97565,
-          "p95_ms": 67.9465,
-          "p99_ms": 113.2956,
-          "docs_s": 41.62870077120457,
-          "chars_s": 39377.87854920631,
+          "unlabeled_changed": 0,
+          "median_ms": 21.72135,
+          "p95_ms": 65.5993,
+          "p99_ms": 102.4968,
+          "docs_s": 44.35638814270355,
+          "chars_s": 41958.08259221571,
           "docs_s_by_run": [
-            25.258973945115788,
-            42.625869140406124,
-            41.62870077120457
+            25.173940347790673,
+            44.35638814270355,
+            45.557285831395276
           ],
           "coverage_delta_ci": [
             0.2016856251920218,
@@ -5946,30 +5970,30 @@
         },
         "high_recall": {
           "gold": 8535,
-          "predicted": 8659,
-          "exact": 5136,
-          "raw_predicted": 8659,
-          "raw_exact": 5136,
-          "extra_chars": 30893,
+          "predicted": 8756,
+          "exact": 5238,
+          "raw_predicted": 8756,
+          "raw_exact": 5238,
+          "extra_chars": 30742,
           "other_chars": 826070,
           "sensitive_chars": 119861,
-          "exposed_chars": 24566,
+          "exposed_chars": 23180,
           "positive_docs": 1000,
-          "leak_docs": 745,
+          "leak_docs": 731,
           "direct_gold": 3279,
-          "direct_covered": 3210,
-          "partial": 286,
-          "fully_covered": 6639,
-          "precision": 0.5931400854602148,
-          "recall": 0.6017574692442882,
-          "f1": 0.5974177038501803,
-          "raw_f1": 0.5974177038501803,
-          "full_recall": 0.7778558875219683,
-          "missed": 1610,
-          "direct_recall": 0.9789569990850869,
-          "leak_rate": 0.745,
-          "exposed_rate": 0.2049540717998348,
-          "extra_rate": 0.03739755710775116,
+          "direct_covered": 3212,
+          "partial": 280,
+          "fully_covered": 6729,
+          "precision": 0.5982183645500229,
+          "recall": 0.6137082601054481,
+          "f1": 0.6058643224799029,
+          "raw_f1": 0.6058643224799029,
+          "full_recall": 0.7884007029876977,
+          "missed": 1526,
+          "direct_recall": 0.9795669411405916,
+          "leak_rate": 0.731,
+          "exposed_rate": 0.19339067753481115,
+          "extra_rate": 0.037214763881995475,
           "by_type": {
             "account_number": {
               "gold": 207,
@@ -5978,13 +6002,13 @@
             },
             "age": {
               "gold": 86,
-              "covered": 54,
+              "covered": 86,
               "partial": 0
             },
             "api_key": {
               "gold": 46,
-              "covered": 9,
-              "partial": 1
+              "covered": 20,
+              "partial": 0
             },
             "bank_routing_number": {
               "gold": 87,
@@ -6049,7 +6073,7 @@
             "date": {
               "gold": 729,
               "covered": 686,
-              "partial": 12
+              "partial": 13
             },
             "date_of_birth": {
               "gold": 138,
@@ -6109,7 +6133,7 @@
             "http_cookie": {
               "gold": 48,
               "covered": 5,
-              "partial": 34
+              "partial": 37
             },
             "ipv4": {
               "gold": 66,
@@ -6128,7 +6152,7 @@
             },
             "last_name": {
               "gold": 557,
-              "covered": 547,
+              "covered": 549,
               "partial": 0
             },
             "license_plate": {
@@ -6153,8 +6177,8 @@
             },
             "password": {
               "gold": 93,
-              "covered": 11,
-              "partial": 10
+              "covered": 37,
+              "partial": 6
             },
             "phone_number": {
               "gold": 219,
@@ -6233,8 +6257,8 @@
             },
             "user_name": {
               "gold": 152,
-              "covered": 79,
-              "partial": 18
+              "covered": 98,
+              "partial": 13
             },
             "vehicle_identifier": {
               "gold": 48,
@@ -6242,19 +6266,20 @@
               "partial": 0
             }
           },
-          "median_ms": 34.030550000000005,
-          "p95_ms": 87.8598,
-          "p99_ms": 112.5929,
-          "docs_s": 24.626343565591398,
-          "chars_s": 23294.821795343436,
+          "unlabeled_changed": 0,
+          "median_ms": 33.52605,
+          "p95_ms": 92.1486,
+          "p99_ms": 125.5885,
+          "docs_s": 25.996013807637155,
+          "chars_s": 24590.435337072024,
           "docs_s_by_run": [
-            23.03391337426128,
-            24.810768208844223,
-            24.626343565591398
+            20.14296002590304,
+            26.218103717024988,
+            25.996013807637155
           ],
           "coverage_delta_ci": [
-            0.3153307024778662,
-            0.34241345045500987
+            0.3263552237493915,
+            0.35216452572646645
           ]
         },
         "scrubadub": {
@@ -6555,15 +6580,16 @@
               "partial": 0
             }
           },
-          "median_ms": 0.34750000000000003,
-          "p95_ms": 0.998,
-          "p99_ms": 1.6045,
-          "docs_s": 2334.3662125701885,
-          "chars_s": 2208149.365822731,
+          "unlabeled_changed": 0,
+          "median_ms": 0.39,
+          "p95_ms": 1.1906,
+          "p99_ms": 2.0084,
+          "docs_s": 2493.8246666691607,
+          "chars_s": 2358986.0607670257,
           "docs_s_by_run": [
-            2334.3662125701885,
-            2260.007539385151,
-            2443.5252445480064
+            1475.6963146845656,
+            2493.8246666691607,
+            2498.670082848404
           ],
           "coverage_delta_ci": [
             -0.32368317828219156,
@@ -6572,30 +6598,30 @@
         },
         "structured": {
           "gold": 8535,
-          "predicted": 2690,
-          "exact": 2318,
-          "raw_predicted": 2690,
-          "raw_exact": 2318,
-          "extra_chars": 422,
+          "predicted": 3178,
+          "exact": 2720,
+          "raw_predicted": 3178,
+          "raw_exact": 2720,
+          "extra_chars": 620,
           "other_chars": 826070,
           "sensitive_chars": 119861,
-          "exposed_chars": 85315,
+          "exposed_chars": 80598,
           "positive_docs": 1000,
-          "leak_docs": 998,
+          "leak_docs": 987,
           "direct_gold": 3279,
-          "direct_covered": 1402,
-          "partial": 200,
-          "fully_covered": 2446,
-          "precision": 0.8617100371747212,
-          "recall": 0.2715875805506737,
-          "f1": 0.4130066815144766,
-          "raw_f1": 0.4130066815144766,
-          "full_recall": 0.28658465143526657,
-          "missed": 5889,
-          "direct_recall": 0.4275693809088137,
-          "leak_rate": 0.998,
-          "exposed_rate": 0.7117828150941508,
-          "extra_rate": 0.0005108525911847664,
+          "direct_covered": 1722,
+          "partial": 209,
+          "fully_covered": 2945,
+          "precision": 0.8558842039018251,
+          "recall": 0.3186877562975981,
+          "f1": 0.4644412191582003,
+          "raw_f1": 0.4644412191582003,
+          "full_recall": 0.3450497949619215,
+          "missed": 5381,
+          "direct_recall": 0.52516010978957,
+          "leak_rate": 0.987,
+          "exposed_rate": 0.6724288968054664,
+          "extra_rate": 0.0007505417216458653,
           "by_type": {
             "account_number": {
               "gold": 207,
@@ -6604,12 +6630,12 @@
             },
             "age": {
               "gold": 86,
-              "covered": 1,
+              "covered": 79,
               "partial": 0
             },
             "api_key": {
               "gold": 46,
-              "covered": 0,
+              "covered": 15,
               "partial": 0
             },
             "bank_routing_number": {
@@ -6675,7 +6701,7 @@
             "date": {
               "gold": 729,
               "covered": 635,
-              "partial": 9
+              "partial": 11
             },
             "date_of_birth": {
               "gold": 138,
@@ -6719,7 +6745,7 @@
             },
             "first_name": {
               "gold": 783,
-              "covered": 0,
+              "covered": 188,
               "partial": 0
             },
             "gender": {
@@ -6735,7 +6761,7 @@
             "http_cookie": {
               "gold": 48,
               "covered": 0,
-              "partial": 8
+              "partial": 15
             },
             "ipv4": {
               "gold": 66,
@@ -6744,7 +6770,7 @@
             },
             "ipv6": {
               "gold": 30,
-              "covered": 0,
+              "covered": 22,
               "partial": 0
             },
             "language": {
@@ -6754,7 +6780,7 @@
             },
             "last_name": {
               "gold": 557,
-              "covered": 0,
+              "covered": 132,
               "partial": 0
             },
             "license_plate": {
@@ -6779,7 +6805,7 @@
             },
             "password": {
               "gold": 93,
-              "covered": 0,
+              "covered": 26,
               "partial": 0
             },
             "phone_number": {
@@ -6859,7 +6885,7 @@
             },
             "user_name": {
               "gold": 152,
-              "covered": 1,
+              "covered": 39,
               "partial": 0
             },
             "vehicle_identifier": {
@@ -6868,23 +6894,174 @@
               "partial": 0
             }
           },
-          "median_ms": 0.33504999999999996,
-          "p95_ms": 1.0139,
-          "p99_ms": 1.3276,
-          "docs_s": 2376.772656466509,
-          "chars_s": 2248262.9357040212,
+          "unlabeled_changed": 0,
+          "median_ms": 0.313,
+          "p95_ms": 1.1432,
+          "p99_ms": 1.8069,
+          "docs_s": 2386.2680771738187,
+          "chars_s": 2257244.9485091073,
           "docs_s_by_run": [
-            2259.9789369963073,
-            2434.4138479197327,
-            2376.772656466509
+            2386.2680771738187,
+            2439.76465054275,
+            2209.7020504046295
           ],
           "coverage_delta_ci": [
-            -0.18008854693316176,
-            -0.1450456963937081
+            -0.12269882999593504,
+            -0.0862594432100012
           ]
         }
       }
     }
   },
-  "clean_documents": 100
+  "clean_documents": 100,
+  "pooled_timing": {
+    "heldout": {
+      "stable": {
+        "median_ms": 15.10155,
+        "p95_ms": 47.6706,
+        "p99_ms": 66.2247,
+        "docs_s": 52.331264966251176,
+        "chars_s": 30405.642398853674,
+        "docs_s_by_run": [
+          47.97774120674454,
+          52.331264966251176,
+          52.925569202786996
+        ]
+      },
+      "balanced": {
+        "median_ms": 17.4373,
+        "p95_ms": 51.1366,
+        "p99_ms": 76.5325,
+        "docs_s": 50.02016125124433,
+        "chars_s": 29062.839140601107,
+        "docs_s_by_run": [
+          37.51346956293535,
+          50.02016125124433,
+          52.21569986052299
+        ]
+      },
+      "presidio": {
+        "median_ms": 14.82085,
+        "p95_ms": 52.8232,
+        "p99_ms": 86.1412,
+        "docs_s": 57.92918542311108,
+        "chars_s": 33658.16013749956,
+        "docs_s_by_run": [
+          35.7885152489361,
+          57.92918542311108,
+          63.69909383803026
+        ]
+      },
+      "high_recall": {
+        "median_ms": 23.31915,
+        "p95_ms": 74.4628,
+        "p99_ms": 111.924,
+        "docs_s": 35.38216501999398,
+        "chars_s": 20557.83397532945,
+        "docs_s_by_run": [
+          27.909360255476255,
+          35.38216501999398,
+          35.81549300651104
+        ]
+      },
+      "scrubadub": {
+        "median_ms": 0.306,
+        "p95_ms": 0.9911,
+        "p99_ms": 1.7413,
+        "docs_s": 3072.5373843304897,
+        "chars_s": 1785213.352387162,
+        "docs_s_by_run": [
+          1837.4118363865605,
+          3072.5373843304897,
+          3151.0612459170125
+        ]
+      },
+      "structured": {
+        "median_ms": 0.1697,
+        "p95_ms": 0.8645,
+        "p99_ms": 1.5093,
+        "docs_s": 3706.3310806253025,
+        "chars_s": 2153461.750292615,
+        "docs_s_by_run": [
+          3706.3310806253025,
+          3799.594925185026,
+          3411.069911071702
+        ]
+      }
+    },
+    "original": {
+      "stable": {
+        "median_ms": 15.647,
+        "p95_ms": 42.9782,
+        "p99_ms": 65.9071,
+        "docs_s": 50.96773794684734,
+        "chars_s": 27411.3159193596,
+        "docs_s_by_run": [
+          54.385628236617904,
+          48.97994777101638,
+          50.96773794684734
+        ]
+      },
+      "balanced": {
+        "median_ms": 16.27185,
+        "p95_ms": 47.9334,
+        "p99_ms": 73.0324,
+        "docs_s": 52.77804106689987,
+        "chars_s": 28384.927712476885,
+        "docs_s_by_run": [
+          39.15443752530282,
+          52.77804106689987,
+          55.53237880874651
+        ]
+      },
+      "presidio": {
+        "median_ms": 16.67155,
+        "p95_ms": 52.6464,
+        "p99_ms": 89.4229,
+        "docs_s": 44.98194328085528,
+        "chars_s": 24192.053789479745,
+        "docs_s_by_run": [
+          36.37308714980406,
+          44.98194328085528,
+          71.01898868789662
+        ]
+      },
+      "high_recall": {
+        "median_ms": 22.5591,
+        "p95_ms": 67.9325,
+        "p99_ms": 96.5127,
+        "docs_s": 35.57447320661948,
+        "chars_s": 19132.556456564467,
+        "docs_s_by_run": [
+          31.821615457275882,
+          37.342170422690295,
+          35.57447320661948
+        ]
+      },
+      "scrubadub": {
+        "median_ms": 0.28654999999999997,
+        "p95_ms": 0.9276,
+        "p99_ms": 1.7992,
+        "docs_s": 3151.36510833763,
+        "chars_s": 1694857.728470819,
+        "docs_s_by_run": [
+          2050.5741299977876,
+          3151.36510833763,
+          3197.8888816758727
+        ]
+      },
+      "structured": {
+        "median_ms": 0.16775,
+        "p95_ms": 0.7175,
+        "p99_ms": 1.2774,
+        "docs_s": 4067.845148525162,
+        "chars_s": 2187756.274244357,
+        "docs_s_by_run": [
+          4067.845148525162,
+          4164.622531107648,
+          3693.7947572493495
+        ]
+      }
+    }
+  }
 }

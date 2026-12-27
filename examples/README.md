@@ -1,6 +1,6 @@
 # Run the examples
 
-Use Python 3.10+ in the repository root or the extracted source distribution. All four examples run with the base package. They use fictional data and need no model, CLI or network connection after installation.
+Use Python 3.10+ in the repository root or the extracted source distribution. The four examples below use fictional data and need no model, CLI or network connection after installation.
 
 ```sh
 python -m pip install "veilspan==0.2.0"
@@ -21,4 +21,50 @@ The [sample CSV](tickets.csv) contains one duplicate. Results preserve row order
 
 Review output in a text editor before sharing. Unmatched text can remain visible. Treat untrusted CSV cells as text when importing into spreadsheets. These examples do not escape spreadsheet formulas or remove sensitive information from arbitrary metadata.
 
-For [JSON events, selective masking and model-backed modes](https://sanketpatel32.github.io/veilspan/guide/#recipes), see the Python guide.
+## Faster Balanced batches
+
+To use a local model in the [CSV example](batch_csv.py), run these commands from the current repository with Veilspan 0.2.0 installed.
+
+```sh
+python -m veilspan setup
+python examples/batch_csv.py --balanced examples/tickets.csv
+```
+
+The script opens one Balanced client for the entire file. Identical messages within a 100-row chunk share a model call. For your own code, open the client outside the loop and keep each result with its source message for restoration.
+
+```python
+from veilspan import Redact
+
+batches = [
+    ["Email maya@example.org", "Call +1 202-555-0136"],
+    ["Email ana@example.org", "Email ana@example.org"],
+]
+with Redact() as client:
+    for batch in batches:
+        for result in client.redact_many(batch):
+            print(result.redacted_text)
+```
+
+### Standalone fields
+
+The CSV script also includes `redact_fields(client, fields)`. In 0.2.0, a single rule covering an entire field wins any overlap with a model detection. For example, the script can mask `maya@example.org` without a model call. It sends the full text of `Email Maya at maya@example.org` to Balanced so the model can still catch the name. Partial or combined matches also use Balanced. High Recall always uses the regular client.
+
+This shortcut is in the repository example. It adds a rules check to each input, so use the usual `client.redact_many` for batches of prose. Keep each message intact because removing context can change its detections.
+
+To process a list of standalone fields from the repository root, use the same helper as the CSV script.
+
+```python
+from examples.batch_csv import redact_fields
+from veilspan import Redact
+
+with Redact() as client:
+    records = redact_fields(client, ["maya@example.org", "Maya Chen", "192.0.2.15"])
+    for record in records:
+        print(record.redacted_text)
+```
+
+### Multiple clients
+
+The [parallel batch experiment](parallel_batch.py) runs a model per worker. One warm client handled more messages per second than two or four on our test PC. Check throughput and memory on your workload before scaling up.
+
+See the [batch measurements](../benchmarks/README.md#balanced-batches), [runtime requirements](https://sanketpatel32.github.io/veilspan/guide/#runtime) and [other Python examples](https://sanketpatel32.github.io/veilspan/guide/#recipes).

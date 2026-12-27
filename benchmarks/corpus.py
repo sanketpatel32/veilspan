@@ -81,7 +81,7 @@ def annotations(row, name):
     return text, gold
 
 
-def load(name, smoke=False, *, fresh=None, exclude=None):
+def load(name, smoke=False, *, fresh=None, exclude=None, fresh_start=2000):
     """Reserve a new set after the original, pilot and initial validation records."""
     key = "entities" if name == "gretel" else "spans"
     path = dataset_path(name)
@@ -109,14 +109,13 @@ def load(name, smoke=False, *, fresh=None, exclude=None):
     used = [indices[u] for u in order[:1000]]
     texts.update(table["text"].take(used).to_pylist())
     if fresh is not None:
-        # The published holdout used the next 1,000 IDs without skips. Also
-        # exclude all its texts, in case a different ID points to the same text.
-        prior_indices = [indices[u] for u in order[1000:2000]]
+        # Also exclude the holdout and any earlier comparisons by text.
+        prior_indices = [indices[u] for u in order[1000:fresh_start]]
         texts.update(table["text"].take(prior_indices).to_pylist())
         if exclude is not None:
             exclude.update(texts)
             texts = exclude
-        order = order[2000 : 2000 + fresh]
+        order = order[fresh_start : fresh_start + fresh]
     else:
         order = order[1000:2500]
     rows = table.take([indices[u] for u in order])

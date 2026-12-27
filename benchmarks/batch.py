@@ -6,12 +6,14 @@ from statistics import median
 from time import perf_counter_ns
 
 import pyarrow.parquet as pq
+from compare import release_digest
 from corpus import dataset_path
 
 from veilspan import Redact
 
 
 def measure():
+    digest = release_digest()
     texts = next(
         pq.ParquetFile(dataset_path("gretel")).iter_batches(100, columns=["text"])
     )["text"].to_pylist()
@@ -24,7 +26,8 @@ def measure():
         for unique in [100, 50, 25]:
             workload = texts[:unique] * (100 // unique)
             durations = {"sequential": [], "batch": []}
-            for trial in range(3):
+            # Balance which method goes first even on a busy host.
+            for trial in range(6):
                 outputs = {}
                 order = list(durations)
                 if trial % 2:
@@ -40,6 +43,7 @@ def measure():
                     raise RuntimeError("Batch output differs from individual requests")
             results.append(
                 {
+                    "release_wheel_sha256": digest,
                     "documents": len(workload),
                     "unique": unique,
                     "elapsed_ms": durations,
@@ -53,6 +57,8 @@ def measure():
 if __name__ == "__main__":
     result = measure()
     Path(__file__).with_name("batch-v0.2.0.json").write_text(
-        json.dumps(result, indent=2) + "\n", encoding="utf-8"
+        json.dumps(result, indent=2, allow_nan=False) + "\n",
+        encoding="utf-8",
+        newline="\n",
     )
     print(result)

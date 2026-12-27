@@ -1,15 +1,96 @@
 """Check the published aggregates without downloading documents or running models."""
 
 import json
+import sys
 from pathlib import Path
+from statistics import median
+from types import SimpleNamespace
 
 import pytest
+import worker
+from compare import RELEASE_SHA256
 
 HERE = Path(__file__).resolve().parent
 
 
 def read(name):
     return json.loads((HERE / name).read_text(encoding="utf-8"))
+
+
+def test_repeated_records_compare_the_same_number_of_inputs():
+    results = read("batch-v0.2.0.json")
+    assert [row["unique"] for row in results] == [100, 50, 25]
+    for row in results:
+        assert row["release_wheel_sha256"] == RELEASE_SHA256
+        assert row["documents"] == 100
+        times = row["elapsed_ms"]
+        assert set(times) == {"sequential", "batch"}
+        assert all(len(run) == 6 and min(run) > 0 for run in times.values())
+        assert row["speedup"] == pytest.approx(
+            median(times["sequential"]) / median(times["batch"])
+        )
+
+
+def test_presidio_returns_anonymized_text_before_positions_are_scored(monkeypatch):
+    matches = [SimpleNamespace(start=0, end=3)]
+    analyzer = SimpleNamespace(analyze=lambda text, language: matches)
+    monkeypatch.setattr(worker, "presidio_engine", lambda: analyzer)
+    monkeypatch.setattr(worker, "version", lambda _: "test")
+
+    class Anonymizer:
+        def anonymize(self, text, analyzer_results):
+            assert text == "Kim arrived" and analyzer_results is matches
+            return SimpleNamespace(text="<PERSON> arrived")
+
+    monkeypatch.setitem(
+        sys.modules, "presidio_anonymizer", SimpleNamespace(AnonymizerEngine=Anonymizer)
+    )
+    redact, offsets = worker.load_redactor("presidio", None, {})
+    masked, result = redact("Kim arrived")
+    assert masked == "<PERSON> arrived"
+    assert offsets("Kim arrived", result) == [(0, 3)]
+
+
+def test_scrubadub_clean_and_untimed_offset_call(monkeypatch):
+    calls = []
+
+    class Scrubber:
+        def clean(self, text):
+            calls.append("clean")
+            return "{{EMAIL}}"
+
+        def iter_filth(self, text):
+            calls.append("offsets")
+            return [SimpleNamespace(beg=0, end=len(text))]
+
+    monkeypatch.setitem(sys.modules, "scrubadub", SimpleNamespace(Scrubber=Scrubber))
+    monkeypatch.setattr(worker, "version", lambda _: "test")
+    redact, offsets = worker.load_redactor("scrubadub", None, {})
+    masked, result = redact("a@b.co")
+    assert masked == "{{EMAIL}}" and calls == ["clean"]
+    assert offsets("a@b.co", result) == [(0, 6)]
+    assert calls == ["clean", "offsets"]
+
+
+@pytest.mark.parametrize(
+    "name", ["results-v0.2.0.json", "results-expanded-v0.2.0.json"]
+)
+def test_same_release_and_timed_boundary(name):
+    report = read(name)
+    short = read("short-text.json")
+    assert (
+        report["scope"]
+        == short["scope"]
+        == "single document to masked string, warm Python clients"
+    )
+    assert (
+        report["release_wheel_sha256"]
+        == short["release_wheel_sha256"]
+        == RELEASE_SHA256
+    )
+    for system, info in report["systems"].items():
+        assert info["versions"] == short["results"][system]["versions"]
+        assert info["round_trip_checked"] == (system not in {"presidio", "scrubadub"})
 
 
 def test_stable_comparability():
@@ -28,6 +109,18 @@ def test_report_accounting():
     assert sum(panel["documents"] for panel in report["sets"].values()) == 3000
     assert len(report["systems"]) == 6
     assert report["passes"] == 3
+    for split in ("heldout", "original"):
+        panels = [v for k, v in report["sets"].items() if k.endswith("_" + split)]
+        for system, timing in report["pooled_timing"][split].items():
+            assert 0 < timing["median_ms"] <= timing["p95_ms"] <= timing["p99_ms"]
+            for i, rate in enumerate(timing["docs_s_by_run"]):
+                seconds = sum(
+                    p["documents"] / p["results"][system]["docs_s_by_run"][i]
+                    for p in panels
+                )
+                assert rate == pytest.approx(
+                    sum(p["documents"] for p in panels) / seconds
+                )
     for key, panel in report["sets"].items():
         assert panel["documents"] == (500 if key.endswith("_original") else 1000)
         assert panel["results"].keys() == report["systems"].keys()

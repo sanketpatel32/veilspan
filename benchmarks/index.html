@@ -11,11 +11,11 @@
   <link rel="describedby" href="../llms.txt" type="text/plain">
   <link rel="preload" href="../site/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
   <script src="../site/theme.js?v=2"></script>
-  <link rel="stylesheet" href="../site/style.css?v=9">
+  <link rel="stylesheet" href="../site/style.css?v=10">
   <script src="../site/controls.js?v=2" defer></script>
-  <link rel="stylesheet" href="report.css?v=2">
-  <script src="../site/leaderboard.js?v=11" defer></script>
-  <script src="../site/app.js?v=11" defer></script>
+  <link rel="stylesheet" href="report.css?v=3">
+  <script src="../site/leaderboard.js?v=12" defer></script>
+  <script src="../site/app.js?v=12" defer></script>
   <script src="../site/age.js?v=1" defer></script>
 </head>
 <body>
@@ -34,52 +34,111 @@
     </div>
   </div>
 </header>
-<main id="main">
+<main id="main" tabindex="-1">
   <section id="benchmarks" class="section">
     <div class="wrap">
-      <div class="section-head">
-        <div><h1>Benchmarks</h1>
-          <p>Compare Veilspan, Microsoft Presidio and scrubadub by accuracy or speed.</p></div>
-        <div class="report-links">
-          <a class="quiet" href="https://github.com/sanketpatel32/veilspan/tree/main/benchmarks">Methodology <svg class="icon" aria-hidden="true" width="20" height="20"><use href="../site/icons.svg?v=2#external"/></svg></a>
+      <div class="section-head report-head">
+        <div>
+          <h1>Benchmarks <span id="study-version">Veilspan 0.2.0</span></h1>
+          <p id="study-context"></p>
         </div>
+        <a class="quiet" href="https://github.com/sanketpatel32/veilspan/tree/main/benchmarks">Method <svg class="icon" aria-hidden="true"><use href="../site/icons.svg?v=2#external"/></svg></a>
       </div>
-      <p id="study-warning" role="status" hidden></p>
-      <p id="study-context"></p>
-      <div class="explorer">
-        <div id="views" hidden>
-          <div class="segmented" role="radiogroup" aria-label="Benchmark view">
-            <label><input type="radio" name="view" value="rank" checked><svg class="icon" aria-hidden="true" width="20" height="20"><use href="../site/icons.svg?v=2#rank"/></svg>Ranking</label>
-            <label id="speed-choice" hidden><input type="radio" name="view" value="speed"><svg class="icon" aria-hidden="true"><use href="../site/icons.svg?v=2#speed"/></svg>Speed</label>
-            <label><input type="radio" name="view" value="chart"><svg class="icon" aria-hidden="true" width="20" height="20"><use href="../site/icons.svg?v=2#chart"/></svg>Charts</label>
-          </div>
-          <label class="release-filter" for="released-only"><input id="released-only" type="checkbox">Hide previews</label>
-          <div class="rank-filters" id="rank-filters">
-            <label for="rank-split"><span class="sr-only">Leaderboard sample</span><select id="rank-split"></select></label>
-            <label for="rank-dataset"><span class="sr-only">Leaderboard dataset</span><select id="rank-dataset"></select></label>
-          </div>
-        </div>
-        <div id="leaderboard" hidden>
-          <label class="rank-choice" for="rank-metric">Rank by <select id="rank-metric"></select></label>
-          <div class="rank-note">
-            <p id="leader" role="status"></p>
-            <span class="key"><span aria-hidden="true">◆</span> Best in column</span>
-          </div>
-          <div class="table-wrap" role="region" aria-label="Sortable detector rankings" tabindex="0">
-            <table id="rankings">
-              <caption class="sr-only">Detector leaderboard. Select a heading to change the ranking.</caption>
-              <thead><tr><th scope="col"><span class="hash">#</span>Configuration</th></tr></thead>
-              <tbody></tbody>
-            </table>
-          </div>
-          <div class="rank-foot">
-            <p id="definition"></p>
+      <p id="study-warning" role="status"></p>
+      <noscript><p>Read the <a href="https://github.com/sanketpatel32/veilspan/tree/main/benchmarks#leaderboard">full comparison on GitHub</a> or <a href="results-expanded-v0.2.0.csv" download>download the results</a>.</p></noscript>
+      <div id="comparison" hidden>
+        <div class="explorer" id="overview">
+          <div class="toolbar">
+            <div class="filters">
+              <label for="split"><span class="sr-only">Study</span><select id="split"></select></label>
+              <label for="dataset"><span class="sr-only">Dataset</span><select id="dataset"></select></label>
+              <label for="released-only" hidden><input id="released-only" type="checkbox">Hide previews</label>
+            </div>
             <div class="links">
-              <a id="rank-share" data-share><svg class="icon" aria-hidden="true" width="20" height="20"><use href="../site/icons.svg?v=2#link"/></svg>Copy link</a>
-              <a id="rank-csv"><svg class="icon" aria-hidden="true" width="20" height="20"><use href="../site/icons.svg?v=2#download"/></svg>CSV</a>
-              <a download id="rank-json" href="results-retest-v0.2.0.json"><svg class="icon" aria-hidden="true" width="20" height="20"><use href="../site/icons.svg?v=2#download"/></svg>JSON</a>
+              <a id="rank-share" data-share><svg class="icon" aria-hidden="true"><use href="../site/icons.svg?v=2#link"/></svg>Copy link</a>
+              <a id="rank-csv"><svg class="icon" aria-hidden="true"><use href="../site/icons.svg?v=2#download"/></svg>CSV</a>
+              <a download id="rank-json"><svg class="icon" aria-hidden="true"><use href="../site/icons.svg?v=2#download"/></svg>JSON</a>
             </div>
           </div>
+          <div id="leaderboard">
+            <div class="legend compact-legend" aria-hidden="true"><span>Full</span><span>Partial</span><span>Missed</span></div>
+            <table id="rankings">
+              <caption class="sr-only">Redaction results. Select a column to sort. A diamond marks the best value in each column.</caption>
+              <thead><tr><th scope="col">Tool</th></tr></thead>
+              <tbody></tbody>
+            </table>
+            <div class="rank-foot">
+              <p id="leader" role="status"></p>
+              <span id="scale-note"></span>
+              <span class="key"><span aria-hidden="true">◆</span> Best in column</span>
+            </div>
+          </div>
+        </div>
+        <p id="tradeoff"></p>
+        <section id="measures">
+          <h2>Accuracy and latency</h2>
+          <p id="metric-summary">Higher precision and recall are better. Lower values are better for the other measures.</p>
+          <div class="compact-sort">
+            <label for="rank-metric">Sort by</label>
+            <select id="rank-metric"></select>
+            <button type="button" id="sort-direction"></button>
+          </div>
+          <table id="details-table">
+            <caption class="sr-only">Detection accuracy, unnecessary masking and latency for the same records</caption>
+            <thead><tr><th scope="col">Configuration</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </section>
+        <div class="breakdowns">
+          <details class="how-scored" id="charts">
+            <summary>Explore a metric or data type <svg class="icon" aria-hidden="true"><use href="../site/icons.svg?v=2#fold"/></svg></summary>
+            <div id="controls">
+              <label for="metric">Metric
+                <select id="metric">
+                  <optgroup label="What stays private">
+                    <option value="full_recall">Full coverage</option>
+                    <option value="direct_recall">Direct identifiers</option>
+                    <option value="leak_rate">Documents with misses</option>
+                    <option value="exposed_rate">Exposed characters</option>
+                    <option value="extra_rate">Extra masking</option>
+                    <option value="unlabeled_rate" id="unlabeled-option">Masking without labels</option>
+                  </optgroup>
+                  <optgroup label="Exact matches">
+                    <option value="f1" selected>Exact F1 score</option>
+                    <option value="precision">Precision</option>
+                    <option value="recall">Recall</option>
+                  </optgroup>
+                  <optgroup label="Speed after warm-up">
+                    <option value="median_ms">Median latency</option>
+                    <option value="p95_ms">95th percentile latency</option>
+                    <option value="p99_ms">99th percentile latency</option>
+                    <option value="docs_s">Documents per second</option>
+                    <option value="chars_s">Characters per second</option>
+                  </optgroup>
+                  <optgroup label="Separate checks">
+                    <option value="first_ms">First result</option>
+                    <option value="resident_mib">Memory in use</option>
+                    <option value="clean_changed">False alarms on controls</option>
+                  </optgroup>
+                </select>
+              </label>
+              <label for="category">Data type
+                <select id="category" aria-describedby="hint"><option value="">All categories</option></select>
+              </label>
+            </div>
+            <div id="report"></div>
+            <div class="notes">
+              <span id="hint"></span>
+              <a id="share" data-share hidden><svg class="icon" aria-hidden="true" width="20" height="20"><use href="../site/icons.svg?v=2#link"/></svg>Copy link</a>
+              <a id="csv" hidden><svg class="icon" aria-hidden="true" width="20" height="20"><use href="../site/icons.svg?v=2#download"/></svg>CSV</a>
+              <a id="chart-json" download href="results-expanded-v0.2.0.json"><svg class="icon" aria-hidden="true" width="20" height="20"><use href="../site/icons.svg?v=2#download"/></svg>JSON</a>
+            </div>
+            <details id="gaps" hidden>
+              <summary>Which fields did Veilspan Balanced miss most often? <svg class="icon" aria-hidden="true" width="20" height="20"><use href="../site/icons.svg?v=2#fold"/></svg></summary>
+              <p id="gap-sample"></p>
+              <ol id="gap-list"></ol>
+            </details>
+          </details>
           <details class="how-scored" id="dataset-summary">
             <summary>Who wins on each dataset? <svg class="icon" aria-hidden="true"><use href="../site/icons.svg?v=2#fold"/></svg></summary>
             <p id="winners-info"></p>
@@ -93,76 +152,15 @@
             </table>
           </details>
           <details class="how-scored" id="rank-method">
-            <summary>How are winners decided? <svg class="icon" aria-hidden="true" width="20" height="20"><use href="../site/icons.svg?v=2#fold"/></svg></summary>
-            <p>Each column marks the best measured result among the visible configurations. Select a column to rank by that metric. The 0.2 rows show builds tested before publication. Hide previews to compare only the packages released at the time of testing.</p>
-            <p>Precision measures how often a flagged span matches a labeled value exactly. Recall measures how many labeled values the detector found with both boundaries correct. F1 balances the two. We pool counts and ignore category names, so datasets with more labeled values carry more weight.</p>
-            <p>The accuracy retest reuses 15,752 documents from the speed study. Only the preview modes were rerun. The two earlier studies cover two datasets. Compare results within one study.</p>
-            <p>Higher is better for F1, precision, recall and speed. Lower is better for misses, exposure, extra masking and memory. A document counts as a miss if any part of a labeled value remains visible, even a space. Exposed measures the share of sensitive characters left visible. Extra masking measures the share of other characters hidden.</p>
-            <p><a href="?sample=short">Compare full redaction speed</a> on short messages. The <a href="?sample=expanded&amp;sort=docs_s#benchmarks">original speed and memory study</a> timed detection only for Presidio and scrubadub. The <a href="#modes">mode guide</a> shows a separate preview retest.</p>
-          </details>
-          <details class="how-scored" id="speed-method" hidden>
-            <summary>How did we measure speed? <svg class="icon" aria-hidden="true"><use href="../site/icons.svg?v=2#fold"/></svg></summary>
-            <p>We picked 20 messages of 40–600 characters from each dataset. Each tool processed all 120 messages one at a time, three times after warm-up, on the same Windows PC. Docs/s is the middle of the three rates. Median and P95 show how long 50% and 95% of calls took.</p>
-            <p>The clock stops when the tool returns masked text. We used Microsoft Presidio Analyzer and Anonymizer with the small English spaCy model, the default scrubadub cleaner, Veilspan v0.1.0 and the three preview modes. Startup, downloads, browser overhead and restoring a reply are outside the timer.</p>
-            <p>We checked detection separately against 431 labeled values. Recall counts exact matches among those labels. Precision counts exact matches among detections. F1 balances both. This small sample can overlap development data. Use the <a href="./">15,752-document ranking</a> for broader accuracy results.</p>
-            <p><a href="https://github.com/sanketpatel32/veilspan/tree/main/benchmarks#short-message-speed">Read the method and reproduce this test</a> or <a download href="short-text.csv">download all six rows</a>.</p>
-          </details>
-        </div>
-        <div id="charts">
-          <form id="controls" aria-label="Benchmark filters" hidden>
-            <label for="split">Study<select id="split"></select></label>
-            <label for="dataset">Dataset<select name="dataset" id="dataset"></select></label>
-            <label for="metric">Metric
-              <select id="metric">
-                <optgroup label="What stays private">
-                  <option value="full_recall">Full coverage</option>
-                  <option value="direct_recall">Direct identifiers</option>
-                  <option value="leak_rate">Documents with misses</option>
-                  <option value="exposed_rate">Exposed characters</option>
-                  <option value="extra_rate">Extra masking</option>
-                  <option value="unlabeled_rate" id="unlabeled-option">Masking without labels</option>
-                </optgroup>
-                <optgroup label="Exact matches">
-                  <option value="f1" selected>Exact F1 score</option>
-                  <option value="precision">Precision</option>
-                  <option value="recall">Recall</option>
-                </optgroup>
-                <optgroup label="Speed after warm-up">
-                  <option value="median_ms">Median latency</option>
-                  <option value="p95_ms">95th percentile latency</option>
-                  <option value="p99_ms">99th percentile latency</option>
-                  <option value="docs_s">Documents per second</option>
-                  <option value="chars_s">Characters per second</option>
-                </optgroup>
-                <optgroup label="Separate checks">
-                  <option value="first_ms">First result</option>
-                  <option value="resident_mib">Memory in use</option>
-                  <option value="clean_changed">False alarms on controls</option>
-                </optgroup>
-              </select>
-            </label>
-            <label for="category">Data type
-              <select id="category" aria-describedby="hint"><option value="">All categories</option></select>
-            </label>
-          </form>
-          <div id="report" aria-live="polite" aria-atomic="true"></div>
-          <noscript><p>Balanced led the preview retest at 59.74% exact F1. <a href="https://github.com/sanketpatel32/veilspan/tree/main/benchmarks#preview-retest">Read the full leaderboard on GitHub</a>. Enable JavaScript to sort and filter it here.</p></noscript>
-
-          <div class="notes">
-            <span id="hint" hidden></span>
-            <a id="share" data-share hidden><svg class="icon" aria-hidden="true" width="20" height="20"><use href="../site/icons.svg?v=2#link"/></svg>Copy link</a>
-            <a id="csv" hidden><svg class="icon" aria-hidden="true" width="20" height="20"><use href="../site/icons.svg?v=2#download"/></svg>CSV</a>
-            <a id="chart-json" download href="results-retest-v0.2.0.json"><svg class="icon" aria-hidden="true" width="20" height="20"><use href="../site/icons.svg?v=2#download"/></svg>JSON</a>
-          </div>
-          <details id="gaps" hidden>
-            <summary>Which fields did Veilspan Balanced miss most often? <svg class="icon" aria-hidden="true" width="20" height="20"><use href="../site/icons.svg?v=2#fold"/></svg></summary>
-            <p id="gap-sample"></p>
-            <ol id="gap-list"></ol>
+            <summary>How to read the results <svg class="icon" aria-hidden="true"><use href="../site/icons.svg?v=2#fold"/></svg></summary>
+            <p id="definition"></p>
+            <p>Precision is the share of detections that matched a labeled value exactly. Recall is the share of labeled values detected exactly. F1 combines the two. A mask can cover an entire value without matching its exact boundaries.</p>
+            <p>Exposed is the share of sensitive characters left visible. Extra masking counts the share of other characters hidden. Lower is better for both, and for latency. Annotations can be incomplete. Always review the output.</p>
+            <p id="timing-method">We timed each call until the tool returned masked text. Setup and downloads are excluded. Each dot shows the median speed across warm runs on one Windows PC. The line behind it spans the slowest to fastest run. Median and P95 show how long 50% and 95% of calls took or less.</p>
+            <p><a href="https://github.com/sanketpatel32/veilspan/tree/main/benchmarks#reproduce">Reproduce the measurements</a> or <a href="results-expanded-v0.2.0.csv" download>download all 42 full-study rows</a>.</p>
           </details>
         </div>
       </div>
-      <p class="limitation" id="accuracy-note">Even the top tool can miss details. Review every message. <a href="https://github.com/sanketpatel32/veilspan/tree/main/benchmarks">Read the results and methodology</a> or <a download href="results-retest-v0.2.0.csv">download the accuracy retest CSV</a>.</p>
-      <p class="limitation" id="speed-note" hidden>Recall shows the share of 431 labeled values detected exactly. These timings apply to short messages. The <a href="./">15,752-document ranking</a> covers a wider mix of texts. The <a href="?sample=expanded&amp;sort=docs_s">earlier speed study</a> timed detection only for Presidio and scrubadub.</p>
     </div>
   </section>
   <div class="wrap studies">
@@ -173,16 +171,14 @@
         <div class="section-head">
           <div>
             <h3>Which mode should I use?</h3>
-            <p>The playground uses Structured. Balanced and High Recall require local models. All three are available in <a href="../guide/#modes">Veilspan 0.2.0</a>. The speeds below come from the builds tested before release.</p>
+            <p>The playground uses Structured. Balanced and High Recall require local models. All three are available in <a href="../guide/#modes">Veilspan 0.2.0</a>. The speeds below use the published wheel.</p>
           </div>
-          <label id="workload" for="mode-dataset" hidden>Show speeds for
-            <select id="mode-dataset" aria-describedby="mode-method"></select>
-          </label>
+          <a class="quiet" href="#benchmarks">Change dataset</a>
         </div>
         <div class="mode-comparison">
           <p class="mode-input"><span>Sample input</span> Maya Chen from Acme Corp sent an email to maya@example.org.</p>
           <table class="modes">
-            <caption class="sr-only">Veilspan preview modes on the same synthetic sentence, with benchmark speeds after warm-up</caption>
+            <caption class="sr-only">Veilspan 0.2.0 modes on the same synthetic sentence, with benchmark speeds after warm-up</caption>
             <thead><tr>
               <th scope="col">Veilspan mode</th>
               <th scope="col">When to use it</th>
@@ -194,24 +190,24 @@
                 <th scope="row">Balanced<small>Default</small></th>
                 <td><strong>Support tickets and email</strong>Start here for mixed text. The Desert Ant model finds names and addresses. Local rules add dates and IDs.</td>
                 <td class="tokens"><mark>[GIVEN_NAME_1]</mark> <mark>[SURNAME_1]</mark> from Acme Corp sent an email to <mark>[EMAIL_1]</mark>.</td>
-                <td class="mode-speed"><strong>24.8 docs/s</strong><small>Median 30.006 ms</small><small>P95 91.248 ms</small></td>
+                <td class="mode-speed"><strong>18.3 docs/s</strong><small>Median 29.995 ms</small><small>P95 175.573 ms</small></td>
               </tr>
               <tr id="mode-high_recall">
                 <th scope="row">High Recall<small>Extra detection</small></th>
                 <td><strong>English text for human review</strong>Use when a miss costs more than an extra mask. Adds Microsoft Presidio to Balanced. It can hide useful context.</td>
                 <td class="tokens"><mark>[PERSON_1]</mark> from <mark>[ORG_1]</mark> sent an email to <mark>[EMAIL_1]</mark>.</td>
-                <td class="mode-speed"><strong>18.1 docs/s</strong><small>Median 41.594 ms</small><small>P95 130.398 ms</small></td>
+                <td class="mode-speed"><strong>14.4 docs/s</strong><small>Median 41.695 ms</small><small>P95 211.694 ms</small></td>
               </tr>
               <tr id="mode-structured">
                 <th scope="row">Structured<small>Rules only</small></th>
                 <td><strong>Logs and predictable fields</strong>Use for emails, IPs and labeled IDs without loading a model. Names and credentials can stay visible.</td>
                 <td class="tokens">Maya Chen from Acme Corp sent an email to <mark>[EMAIL_1]</mark>.</td>
-                <td class="mode-speed"><strong>1,547.6 docs/s</strong><small>Median 0.373 ms</small><small>P95 1.896 ms</small></td>
+                <td class="mode-speed"><strong>1,596.2 docs/s</strong><small>Median 0.334 ms</small><small>P95 1.972 ms</small></td>
               </tr>
             </tbody>
           </table>
         </div>
-        <p class="limitation" id="mode-method" role="status">15,752 documents averaging 638 characters. The preview retest used one warm pass on a Windows PC. P95 is the time within which 95% of documents finished.</p>
+        <p class="limitation" id="mode-method" role="status">15,752 documents averaging 638 characters. We timed six warm passes on a Windows PC. P95 is the time within which 95% of documents finished.</p>
       </section>
     </details>
     <details id="ages">
@@ -220,7 +216,7 @@
         <div class="section-head">
           <div>
             <h3>Age detection</h3>
-            <p>Veilspan checks for personal ages by default. Toggle the option to include a group average. This separate test came after the accuracy retest.</p>
+            <p>Veilspan checks for personal ages by default. Toggle the option to include a group average. This check uses 5,000 other documents.</p>
           </div>
           <div class="report-links">
             <a class="quiet" href="https://github.com/sanketpatel32/veilspan/blob/main/benchmarks/age-review.md">Read the age review <svg class="icon" aria-hidden="true"><use href="../site/icons.svg?v=2#external"/></svg></a>
@@ -243,19 +239,19 @@
           </div>
           <div class="age-results">
             <h4>Balanced on 5,000 Nemotron documents</h4>
-            <p>We revised the rules and retested the same documents. Balanced hid <strong>468 of 491</strong> labeled ages. It matched the exact AGE label and boundaries for 460.</p>
+            <p>The published 0.2.0 wheel hid <strong>468 of 491</strong> labeled ages by default. Including group averages hid 6 more.</p>
             <table>
-              <caption class="sr-only">Before and after the personal-age rule changes, with group averages off</caption>
-              <thead><tr><th scope="col">Measure</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+              <caption class="sr-only">Balanced with and without group statistics on the same documents</caption>
+              <thead><tr><th scope="col">Measure</th><th scope="col">Default</th><th scope="col">With averages</th></tr></thead>
               <tbody>
-                <tr><th scope="row">Fully hidden</th><td>440</td><td>468</td></tr>
-                <tr><th scope="row">Missed ages</th><td>51</td><td>23</td></tr>
-                <tr><th scope="row">Exact AGE F1</th><td>85.46%</td><td>88.55%</td></tr>
+                <tr><th scope="row">Fully hidden</th><td>468</td><td>474</td></tr>
+                <tr><th scope="row">Missed ages</th><td>23</td><td>17</td></tr>
+                <tr><th scope="row">Exact AGE F1</th><td>88.55%</td><td>89.19%</td></tr>
               </tbody>
             </table>
           </div>
         </div>
-        <p class="limitation"><strong>What about the 23 misses?</strong> We found six group averages, 16 values such as amounts and deadlines, and one unclear number. A separate check on the 18 affected documents masked all six averages with the option on. The table keeps the original 23 misses.</p>
+        <p class="limitation"><strong>What about the 23 misses?</strong> Our earlier review found six averages, 16 values such as amounts and deadlines, and one unclear number. We kept all of the original labels and ran both settings on every document.</p>
         <details class="mode-setup" id="age-python">
           <summary>Use age detection in Python <svg class="icon" aria-hidden="true"><use href="../site/icons.svg?v=2#fold"/></svg></summary>
           <p>The checkbox changes both the code and the sample output. Run this example with <a href="../guide/#install">Veilspan 0.2.0</a> and Python alone.</p>

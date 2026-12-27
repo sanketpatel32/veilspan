@@ -1,209 +1,194 @@
 # Redaction benchmarks
 
-[Interactive leaderboard](https://sanketpatel32.github.io/veilspan/benchmarks/) · [Redaction speed](#short-message-speed) · [Mode guide](https://sanketpatel32.github.io/veilspan/benchmarks/#modes) · [Retest CSV](results-retest-v0.2.0.csv) · [Retest JSON](results-retest-v0.2.0.json) · [Age review](age-review.md)
+[Compare all six tools](https://sanketpatel32.github.io/veilspan/benchmarks/) · [Short messages](#short-message-speed) · [Faster Balanced batches](#balanced-batches) · [Age check](age-review.md) · [CSV](results-expanded-v0.2.0.csv) · [JSON](results-expanded-v0.2.0.json)
 
-[Veilspan 0.2.0 is available on PyPI](https://pypi.org/project/veilspan/0.2.0/). In these studies, “preview” identifies the build used when we took the measurements. Different studies used different development builds. The filter for released tools shows only versions published at the time of each study.
+## Leaderboard
 
-## Preview retest
+On 27 December 2026 (UTC), we installed the published [Veilspan 0.2.0 wheel](https://pypi.org/project/veilspan/0.2.0/) and the [0.1.0 baseline](https://pypi.org/project/veilspan/0.1.0/) in separate Python environments. All six configurations processed the same **15,752 English documents with 81,100 labeled values** from six sources. We timed each one through the return of masked text and checked repeated outputs across six passes.
 
-Balanced scored **59.74% exact F1** on 15,752 English documents with 81,100 target values. We retested three Veilspan modes before release on six datasets we used during development. The reference rows for Veilspan 0.1.0, Presidio and scrubadub retain the original measurements on those exact records. Use these results to compare behavior on known data. A separate [age review](age-review.md) covers later changes.
+| Rank | Configuration | Exact F1 | Precision | Recall | Fully masked | Exposed | Extra masking | Docs/s |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | Veilspan Balanced 0.2.0 | **59.74%** | 62.25% | 57.43% | 60.07% | 30.07% | 1.85% | 18.3 |
+| 2 | Veilspan High Recall 0.2.0 | 52.47% | 43.76% | **65.50%** | **80.26%** | **14.92%** | 7.51% | 14.4 |
+| 3 | Veilspan Structured 0.2.0 | 51.09% | **75.52%** | 38.60% | 40.20% | 56.77% | 0.90% | **1,596.2** |
+| 4 | Veilspan 0.1.0 | 42.64% | 50.50% | 36.89% | 38.06% | 49.21% | 1.19% | 18.0 |
+| 5 | Presidio + spaCy small | 41.85% | 36.48% | 49.07% | 62.01% | 32.58% | 7.11% | 24.7 |
+| 6 | scrubadub 2.0.1 | 18.82% | 68.28% | 10.91% | 12.67% | 79.71% | **0.78%** | 1,110.9 |
 
-| Rank | Configuration | Exact F1 | Precision | Recall | Doc miss rate | Exposed | Extra masking |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | Veilspan Balanced (preview) | **59.74%** | 62.25% | 57.42% | 84.71% | 30.07% | 1.85% |
-| 2 | Veilspan High Recall (preview) | 52.46% | 43.76% | **65.49%** | **55.66%** | **14.92%** | 7.51% |
-| 3 | Veilspan Structured (preview) | 51.09% | **75.53%** | 38.60% | 93.85% | 56.77% | 0.90% |
-| 4 | Veilspan 0.1.0 | 42.64% | 50.50% | 36.89% | 96.03% | 49.21% | 1.19% |
-| 5 | Presidio + spaCy small | 41.85% | 36.48% | 49.07% | 85.43% | 32.58% | 7.11% |
-| 6 | scrubadub | 18.82% | 68.28% | 10.91% | 99.59% | 79.71% | **0.78%** |
+Ranks use exact F1 pooled across all six datasets. Bold marks the best measured value in each column. Higher is better for F1, precision, recall, fully masked values and speed. Lower is better for exposed characters and extra masking.
 
-F1, precision and recall count exact character boundaries across all categories. Higher is better. Lower is better in the last three columns. Doc miss rate counts positive documents where any sensitive character stayed visible. Exposed measures the share of annotated characters still visible. Extra masking measures the share of other characters hidden. We sum counts across datasets before calculating each rate.
+Balanced led exact F1 by 17.11 percentage points over Veilspan 0.1.0 (paired 95% bootstrap interval 16.74 to 17.49 points). High Recall left the fewest labeled characters visible. Even so, it missed at least one sensitive character in 7,970 of 14,320 documents with target labels. This includes spaces.
 
-### What changed in the retest
+These are regression results on known data. We used the same records while developing the rules. They can help you choose what to test, but they cannot establish performance on your own data.
 
-- Balanced improved from 53.46% to 59.74% exact F1. The gain was uneven. On Ylemis India it rose from 38.11% to 63.29%. On Gretel PII it fell from 74.53% to 73.79%. A full name can be masked together when the reference marks first and last names separately.
-- On Tamarillo, Balanced fully masked 75 of 89 labeled API keys, 59 of 73 passwords and 85 of 85 credentialed database URLs. Its earlier build missed all 89 API keys. Continue to use a dedicated secrets scanner.
-- High Recall still left at least one annotated character in 7,970 of 14,320 documents with target values. Of 100 separate synthetic controls with no personal data, Structured flagged 0, Balanced flagged 24 and High Recall flagged 58.
+### Why Structured and Balanced differ
 
-The retested wheel has SHA-256 `534577646fc7cd410a8f0f11751e88c633d9970f9fbedfcc21ebf39d050b0a36`. Each mode was called through the installed Python API. We checked restoration and offsets. The [JSON](results-retest-v0.2.0.json) identifies each row's source, dataset revisions, row-selection digests, field counts and 95% paired document bootstrap intervals for pooled F1. The [CSV](results-retest-v0.2.0.csv) contains rates as fractions, counts and provenance for every workload.
+Structured applies Python rules for patterns such as email addresses and labeled IDs. Balanced runs those rules while a local Desert Ant model checks context, including names in prose. It waits for the model and merges both sets of detections before masking. High Recall also runs Microsoft Presidio with the small English spaCy model.
 
-### Preview speed
+On the full study, Structured handled 87.2× as many documents per second as Balanced. Balanced matched 15,267 more labeled values exactly. It exposed 30.07% of sensitive characters, compared with 56.77% for Structured. See [the same sentence in all three modes](https://sanketpatel32.github.io/veilspan/benchmarks/#modes).
 
-These timings are from one warm pass on a Windows x64 PC with Python 3.12.10. The preview modes use the same six workloads. Setup and downloads are excluded. The [original speed ranking](https://sanketpatel32.github.io/veilspan/benchmarks/?sample=expanded&sort=docs_s#benchmarks) compares all six configurations using three passes and an earlier preview build.
+### Results by dataset
 
-| Preview mode | Documents/s | Median | P95 |
-| --- | ---: | ---: | ---: |
-| Structured | **1,547.6** | **0.373 ms** | **1.896 ms** |
-| Balanced | 24.8 | 30.006 ms | 91.248 ms |
-| High Recall | 18.1 | 41.594 ms | 130.398 ms |
+The table shows exact F1. Select a dataset to compare masking and speed alongside accuracy. The datasets differ in subject matter, length and annotation policy. Nemotron contributes 42,739 of the 81,100 labels.
+
+| Dataset | Docs | Labels | 0.1.0 | Balanced | High Recall | Structured | Presidio | scrubadub |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Gretel](https://sanketpatel32.github.io/veilspan/benchmarks/?dataset=gretel&sample=expanded) | 2,000 | 8,614 | 49.64% | **73.78%** | 65.35% | 64.60% | 49.87% | 24.08% |
+| [Nemotron](https://sanketpatel32.github.io/veilspan/benchmarks/?dataset=nemotron&sample=expanded) | 5,000 | 42,739 | 56.85% | **69.49%** | 60.01% | 46.48% | 52.33% | 18.86% |
+| [Gretel Finance](https://sanketpatel32.github.io/veilspan/benchmarks/?dataset=finance&sample=expanded) | 2,891 | 12,853 | 13.78% | 28.37% | 24.22% | **30.71%** | 19.86% | 6.39% |
+| [Ylemis India](https://sanketpatel32.github.io/veilspan/benchmarks/?dataset=ylemis&sample=expanded) | 3,655 | 14,858 | 37.53% | 63.29% | **75.71%** | 73.55% | 49.57% | 28.13% |
+| [Mozilla Chat](https://sanketpatel32.github.io/veilspan/benchmarks/?dataset=mozilla&sample=expanded) | 1,895 | 1,016 | 34.87% | **52.37%** | 48.62% | 48.50% | 41.94% | 6.50% |
+| [Tamarillo Agent](https://sanketpatel32.github.io/veilspan/benchmarks/?dataset=tamarillo&sample=expanded) | 311 | 1,020 | 14.12% | 46.42% | 37.75% | **53.32%** | 20.44% | 10.47% |
+
+### Speed after warm-up
+
+We timed the Python call that returns masked text. For Presidio this includes the anonymizer. For scrubadub it includes `Scrubber.clean`. The range includes all six pass rates. Median, P95 and P99 are per-document times pooled across the passes. First result includes imports and initialization with cached models. Memory is a resident snapshot, including child processes.
+
+| Configuration | Docs/s | Range/s | Chars/s | Median ms | P95 ms | P99 ms | First ms | MiB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Structured | 1,596.2 | 1,463.9–2,087.7 | 1,019,045 | 0.334 | 1.972 | 3.006 | 143.0 | 37.6 |
+| scrubadub | 1,110.9 | 711.6–1,369.7 | 709,256 | 0.554 | 2.848 | 6.576 | 6,363.8 | 160.4 |
+| Presidio | 24.7 | 22.5–37.4 | 15,786 | 24.841 | 106.174 | 160.816 | 3,652.7 | 160.4 |
+| Balanced | 18.3 | 8.7–39.8 | 11,692 | 29.995 | 175.573 | 424.050 | 251.0 | 93.1 |
+| 0.1.0 | 18.0 | 14.7–30.6 | 11,499 | 33.049 | 154.408 | 328.892 | 232.3 | 92.4 |
+| High Recall | 14.4 | 9.8–31.7 | 9,163 | 41.695 | 211.694 | 465.116 | 5,145.1 | 214.4 |
+
+Timings come from one Windows PC. Background activity, thermals and document length affect the results. We saw substantial variation on some workloads. The widest relative range was for Balanced on Gretel Finance, at 3.8–21.6 documents/s. Across all six datasets, Balanced processed 8.7–39.8 documents/s. Treat small speed differences as inconclusive.
+
+### Throughput in each pass
+
+We saw a large spread in the first three passes, so we added three more and retained every pass. We ran one configuration at a time. Each occupied every position in the order once. The table shows documents per second for the same 15,752 documents each time.
+
+| Configuration | Pass 1 | Pass 2 | Pass 3 | Pass 4 | Pass 5 | Pass 6 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Structured | 1,717.7 | 2,087.7 | 1,644.9 | 1,547.5 | 1,477.9 | 1,463.9 |
+| scrubadub | 1,369.7 | 1,328.6 | 1,027.7 | 1,052.5 | 1,169.4 | 711.6 |
+| Presidio | 25.4 | 26.6 | 37.4 | 24.1 | 22.5 | 22.8 |
+| Balanced | 8.7 | 17.6 | 39.8 | 36.5 | 19.0 | 17.6 |
+| 0.1.0 | 14.7 | 15.9 | 30.6 | 15.0 | 20.1 | 20.3 |
+| High Recall | 15.5 | 15.0 | 31.7 | 11.1 | 13.7 | 9.8 |
+
+Use the ranges when comparing close results. The [short-message test](#short-message-speed) uses shorter inputs. The [historical preview study](#preview-retest) timed only detection positions for two competitors. Comparing rates across those studies would mix different workloads or operations.
+
+### Matching quality and unnecessary masking
+
+Full, partial and missed counts refer to the 81,100 labeled values. Documents with misses use the 14,320 documents with target labels. The next column counts flags in 1,432 documents without target labels, which can include unannotated personal information. The final column counts flags in 100 separate control messages made from 20 software templates.
+
+| Configuration | F1, 95% interval | Full | Partial | Missed | Docs with misses | Flagged without labels | Clean controls flagged |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Balanced | 59.32%–60.16% | 48,715 | 8,497 | 23,888 | 84.71% | 874 | 24 |
+| High Recall | 52.08%–52.84% | 65,090 | 5,600 | 10,410 | 55.66% | 1,294 | 58 |
+| Structured | 50.63%–51.56% | 32,603 | 2,179 | 46,318 | 93.85% | 417 | 0 |
+| 0.1.0 | 42.20%–43.06% | 30,864 | 11,102 | 39,134 | 96.03% | 617 | 24 |
+| Presidio | 41.47%–42.24% | 50,291 | 9,901 | 20,908 | 85.43% | 1,206 | 48 |
+| scrubadub | 18.44%–19.21% | 10,276 | 679 | 70,145 | 99.59% | 148 | 0 |
+
+### Where to check the output
+
+These are the two most frequently missed data types for Balanced on each dataset. Each cell counts labels left partly or fully visible. Follow the links to compare every tool on the same field.
+
+| Dataset | Most missed | Next most missed |
+| --- | --- | --- |
+| Gretel | [name](https://sanketpatel32.github.io/veilspan/benchmarks/?dataset=gretel&metric=full_recall&type=name#charts) (345 of 385) | [medical record number](https://sanketpatel32.github.io/veilspan/benchmarks/?dataset=gretel&metric=full_recall&type=medical_record_number#charts) (228 of 1,105) |
+| Nemotron | [occupation](https://sanketpatel32.github.io/veilspan/benchmarks/?dataset=nemotron&metric=full_recall&type=occupation#charts) (1,910 of 1,921) | [company name](https://sanketpatel32.github.io/veilspan/benchmarks/?dataset=nemotron&metric=full_recall&type=company_name#charts) (1,620 of 2,533) |
+| Gretel Finance | [company](https://sanketpatel32.github.io/veilspan/benchmarks/?dataset=finance&metric=full_recall&type=company#charts) (3,198 of 3,476) | [name](https://sanketpatel32.github.io/veilspan/benchmarks/?dataset=finance&metric=full_recall&type=name#charts) (2,783 of 3,489) |
+| Ylemis India | [name](https://sanketpatel32.github.io/veilspan/benchmarks/?dataset=ylemis&metric=full_recall&type=name#charts) (3,344 of 3,647) | [organization](https://sanketpatel32.github.io/veilspan/benchmarks/?dataset=ylemis&metric=full_recall&type=organization#charts) (935 of 946) |
+| Mozilla Chat | [name](https://sanketpatel32.github.io/veilspan/benchmarks/?dataset=mozilla&metric=full_recall&type=name#charts) (94 of 241) | [date of birth](https://sanketpatel32.github.io/veilspan/benchmarks/?dataset=mozilla&metric=full_recall&type=date_of_birth#charts) (74 of 325) |
+| Tamarillo Agent | [name](https://sanketpatel32.github.io/veilspan/benchmarks/?dataset=tamarillo&metric=full_recall&type=name#charts) (217 of 237) | [username](https://sanketpatel32.github.io/veilspan/benchmarks/?dataset=tamarillo&metric=full_recall&type=username#charts) (26 of 81) |
+
+Use a dedicated scanner for secrets and review redacted output. Detector positions can differ from what a tool ultimately replaces, especially when an anonymizer merges adjacent detections.
 
 ## Short message speed
 
-How quickly can I get a masked string back? We timed six configurations on the same **120 short English messages** and checked their detection results against 431 labeled values. [Sort the results](https://sanketpatel32.github.io/veilspan/benchmarks/?sample=short) or download the [CSV](short-text.csv) and [JSON](short-text.json).
+The [short-message comparison](https://sanketpatel32.github.io/veilspan/benchmarks/?sample=short) uses the same released packages on 120 distinct messages with 431 labeled values. Structured processed 2.07× as many messages per second as scrubadub. Balanced matched 51 more values exactly than Structured. High Recall matched 91 more. Download the [CSV](short-text.csv) or [JSON](short-text.json).
 
 | Configuration | Messages/s | Range/s | Median ms | P95 ms | Exact matches | Precision | Recall | Exact F1 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Veilspan Structured (preview) | **7,533.5** | 6,618.8–7,582.1 | 0.107 | 0.344 | 219 | **71.34%** | 50.81% | 59.35% |
-| scrubadub 2.0.1 | 3,068.1 | 2,602.9–3,223.7 | 0.189 | 1.441 | 47 | 71.21% | 10.90% | 18.91% |
-| Microsoft Presidio + spaCy small | 114.4 | 92.2–115.1 | 8.122 | 20.648 | 209 | 32.06% | 48.49% | 38.60% |
-| Veilspan Balanced (preview) | 70.5 | 69.5–78.0 | 12.337 | 23.294 | 270 | 57.08% | 62.65% | **59.73%** |
-| Veilspan 0.1.0 | 60.8 | 56.3–73.3 | 13.867 | 30.478 | 136 | 39.08% | 31.55% | 34.92% |
-| Veilspan High Recall (preview) | 52.2 | 42.5–52.5 | 18.283 | 37.298 | 310 | 42.88% | **71.93%** | 53.73% |
-
-The Structured preview handled 2.46 times as many messages per second as scrubadub. High Recall found 91 more exact matches than Structured. Among [released tools](https://sanketpatel32.github.io/veilspan/benchmarks/?sample=short&released=1), scrubadub was fastest and Microsoft Presidio had the highest recall and F1 on this sample. The broader [accuracy retest](#preview-retest) uses different records and an earlier preview. A small speed test cannot settle which detector is best for your data.
+| Veilspan Structured 0.2.0 | **5,960.0** | 5,858.9–6,144.9 | 0.133 | 0.412 | 219 | **71.34%** | 50.81% | 59.35% |
+| scrubadub 2.0.1 | 2,881.8 | 2,474.6–3,043.8 | 0.203 | 1.368 | 47 | 71.21% | 10.90% | 18.91% |
+| Presidio + spaCy small | 101.1 | 90.6–113.0 | 8.631 | 20.588 | 209 | 32.06% | 48.49% | 38.60% |
+| Veilspan 0.1.0 | 73.8 | 72.9–75.5 | 12.458 | 21.703 | 136 | 39.08% | 31.55% | 34.92% |
+| Veilspan Balanced 0.2.0 | 73.4 | 72.4–74.4 | 12.097 | 22.198 | 270 | 57.08% | 62.65% | **59.73%** |
+| Veilspan High Recall 0.2.0 | 49.8 | 47.7–50.0 | 18.260 | 39.205 | 310 | 42.88% | **71.93%** | 53.73% |
 
 ### What we timed
 
 - **Messages.** We took the first 20 eligible messages in file order from each of the [six pinned sources](#datasets-and-attribution). We accepted 40–600 characters, used the same source-specific annotation and language checks as the corpus loaders, skipped invalid annotations and duplicate texts, and interleaved the six sources. The 120 distinct messages totaled 33,026 characters (275 on average). Some records can overlap earlier studies and development data.
-- **Python calls.** Veilspan returned `redacted_text`. [Microsoft Presidio Analyzer](https://github.com/microsoft/presidio) with spaCy small passed its detections to [Presidio Anonymizer](https://pypi.org/project/presidio-anonymizer/2.2.366/) and returned `.text`. Both components used 2.2.366. [scrubadub](https://scrubadub.readthedocs.io/en/stable/) 2.0.1 used its default `Scrubber.clean`. All tools used local inference. Only Veilspan created a reversible mapping in this test.
-- **Timing.** On December 26, 2026 UTC we used Python 3.12.10 on one Windows x64 PC with an Intel Core i7-12650H. Each configuration ran alone in its own process. After 12 warm-up calls we reused the same client for three sequential passes, one message per call. Throughput is the median of the three rates. The range shows the slowest and fastest passes. Median and P95 use all 360 timings per configuration. We excluded setup, downloads, I/O outside the call, restoration and scoring. The browser worker has different overhead.
-- **Checks.** Every call returned non-empty text. We checked for identical outputs across passes, verified Veilspan restoration and scored detector positions separately using [the existing exact-match rules](#reading-the-numbers). Exact recall counts labels with both boundaries matched, excluding partial matches. It does not guarantee that the final text is safe to share.
+- **Python calls.** Veilspan returned `redacted_text`. [Microsoft Presidio Analyzer](https://github.com/microsoft/presidio) with spaCy small passed its detections to [Presidio Anonymizer](https://pypi.org/project/presidio-anonymizer/2.2.366/) and returned `.text`. Both components used 2.2.366. [scrubadub](https://scrubadub.readthedocs.io/en/stable/) 2.0.1 used its default `Scrubber.clean`. All tools used local inference. Veilspan also created a reversible mapping.
+- **Timing.** Each tool ran in an isolated process. We reused the same client after 12 warm-up calls for three sequential passes. The 360 timings per tool exclude scoring, restoration, setup and browser overhead. We checked non-empty, repeatable output and scored detector positions separately. See [the runner](short_text.py) and [reproduction steps](#reproduce).
 
-### Reproduce the short test
+## Balanced batches
 
-Use the official CLI and cached model described under [Reproduce](#reproduce). These commands create isolated environments for the release and the same preview wheel used by the playground. On Windows use `Scripts/python.exe` in place of `bin/python`. The first run downloads any missing dataset files to `.cache/`.
+The [CSV example](../examples/batch_csv.py) keeps one Balanced client open for an entire file. On the same 120 distinct messages, creating a client for each row took 9.06 seconds. Opening one client for the file took **1.82 seconds** (4.98× as many messages per second). Every output row matched the sequential reference.
 
-```sh
-uv venv .cache/v01 --python 3.12
-uv pip install --python .cache/v01/bin/python veilspan==0.1.0 psutil==7.1.3
-uv venv .cache/short --python 3.12
-uv pip install --python .cache/short/bin/python -r benchmarks/requirements.txt presidio-anonymizer==2.2.366 try/vendor/veilspan-0.2.0-py3-none-any.whl
-.cache/short/bin/python -I benchmarks/short_text.py --baseline .cache/v01/bin/python --output .cache/short-text
-```
+Both tests include startup with cached model files, in-memory CSV processing, and shutdown. Input assembly and verification are outside the timer. We alternated the order and used the median of three trials. The example reads 100 rows per batch and never reuses results across batches. The gain comes from avoiding repeated startup. For a distinct message in prose, Balanced still needs the full model call.
 
-The [runner](short_text.py) writes aggregate JSON and CSV. The JSON includes the wheel digest, package versions, dataset revisions, selection digests and individual pass rates. Rates vary with the hardware, CPU load and message mix.
+### Standalone fields
 
-## Original three-run study
+The [example’s field helper](../examples/batch_csv.py) skips a model call only when one rule covers the entire input. For example, a single email address can qualify. In 0.2.0 that rule wins any overlapping detection. When a rule covers just part of the text, the model still receives the entire record. Use the regular batch API for prose to avoid an extra rules pass.
 
-[Original leaderboard](https://sanketpatel32.github.io/veilspan/benchmarks/?sample=expanded#benchmarks) · [Original CSV](results-expanded-v0.2.0.csv) · [Original JSON](results-expanded-v0.2.0.json) · [Earlier JSON](results-v0.2.0.json)
+We passed each of the 431 labeled values from the short messages as a **separate field**, giving 399 distinct strings. On this batch we avoided 146 model calls (36.6%) and processed 1.67× as many fields per second. The results were identical, including labels, offsets, confidence, source and restore mappings.
 
-We ran six configurations on **15,752 distinct English documents with 81,100 labeled values** from six datasets. These are fresh records, separate from the [earlier 3,000-document comparison](#earlier-leaderboard). We ran each detector three times and checked that its outputs repeated. The [released-only comparison](https://sanketpatel32.github.io/veilspan/benchmarks/?sample=expanded&released=1#benchmarks) excludes all three preview modes.
+| Standalone values | Model calls | Batch ms | Values/s |
+| --- | ---: | ---: | ---: |
+| Balanced | 399 | 3,356.1 | 128.4 |
+| CSV field shortcut | 253 | 2,006.8 | 214.8 |
 
-Balanced, High Recall and Structured are modes of the same Veilspan v0.2.0 package. Start with Balanced for mixed text. Use High Recall for review workflows where missing an identifier costs more than masking extra words. Structured uses rules alone for predictable fields in logs and forms. It can leave names visible. [Use the Python guide](https://sanketpatel32.github.io/veilspan/guide/#modes) to try each mode.
+Both paths used one warm client with the same inputs in the same order. We alternated which path ran first and report median duration over four runs. This isolates the cost of processing standalone fields. Removing context from a message can change detections, so keep messages intact. The single-document leaderboard uses the unmodified published package throughout.
 
-## Leaderboard
+### Multiple warm clients
 
-This table and the workload breakdowns below preserve the original three-run study. See the [preview retest](#preview-retest) for the updated accuracy ranking.
+Each client owns a separate model. One warm client was fastest here and used the least memory.
 
-Ranks use pooled exact-match F1. **Bold** marks the best observed result in each column. Lower is better for document miss rate and memory. The sources have different label policies. Give the [per-dataset results](#results-by-dataset) more weight when one workload resembles yours.
+| Warm Balanced clients | Batch ms | Messages/s | Speedup | Model processes, MiB |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 1,637.9 | 73.3 | 1.00× | 56.9 |
+| 2 | 2,022.9 | 59.3 | 0.81× | 112.1 |
+| 4 | 3,283.2 | 36.6 | 0.50× | 216.7 |
 
-| Rank | Configuration | Exact F1 | Precision | Recall | Doc miss rate | Docs/s | Memory (MiB) |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | Veilspan Balanced (preview) | **53.46%** | 56.22% | 50.95% | 88.02% | 17.6 | 91.3 |
-| 2 | Veilspan High Recall (preview) | 48.25% | 40.26% | **60.19%** | **68.25%** | 15.2 | 213.6 |
-| 3 | Veilspan 0.1.0 | 42.64% | 50.50% | 36.89% | 96.03% | 19.6 | 90.8 |
-| 4 | Presidio + spaCy small | 41.85% | 36.48% | 49.07% | 85.43% | 25.8 | 157.8 |
-| 5 | Veilspan Structured (preview) | 35.81% | 66.19% | 24.55% | 96.91% | **1,746.6** | **35.9** |
-| 6 | scrubadub | 18.82% | **68.28%** | 10.91% | 99.59% | 1,235.9 | 159.8 |
+We compared one warm client using `redact_many` with [two and four concurrent clients](../examples/parallel_batch.py) using the same 120 distinct messages. Each setting had 12 warm-up messages and three trials in rotating order. We measured total batch time and checked that every result, including labels, offsets and restoration data, matched sequential Balanced. Speedup is the ratio of median elapsed times. Memory is the median sum of child-process RSS after warm-up. Shared pages can count twice.
 
-Among the three released configurations we tested, Veilspan v0.1.0 had the highest exact F1 (42.64%). Presidio led recall (49.07%) and scrubadub processed the most documents per second (1,235.9).
+In a separate diagnostic, the client spent 97.4% of one sequential batch waiting for CLI communication to finish. That time includes model work and communication. It excludes local work that overlapped the model call. See [the measurement code](parallel.py) and [individual trials](parallel-v0.2.0.json).
 
-Veilspan Balanced improved exact F1 by **10.82 percentage points** over v0.1.0 (paired 95% bootstrap interval +10.50 to +11.16 points). High Recall had the lowest document miss rate, yet left at least one annotated character visible in 9,774 of the 14,320 documents with target labels (68.25%). This strict definition includes whitespace.
+## Repeated records
 
-### Results by dataset
+When messages repeat, one client can already avoid duplicate work inside `redact_many`. We compared a batch with individual calls on the first 100, 50 or 25 Gretel records, repeated to reach 100 messages. We alternated the order, checked identical results and used the median of six runs for each workload. [Batch results](batch-v0.2.0.json)
 
-The following table shows exact F1 on each dataset. Select a dataset for all its measurements. The three named Veilspan modes are previews. Nemotron contributes 42,739 of the 81,100 labels, so it has more influence on the combined score than a dataset with fewer labeled values.
-
-| Dataset | Docs | Labels | v0.1.0 | Balanced | High Recall | Structured | Presidio | scrubadub |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Gretel](https://sanketpatel32.github.io/veilspan/benchmarks/?dataset=gretel&sample=expanded#benchmarks) | 2,000 | 8,614 | 49.64% | **74.53%** | 65.37% | 63.03% | 49.87% | 24.08% |
-| [Nemotron](https://sanketpatel32.github.io/veilspan/benchmarks/?dataset=nemotron&sample=expanded#benchmarks) | 5,000 | 42,739 | 56.85% | **69.17%** | 59.19% | 40.97% | 52.33% | 18.86% |
-| [Gretel Finance](https://sanketpatel32.github.io/veilspan/benchmarks/?dataset=finance&sample=expanded#benchmarks) | 2,891 | 12,853 | 13.78% | 25.28% | 23.95% | **25.76%** | 19.86% | 6.39% |
-| [Ylemis India](https://sanketpatel32.github.io/veilspan/benchmarks/?dataset=ylemis&sample=expanded#benchmarks) | 3,655 | 14,858 | 37.53% | 38.11% | **53.95%** | 11.31% | 49.57% | 28.13% |
-| [Mozilla Chat](https://sanketpatel32.github.io/veilspan/benchmarks/?dataset=mozilla&sample=expanded#benchmarks) | 1,895 | 1,016 | 34.87% | 42.24% | **45.08%** | 28.59% | 41.94% | 6.50% |
-| [Tamarillo Agent](https://sanketpatel32.github.io/veilspan/benchmarks/?dataset=tamarillo&sample=expanded#benchmarks) | 311 | 1,020 | 14.12% | 19.21% | **21.53%** | 20.60% | 20.44% | 10.47% |
-
-### Speed after warm-up
-
-In this study, Presidio Analyzer and scrubadub returned detection positions. Veilspan also generated placeholders. Use the [short message speed test](#short-message-speed) to compare complete masked text from each tool. The input lengths and preview builds differ, so avoid comparing rates across these two studies.
-
-Throughput is the median of three sequential passes. The range spans the slowest and fastest pass. Median, P95 and P99 are single-document times in milliseconds across all three passes. First result includes loading with cached weights. Downloads are excluded. Different hardware, document lengths and system load can change the order.
-
-| Configuration | Docs/s | Range (docs/s) | Chars/s | Median ms | P95 ms | P99 ms | First ms |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Structured | 1,746.6 | 1,415.4–1,962.8 | 1,115,089 | 0.276 | 1.854 | 4.623 | 55.808 |
-| scrubadub | 1,235.9 | 1,168.1–1,473.5 | 789,016 | 0.495 | 2.434 | 4.65 | 5,579.595 |
-| Presidio | 25.8 | 23.4–29.2 | 16,495 | 24.861 | 101.085 | 152.23 | 5,179.636 |
-| v0.1.0 | 19.6 | 14.3–20.4 | 12,523 | 33.133 | 160.82 | 342.392 | 197.203 |
-| Balanced | 17.6 | 16.9–18.6 | 11,260 | 33.909 | 155.072 | 334.339 | 187.98 |
-| High Recall | 15.2 | 13.7–15.3 | 9,691 | 42.554 | 184.801 | 379.377 | 4,988.052 |
-
-### Matching quality and unnecessary masking
-
-The final column counts documents without target labels where the detector flagged at least one span. These 1,432 cases include hard negatives and details that some datasets intentionally keep. A flagged document can contain unannotated private data. The separate 100-message control test uses fixed templates.
-
-| Configuration | F1, 95% interval | Exposed characters | Extra masking | Flagged out of 1,432 |
-| --- | ---: | ---: | ---: | ---: |
-| Balanced | 53.03%–53.88% | 37.06% | 1.78% | 839 (58.6%) |
-| High Recall | 47.86%–48.64% | 20.17% | 7.48% | 1,292 (90.2%) |
-| v0.1.0 | 42.20%–43.06% | 49.21% | 1.19% | 617 (43.1%) |
-| Presidio | 41.47%–42.24% | 32.58% | 7.11% | 1,206 (84.2%) |
-| Structured | 35.36%–36.31% | 72.04% | 0.83% | 359 (25.1%) |
-| scrubadub | 18.44%–19.21% | 79.71% | 0.78% | 148 (10.3%) |
-
-### Where to check the output
-
-These are the two most frequent types left partly or fully visible by Balanced on each dataset. Counts are missed values divided by labeled values of that type. Label definitions vary across sources, so a frequent miss can reflect the source’s policy as well as a detector limitation.
-
-| Dataset | Most missed | Next most missed |
-| --- | --- | --- |
-| Gretel | name (380 of 385) | medical record number (228 of 1,105) |
-| Nemotron | occupation (1,910 of 1,921) | company name (1,623 of 2,533) |
-| Gretel Finance | name (3,228 of 3,489) | company (3,216 of 3,476) |
-| Ylemis India | name (3,344 of 3,647) | address (1,486 of 1,486) |
-| Mozilla Chat | date of birth (209 of 325) | name (98 of 241) |
-| Tamarillo Agent | name (217 of 237) | API key (89 of 89) |
-
-In this earlier study on Ylemis, Balanced masked part of 1,357 addresses and missed the other 129 entirely. High Recall fully masked 5 of 1,486 addresses. In that run on Tamarillo, both Structured and Balanced left every annotated API key untouched. Use dedicated secrets scanning for logs and review addresses before sharing.
-
-For definitions and limitations, see [scoring](#reading-the-numbers) and [dataset attribution](#datasets-and-attribution). Download the [spreadsheet](results-expanded-v0.2.0.csv) to compare all 42 configuration and workload combinations.
+| Unique inputs | Repeats | Individual calls, ms | Batch, ms | Speedup |
+| ---: | ---: | ---: | ---: | ---: |
+| 100 | 0 | 1,219.9 | 1,254.5 | 0.97× |
+| 50 | 50 | 1,479.6 | 716.3 | 2.07× |
+| 25 | 75 | 1,347.6 | 372.8 | 3.62× |
 
 ## Earlier leaderboard
 
-The tables below describe the earlier two-dataset study. [Compare the earlier holdout](https://sanketpatel32.github.io/veilspan/benchmarks/?sample=heldout&dataset=both#benchmarks) or [inspect the original v0.1.0 report](https://github.com/sanketpatel32/veilspan/tree/v0.1.0/benchmarks). Changes in text length, system load and task mix make direct speed comparisons between studies unreliable.
+We reran the [two-dataset holdout](https://sanketpatel32.github.io/veilspan/benchmarks/?sample=heldout) on the published packages. These 2,000 documents with 12,777 labels were held out in the original comparison. We repeated the two-dataset study three times. These records are separate from the six-dataset leaderboard. [Raw results](results-v0.2.0.json)
 
-Ranked by exact-match F1 across 2,000 held-out documents with 12,777 labeled values. **Bold** marks the best observed result in each column. Higher is better except for document miss rate and memory use.
-
-| Rank | Configuration | Exact F1 | Precision | Recall | Doc miss rate | Docs/s | Memory (MiB) |
-| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | Veilspan Balanced (preview) | **71.34%** | 83.98% | 62.00% | 80.50% | 48.5 | 81.4 |
-| 2 | Veilspan High recall (preview) | 61.32% | 58.57% | **64.35%** | **59.70%** | 32.1 | 204.5 |
-| 3 | Veilspan 0.1.0 | 55.14% | 80.10% | 42.04% | 97.60% | 49.5 | 80.9 |
-| 4 | Presidio + spaCy small | 51.74% | 51.22% | 52.27% | 85.55% | 59.6 | 148.6 |
-| 5 | Veilspan Structured (preview) | 49.46% | **85.79%** | 34.74% | 95.75% | **3,655.3** | **26.2** |
-| 6 | scrubadub | 20.69% | 79.21% | 11.90% | 99.75% | 2,846.8 | 150.1 |
-
-Among the [released configurations on the earlier holdout](https://sanketpatel32.github.io/veilspan/benchmarks/?sample=heldout&released=1#benchmarks), Veilspan 0.1.0 leads on F1 and precision. Presidio has the highest recall and fewest documents with misses. Scrubadub is fastest.
-
-We pool counts from 1,000 Gretel and 1,000 Nemotron documents. A document counts as a miss if any annotated character remains visible, including whitespace. For throughput, we divide the total document count by the combined time of both datasets in each pass, then take the median of three passes. Memory is a separate post-warm-up measurement. See [how we score the results](#reading-the-numbers) and [what the detectors missed](#exact-spans-and-missed-values).
-
-To check this table against the published JSON and the website’s scoring code, run `node --test benchmarks/leaderboard.test.cjs` from the repository root.
-
-## What changed
-
-The candidate’s default mode combines the publisher’s model with local rules. High recall adds Microsoft Presidio. Structured uses standalone Python rules with no language model. We used the general profile throughout this comparison. Healthcare and finance have a [separate check](#industry-profiles).
-
-- **Gretel** — Balanced fully masked 71.4% of values, up from 39.8%. The gain was 31.7 percentage points (paired bootstrap 95% interval 30.4–33.0). High recall covered 85.0% and masked 8.98% of unannotated characters.
-- **Nemotron** — Balanced fully masked 60.8% of values, up from 44.9%. The gain was 15.8 percentage points (paired bootstrap 95% interval 14.8–16.9). High recall covered 77.8% and masked 3.74% of unannotated characters.
-
-A high F1 score can hide significant exposure. Even high recall left at least one annotated character exposed in 44.9% of Gretel documents and 74.5% of Nemotron documents. That includes unmasked whitespace and labels outside the detectors’ scope, such as occupations. Check the fields that matter for your application and review the output before sharing it.
+| Rank | Configuration | Exact F1 | Precision | Recall | Fully masked | Exposed | Extra masking | Docs/s |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | Veilspan Balanced 0.2.0 | **71.27%** | 83.18% | 62.35% | 65.91% | 29.45% | 0.50% | 50.0 |
+| 2 | Veilspan High Recall 0.2.0 | 61.82% | 58.84% | **65.12%** | **81.08%** | **16.12%** | 4.58% | 35.4 |
+| 3 | Veilspan 0.1.0 | 55.14% | 80.10% | 42.04% | 43.23% | 48.50% | 0.24% | 52.3 |
+| 4 | Veilspan Structured 0.2.0 | 53.14% | **84.83%** | 38.69% | 41.28% | 59.10% | 0.29% | **3,706.3** |
+| 5 | Presidio + spaCy small | 51.74% | 51.22% | 52.27% | 65.99% | 27.50% | 4.42% | 57.9 |
+| 6 | scrubadub 2.0.1 | 20.69% | 79.21% | 11.90% | 14.07% | 75.68% | **0.15%** | 3,072.5 |
 
 ## Held-out documents
 
-Each detector saw the same 1,000 new documents per dataset. Percentages include every annotation, except in the direct identifier column. Lower is better for documents with misses, exposed characters and extra masking.
+Each dataset contributes 1,000 documents. Full coverage counts values with every sensitive character masked. The direct identifiers column measures coverage for a [specified set of labels](corpus.py).
 
 | Dataset | Configuration | Full coverage | Direct identifiers | Docs with misses | Exposed chars | Extra masking |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Gretel | Veilspan 0.1.0 | 39.8% | 40.9% | 96.9% | 55.5% | 0.59% |
-| Gretel | 0.2 balanced | 71.4% | 77.0% | 69.6% | 25.3% | 1.71% |
-| Gretel | 0.2 high recall | 85.0% | 88.9% | 44.9% | 9.9% | 8.98% |
-| Gretel | 0.2 structured | 50.3% | 54.6% | 91.7% | 46.3% | 1.27% |
+| Gretel | 0.1.0 | 39.8% | 40.9% | 96.9% | 55.5% | 0.59% |
+| Gretel | Balanced | 72.6% | 77.9% | 67.4% | 24.2% | 1.81% |
+| Gretel | High Recall | 85.6% | 89.2% | 43.3% | 9.4% | 9.03% |
+| Gretel | Structured | 54.9% | 59.7% | 86.2% | 42.0% | 1.38% |
 | Gretel | Presidio | 64.7% | 65.5% | 80.6% | 25.1% | 8.66% |
 | Gretel | scrubadub | 14.3% | 17.3% | 99.5% | 82.7% | 0.26% |
-| Nemotron | Veilspan 0.1.0 | 44.9% | 75.0% | 98.3% | 45.1% | 0.18% |
-| Nemotron | 0.2 balanced | 60.8% | 90.6% | 91.4% | 33.4% | 0.22% |
-| Nemotron | 0.2 high recall | 77.8% | 97.9% | 74.5% | 20.5% | 3.74% |
-| Nemotron | 0.2 structured | 28.7% | 42.8% | 99.8% | 71.2% | 0.05% |
+| Nemotron | 0.1.0 | 44.9% | 75.0% | 98.3% | 45.1% | 0.18% |
+| Nemotron | Balanced | 62.6% | 90.9% | 90.4% | 31.9% | 0.24% |
+| Nemotron | High Recall | 78.8% | 98.0% | 73.1% | 19.3% | 3.72% |
+| Nemotron | Structured | 34.5% | 52.5% | 98.7% | 67.2% | 0.08% |
 | Nemotron | Presidio | 66.6% | 79.5% | 90.5% | 28.7% | 3.60% |
 | Nemotron | scrubadub | 14.0% | 22.2% | 100.0% | 72.3% | 0.13% |
 
@@ -211,119 +196,106 @@ Each detector saw the same 1,000 new documents per dataset. Percentages include 
 
 | Dataset | Configuration | Precision | Recall | F1 | Fully covered | Partly covered | Entirely missed |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Gretel | Veilspan 0.1.0 | 74.1% | 38.6% | 50.7% | 1,687 | 267 | 2,288 |
-| Gretel | 0.2 balanced | 79.3% | 69.9% | 74.3% | 3,030 | 299 | 913 |
-| Gretel | 0.2 high recall | 57.4% | 72.7% | 64.2% | 3,605 | 397 | 240 |
-| Gretel | 0.2 structured | 85.4% | 50.0% | 63.1% | 2,135 | 126 | 1,981 |
+| Gretel | 0.1.0 | 74.1% | 38.6% | 50.7% | 1,687 | 267 | 2,288 |
+| Gretel | Balanced | 78.6% | 69.2% | 73.6% | 3,079 | 290 | 873 |
+| Gretel | High Recall | 57.2% | 72.7% | 64.0% | 3,631 | 388 | 223 |
+| Gretel | Structured | 83.9% | 52.4% | 64.5% | 2,329 | 133 | 1,780 |
 | Gretel | Presidio | 45.3% | 53.6% | 49.1% | 2,744 | 819 | 679 |
 | Gretel | scrubadub | 91.8% | 13.7% | 23.9% | 605 | 26 | 3,611 |
-| Nemotron | Veilspan 0.1.0 | 83.1% | 43.7% | 57.3% | 3,836 | 340 | 4,359 |
-| Nemotron | 0.2 balanced | 87.0% | 58.1% | 69.7% | 5,186 | 321 | 3,028 |
-| Nemotron | 0.2 high recall | 59.3% | 60.2% | 59.7% | 6,639 | 286 | 1,610 |
-| Nemotron | 0.2 structured | 86.2% | 27.2% | 41.3% | 2,446 | 200 | 5,889 |
+| Nemotron | 0.1.0 | 83.1% | 43.7% | 57.3% | 3,836 | 340 | 4,359 |
+| Nemotron | Balanced | 86.1% | 59.0% | 70.0% | 5,342 | 325 | 2,868 |
+| Nemotron | High Recall | 59.8% | 61.4% | 60.6% | 6,729 | 280 | 1,526 |
+| Nemotron | Structured | 85.6% | 31.9% | 46.4% | 2,945 | 209 | 5,381 |
 | Nemotron | Presidio | 54.9% | 51.6% | 53.2% | 5,687 | 554 | 2,294 |
 | Nemotron | scrubadub | 73.0% | 11.0% | 19.1% | 1,193 | 89 | 7,253 |
 
 ### Selected data types
 
-These are counts of fully covered values, including internal whitespace. Very small groups are unstable. Use the interactive comparison for all labels.
+Counts show fully covered values, including internal whitespace. Small groups can be unstable.
 
-| Dataset | Data type | Labeled | 0.1.0 | Balanced | High recall | Structured | Presidio | scrubadub |
+| Dataset | Data type | Labeled | 0.1.0 | Balanced | High Recall | Structured | Presidio | scrubadub |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Gretel | Email | 229 | 229 | 229 | 229 | 229 | 229 | 229 |
-| Gretel | First name | 233 | 216 | 216 | 231 | 0 | 180 | 0 |
-| Gretel | Phone number | 187 | 160 | 176 | 187 | 99 | 154 | 66 |
-| Gretel | Medical record number | 499 | 2 | 412 | 498 | 410 | 255 | 0 |
-| Gretel | Employee ID | 198 | 2 | 85 | 153 | 83 | 100 | 0 |
-| Gretel | Customer ID | 195 | 0 | 93 | 119 | 93 | 43 | 0 |
-| Gretel | Date of birth | 448 | 4 | 448 | 448 | 448 | 448 | 0 |
-| Gretel | Street address | 177 | 1 | 77 | 77 | 75 | 0 | 0 |
-| Gretel | Account number | 31 | 29 | 29 | 29 | 0 | 11 | 0 |
-| Nemotron | Email | 426 | 426 | 426 | 426 | 426 | 425 | 396 |
-| Nemotron | First name | 783 | 718 | 718 | 773 | 0 | 666 | 0 |
-| Nemotron | Phone number | 219 | 219 | 219 | 219 | 219 | 219 | 217 |
-| Nemotron | Medical record number | 141 | 55 | 127 | 140 | 118 | 106 | 1 |
-| Nemotron | Employee ID | 93 | 44 | 85 | 89 | 68 | 42 | 0 |
-| Nemotron | Customer ID | 196 | 79 | 176 | 185 | 164 | 128 | 25 |
-| Nemotron | Date of birth | 138 | 1 | 138 | 138 | 138 | 138 | 0 |
-| Nemotron | Street address | 189 | 6 | 172 | 174 | 164 | 2 | 0 |
-| Nemotron | Account number | 207 | 156 | 156 | 191 | 8 | 146 | 7 |
-| Nemotron | Occupation | 406 | 3 | 3 | 33 | 0 | 30 | 0 |
+| Gretel | email | 229 | 229 | 229 | 229 | 229 | 229 | 229 |
+| Gretel | first name | 233 | 216 | 219 | 232 | 62 | 180 | 0 |
+| Gretel | phone number | 187 | 160 | 176 | 187 | 120 | 154 | 66 |
+| Gretel | medical record number | 499 | 2 | 412 | 498 | 410 | 255 | 0 |
+| Gretel | employee id | 198 | 2 | 85 | 153 | 83 | 100 | 0 |
+| Gretel | customer id | 195 | 0 | 93 | 119 | 93 | 43 | 0 |
+| Gretel | date of birth | 448 | 4 | 448 | 448 | 448 | 448 | 0 |
+| Gretel | street address | 177 | 1 | 77 | 77 | 75 | 0 | 0 |
+| Gretel | account number | 31 | 29 | 29 | 29 | 1 | 11 | 0 |
+| Nemotron | email | 426 | 426 | 426 | 426 | 426 | 425 | 396 |
+| Nemotron | first name | 783 | 718 | 721 | 773 | 188 | 666 | 0 |
+| Nemotron | phone number | 219 | 219 | 219 | 219 | 219 | 219 | 217 |
+| Nemotron | medical record number | 141 | 55 | 127 | 140 | 118 | 106 | 1 |
+| Nemotron | employee id | 93 | 44 | 85 | 89 | 68 | 42 | 0 |
+| Nemotron | customer id | 196 | 79 | 176 | 185 | 164 | 128 | 25 |
+| Nemotron | date of birth | 138 | 1 | 138 | 138 | 138 | 138 | 0 |
+| Nemotron | street address | 189 | 6 | 172 | 174 | 164 | 2 | 0 |
+| Nemotron | account number | 207 | 156 | 156 | 191 | 8 | 146 | 7 |
+| Nemotron | occupation | 406 | 3 | 3 | 33 | 0 | 30 | 0 |
 
 ### Warm performance
 
-Balanced took about 2 ms longer per document at the median on Gretel and 1 ms longer on Nemotron than version 0.1.0. The speed gains were in the standalone rules and batches with repeats. Structured skips names and other free text, so its throughput comes with substantially less coverage.
-
-| Dataset | Configuration | Median ms | p95 ms | p99 ms | Docs/s | Chars/s |
+| Dataset | Configuration | Median ms | P95 ms | P99 ms | Docs/s | Chars/s |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Gretel | Veilspan 0.1.0 | 12.020 | 20.533 | 27.526 | 75.9 | 16,408 |
-| Gretel | 0.2 balanced | 13.969 | 31.601 | 45.582 | 71.9 | 15,544 |
-| Gretel | 0.2 high recall | 19.695 | 39.014 | 57.237 | 45.5 | 9,842 |
-| Gretel | 0.2 structured | 0.113 | 0.261 | 0.394 | 7,864.4 | 1,699,617 |
-| Gretel | Presidio | 10.337 | 24.379 | 34.736 | 98.8 | 21,357 |
-| Gretel | scrubadub | 0.225 | 0.535 | 0.810 | 3,840.1 | 829,910 |
-| Nemotron | Veilspan 0.1.0 | 24.847 | 69.058 | 109.461 | 37.8 | 35,757 |
-| Nemotron | 0.2 balanced | 25.951 | 71.012 | 108.999 | 36.6 | 34,629 |
-| Nemotron | 0.2 high recall | 34.031 | 87.860 | 112.593 | 24.6 | 23,295 |
-| Nemotron | 0.2 structured | 0.335 | 1.014 | 1.328 | 2,376.8 | 2,248,263 |
-| Nemotron | Presidio | 21.976 | 67.947 | 113.296 | 41.6 | 39,378 |
-| Nemotron | scrubadub | 0.348 | 0.998 | 1.605 | 2,334.4 | 2,208,149 |
+| Gretel | 0.1.0 | 11.571 | 19.459 | 28.288 | 81.8 | 17,673 |
+| Gretel | Balanced | 13.754 | 27.438 | 41.504 | 74.8 | 16,165 |
+| Gretel | High Recall | 17.410 | 33.790 | 47.175 | 54.4 | 11,756 |
+| Gretel | Structured | 0.108 | 0.248 | 0.371 | 8,295.1 | 1,792,692 |
+| Gretel | Presidio | 10.807 | 25.315 | 38.053 | 83.5 | 18,039 |
+| Gretel | scrubadub | 0.247 | 0.687 | 1.089 | 4,001.0 | 864,673 |
+| Nemotron | 0.1.0 | 21.479 | 56.268 | 75.427 | 38.2 | 36,166 |
+| Nemotron | Balanced | 22.990 | 62.423 | 95.242 | 37.6 | 35,541 |
+| Nemotron | High Recall | 33.526 | 92.149 | 125.589 | 26.0 | 24,590 |
+| Nemotron | Structured | 0.313 | 1.143 | 1.807 | 2,386.3 | 2,257,245 |
+| Nemotron | Presidio | 21.721 | 65.599 | 102.497 | 44.4 | 41,958 |
+| Nemotron | scrubadub | 0.390 | 1.191 | 2.008 | 2,493.8 | 2,358,986 |
 
 ### Startup and control messages
 
-| Configuration | First result, ms | Resident MiB | Clean messages changed out of 100 |
+| Configuration | First result, ms | Resident MiB | Clean messages flagged out of 100 |
 | --- | ---: | ---: | ---: |
-| Veilspan 0.1.0 | 78.5 | 80.9 | 24 |
-| 0.2 balanced | 91.6 | 81.4 | 24 |
-| 0.2 high recall | 1,601.8 | 204.5 | 58 |
-| 0.2 structured | 29.8 | 26.2 | 0 |
-| Presidio | 1,428.3 | 148.6 | 48 |
-| scrubadub | 1,659.7 | 150.1 | 0 |
-
-The control set uses 20 hand-written templates with five numeric substitutions each. This measures unwanted masking in ordinary software messages, not a population-wide false positive rate.
-
-## Repeated records
-
-The [batch experiment](batch-v0.2.0.json) compares the same balanced client processing 100 inputs individually or in one batch. Exact duplicates reuse a result inside that call. We checked identical return values, alternated execution order and used the median of three runs on each workload. The workload uses the first N Gretel records repeated to reach 100.
-
-| Unique inputs | Repeats | Individual calls, ms | Batch, ms | Ratio of individual to batch time |
-| ---: | ---: | ---: | ---: | ---: |
-| 100 | 0 | 1,279.8 | 1,329.5 | 0.96× |
-| 50 | 50 | 1,379.1 | 686.5 | 2.01× |
-| 25 | 75 | 1,325.9 | 328.8 | 4.03× |
+| 0.1.0 | 84.1 | 82.3 | 24 |
+| Balanced | 141.8 | 83.5 | 24 |
+| High Recall | 1,380.2 | 203.4 | 58 |
+| Structured | 57.6 | 28.1 | 0 |
+| Presidio | 1,307.7 | 151.5 | 48 |
+| scrubadub | 1,423.3 | 150.1 | 0 |
 
 ## Industry profiles
 
-For the [profile comparison](profiles-v0.2.0.json) we selected held-out documents containing the field types below. Both settings ran on the same text. Coverage here counts only those field types. Extra masking uses all unannotated characters in those documents. These synthetic samples do not establish suitability for a medical or financial workflow.
+We ran the released Balanced mode on documents containing the relevant fields, using the same text with the general and specialized settings. Healthcare counts medical record and health plan numbers. Finance counts account and routing numbers, card verification codes, PINs, SWIFT/BIC and tax IDs. Extra masking uses all unannotated characters in those documents. These synthetic examples do not establish suitability for clinical or financial use. [Profile results](profiles-v0.2.0.json)
 
-- Healthcare covers medical record and health plan beneficiary numbers in this check.
-- Finance covers account and routing numbers, card verification codes, PINs, SWIFT/BIC and tax IDs.
-
-| Dataset | Profile | Documents | Target values | General covered | Profile covered | Extra masking, general → profile |
+| Dataset | Profile | Docs | Target values | General covered | Profile covered | Extra masking, general → profile |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Gretel | Healthcare | 420 | 505 | 413 | 416 | 1.10% → 1.10% |
-| Gretel | Finance | 71 | 89 | 54 | 77 | 2.04% → 2.04% |
-| Nemotron | Healthcare | 158 | 233 | 153 | 207 | 0.22% → 0.22% |
-| Nemotron | Finance | 309 | 470 | 252 | 397 | 0.22% → 0.23% |
+| Gretel | healthcare | 420 | 505 | 413 | 416 | 1.14% → 1.15% |
+| Gretel | finance | 71 | 89 | 54 | 77 | 2.07% → 2.07% |
+| Nemotron | healthcare | 158 | 233 | 153 | 207 | 0.24% → 0.24% |
+| Nemotron | finance | 309 | 470 | 252 | 397 | 0.24% → 0.24% |
 
 ## Original sample rerun
 
-The first 500 documents per dataset are a regression check. Exact F1 now uses the same overlap policy for all detectors. The legacy raw F1 column preserves the previous span-counting convention.
+These are the first 500 documents per dataset from the [initial comparison](https://sanketpatel32.github.io/veilspan/benchmarks/?sample=original). The raw F1 column preserves the historical span-counting convention.
 
-| Dataset | Configuration | Full coverage | F1 | Legacy raw F1 | Extra masking | Median ms |
+| Dataset | Configuration | Full coverage | F1 | Raw F1 | Extra masking | Median ms |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Gretel | Veilspan 0.1.0 | 38.8% | 50.3% | 50.3% | 0.66% | 11.666 |
-| Gretel | 0.2 balanced | 71.6% | 75.2% | 75.2% | 1.71% | 13.355 |
-| Gretel | 0.2 high recall | 86.2% | 63.9% | 63.9% | 8.93% | 18.830 |
-| Gretel | 0.2 structured | 49.5% | 62.6% | 62.6% | 1.26% | 0.119 |
-| Gretel | Presidio | 64.7% | 47.7% | 46.2% | 8.63% | 10.111 |
-| Gretel | scrubadub | 13.0% | 22.0% | 22.0% | 0.31% | 0.222 |
-| Nemotron | Veilspan 0.1.0 | 44.0% | 55.6% | 55.6% | 0.24% | 20.905 |
-| Nemotron | 0.2 balanced | 59.3% | 68.0% | 68.0% | 0.31% | 23.951 |
-| Nemotron | 0.2 high recall | 76.5% | 59.9% | 59.9% | 3.87% | 34.251 |
-| Nemotron | 0.2 structured | 26.7% | 39.1% | 39.1% | 0.07% | 0.321 |
-| Nemotron | Presidio | 66.3% | 54.3% | 52.2% | 3.61% | 22.207 |
-| Nemotron | scrubadub | 12.3% | 17.4% | 17.4% | 0.13% | 0.330 |
+| Gretel | 0.1.0 | 38.8% | 50.3% | 50.3% | 0.66% | 12.384 |
+| Gretel | Balanced | 72.9% | 74.9% | 74.9% | 1.85% | 12.624 |
+| Gretel | High Recall | 86.9% | 64.2% | 64.2% | 9.05% | 16.960 |
+| Gretel | Structured | 54.0% | 64.7% | 64.7% | 1.40% | 0.110 |
+| Gretel | Presidio | 64.7% | 47.7% | 46.2% | 8.63% | 12.461 |
+| Gretel | scrubadub | 13.0% | 22.0% | 22.0% | 0.31% | 0.225 |
+| Nemotron | 0.1.0 | 44.0% | 55.6% | 55.6% | 0.24% | 20.732 |
+| Nemotron | Balanced | 61.2% | 68.8% | 68.8% | 0.33% | 22.308 |
+| Nemotron | High Recall | 77.4% | 60.9% | 60.9% | 3.83% | 32.478 |
+| Nemotron | Structured | 32.4% | 44.8% | 44.8% | 0.10% | 0.293 |
+| Nemotron | Presidio | 66.3% | 54.3% | 52.2% | 3.61% | 20.564 |
+| Nemotron | scrubadub | 12.3% | 17.4% | 17.4% | 0.13% | 0.369 |
+
+## Preview retest
+
+The [archived comparison](https://sanketpatel32.github.io/veilspan/benchmarks/?sample=retest), [CSV](results-retest-v0.2.0.csv) and [JSON](results-retest-v0.2.0.json) preserve the pre-release accuracy retest. That run reused older baselines. The [release tag](https://github.com/sanketpatel32/veilspan/tree/v0.2.0/benchmarks) preserves all earlier files and descriptions. The [original 0.1.0 report](results.json) remains unchanged. The leaderboard at the top of this page reruns all six configurations.
 
 ## Reading the numbers
 
@@ -332,8 +304,8 @@ The first 500 documents per dataset are a regression check. Exact F1 now uses th
 - **Direct identifiers** reports coverage for a fixed subset of 18 annotation types covering names, contact details, addresses, birth dates and identifiers. See [the fixed list](corpus.py) and the JSON. It is a diagnostic subset, not a compliance standard.
 - **Documents with misses** divides documents with any exposed annotated character by documents containing annotations. **Exposed characters** measures the share of annotated characters left visible. **Extra masking** measures the share of unannotated characters flagged. Annotations can be incomplete.
 - **Uncertainty** uses 2,000 paired bootstrap samples of documents with seed 20261226. For expanded exact F1, each draw preserves the document count of each dataset and scores the same sampled documents for every detector. We recompute micro F1 and its difference from v0.1.0, then report the 2.5th and 97.5th percentiles. We also bootstrap the change in full coverage separately for each dataset. These intervals describe sampling variation within the fixed mix. They do not account for domain shifts, synthetic templates or annotation errors.
-- **Timing** uses a fresh interpreter per detector per pass, rotating the execution order across three passes. We record imports through the first example with cached models. We snapshot resident memory after warm-up, including child processes. This is process RSS, not peak memory. Shared pages may count twice. Each dataset gets ten warm-up calls, followed by sequential processing of each document. We pool latencies for the median and nearest-rank p95 and p99. Throughput is the median of the per-pass rates, computed from total timed duration. Single-document calls include conversion to spans and Veilspan’s local process and placeholder work. Dataset I/O, scoring and round-trip verification are excluded. Timings vary with background activity, thermal limits and document lengths. See the per-pass measurements in the JSON.
-- **Integrity** requires identical span lists across repeated passes. For every Veilspan configuration we also check that each character offset selects its original value and that restoring all placeholders returns the exact original text. The other libraries are measured as span detectors. We do not assess their replacement or restoration behavior.
+- **Timing** uses a fresh interpreter per tool per pass. We rotate execution order and warm up each dataset with ten calls. We time one string in to one masked string out. We pool all single-document latencies for median and nearest-rank P95 and P99. Throughput is the median of the per-pass rates, each computed from total timed duration. For six passes this averages the two middle rates. Dataset I/O, offset extraction for scoring, restoration and model downloads are excluded. The short-message and parallel checks have their own warm-up protocols above.
+- **Integrity** requires identical masked strings and detector positions across runs. Veilspan must restore the original and every offset must select its recorded value. We score Presidio’s analyzer positions before anonymizer post-processing. For scrubadub we obtain the positions separately with `iter_filth`. Only aggregate results are published.
 
 ## Datasets and attribution
 
@@ -346,34 +318,31 @@ The first 500 documents per dataset are a regression check. Exact F1 now uses th
 
 We verify each pinned file’s SHA-256 checksum. For Gretel and Nemotron, the first 500 records per corpus form the original sample. We reserve the first 1,000 rows and their IDs and texts for earlier experiments, then order the remaining distinct IDs by a deterministic hash. The first 1,000 in that order informed earlier changes to address and form recognition. The next 1,000 form the earlier holdout. The expanded test takes the next 2,000 Gretel and 5,000 Nemotron records, plus the four additional sources above.
 
-We checked that none of the 15,752 texts are exact duplicates of one another or of the reserved texts. Similar templates and related language can still recur. We did not use detector outputs to select documents or adjust detector rules during this comparison. The [loader](expanded.py) normalizes some category names for the field breakdown. Exact matching uses offsets only. The JSON records selection digests, exclusions and aggregate measurements. We publish no source records, mappings or per-document predictions.
+We checked that none of the 15,752 texts are exact duplicates of one another or of the reserved texts. Similar templates and related language can still recur. These same records were used in development. The release was fixed before the rerun. No records were selected by detector output. The [loader](expanded.py) normalizes some category names for the field breakdown. Exact matching uses offsets only. The JSON records selection digests, exclusions and aggregate measurements. We publish no source records, mappings or per-document predictions.
 
 ## Reproduce
 
-Measured on December 26, 2026, Windows x64, Intel Core i7-12650H, Python 3.12.10. The two Veilspan versions were installed in separate environments. The official [Desert Ant CLI 1.4.0](https://github.com/Desert-Ant-Labs/desert-ant-cli/releases/tag/v1.4.0) used core 7.1.1 and Redact v0.4.3 with the default 0.6 neural threshold. Model-backed detection is powered by [Desert Ant Labs](https://desertant.com). See [license and privacy](../README.md#license-and-privacy).
+We used Python 3.12.10 on Windows x64 with an Intel Core i7-12650H. The installed Veilspan modules and package metadata must match the [wheel shipped to the playground](../try/vendor/veilspan-0.2.0-py3-none-any.whl), SHA-256 `135027eba7121e106e42543eb74387bc9ae148caf14dda34646874434d57f1e0`. We checked both Veilspan wheel downloads against PyPI.
 
-We timed the candidate with the CLI and models already installed. The subsequent setup change fetches missing components on first use. We compared the two installations separately on 12 evenly spaced records from each dataset and found identical detected spans and correct restoration for all three Veilspan modes (216 comparisons). The speed tables exclude first-time downloads.
+The [official Desert Ant CLI 1.4.0](https://github.com/Desert-Ant-Labs/desert-ant-cli/releases/tag/v1.4.0) ran core 7.1.1 with Redact v0.4.3 and the default 0.6 threshold. Model-backed detection is powered by [Desert Ant Labs](https://desertant.com). See [license and attribution](../README.md#license-and-attribution). We used Microsoft Presidio Analyzer and Anonymizer 2.2.366, spaCy 3.8.21, en_core_web_sm 3.8.0 and scrubadub 2.0.1.
 
-[Presidio Analyzer 2.2.366](https://github.com/microsoft/presidio) used the default English recognizers with spaCy 3.8.21 and en_core_web_sm 3.8.0, both standalone and inside high recall. [scrubadub 2.0.1](https://github.com/LeapBeyond/scrubadub) used the default Scrubber. No raw examples or predictions are included in the reports.
-
-For a new comparison, install **0.2.0** from PyPI alongside the isolated 0.1.0 baseline. The release includes changes since the earlier studies, so expect differences. From the project root use [uv](https://docs.astral.sh/uv/) with the official CLI on PATH or `VEILSPAN_CLI` set. On Windows replace `bin/python` with `Scripts/python.exe`.
+From the repository root, use [uv](https://docs.astral.sh/uv/) and put the official CLI on PATH or set `VEILSPAN_CLI`. On Windows replace `bin/python` with `Scripts/python.exe`. The first run needs the pinned datasets and model files. The scripts store dataset files under `.cache/`. Run the timing checks one at a time.
 
 ```sh
 uv venv .cache/v01 --python 3.12
 uv pip install --python .cache/v01/bin/python veilspan==0.1.0 psutil==7.1.3
 uv venv .cache/eval --python 3.12
 uv pip install --python .cache/eval/bin/python -r benchmarks/requirements.txt pytest veilspan==0.2.0
-.cache/eval/bin/python -m pytest benchmarks/test_metrics.py benchmarks/test_report.py benchmarks/test_expanded.py
-node --test benchmarks/leaderboard.test.cjs
+.cache/eval/bin/python -m veilspan setup --high-recall
 
-# Regenerate the expanded results after verifying the published snapshot
+.cache/eval/bin/python -I benchmarks/short_text.py --baseline .cache/v01/bin/python --output benchmarks/short-text
 .cache/eval/bin/python benchmarks/compare.py --baseline-python .cache/v01/bin/python --expanded
 .cache/eval/bin/python benchmarks/summary.py
-
-# Earlier study and standalone checks
 .cache/eval/bin/python benchmarks/compare.py --baseline-python .cache/v01/bin/python
 .cache/eval/bin/python benchmarks/batch.py
 .cache/eval/bin/python benchmarks/profiles.py
+.cache/eval/bin/python benchmarks/parallel.py
+.cache/eval/bin/python benchmarks/age_check.py
 ```
 
-The comparison script downloads the selected datasets into `.cache/`. Pass `--smoke` to check 30 examples per dataset without writing a report. The expanded run writes its own JSON. Run `summary.py` to regenerate the 42-row spreadsheet with rates as fractions. The earlier study commands regenerate the two-dataset, batch and profile reports. Reruns can change timings. The [v0.1.0 report](results.json) remains unchanged.
+Add `--smoke` to either comparison command to use 30 records per dataset without writing a report. The full scripts replace the corresponding reports. The [42-row CSV](results-expanded-v0.2.0.csv) contains rates as fractions. The [JSON](results-expanded-v0.2.0.json) includes file hashes, row-selection digests, package versions, timings and uncertainty estimates. Check the published snapshot with `.cache/eval/bin/python -m pytest benchmarks` and `node --test benchmarks/leaderboard.test.cjs benchmarks/playground.test.cjs`. Timing changes require updating the displayed figures.

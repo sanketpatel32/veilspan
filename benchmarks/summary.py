@@ -7,9 +7,9 @@ from pathlib import Path
 SOURCE = Path(__file__).with_name("results-expanded-v0.2.0.json")
 NAMES = {
     "stable": "Veilspan 0.1.0",
-    "balanced": "Veilspan Balanced (preview)",
-    "high_recall": "Veilspan High Recall (preview)",
-    "structured": "Veilspan Structured (preview)",
+    "balanced": "Veilspan Balanced 0.2.0",
+    "high_recall": "Veilspan High Recall 0.2.0",
+    "structured": "Veilspan Structured 0.2.0",
     "presidio": "Presidio + spaCy small",
     "scrubadub": "scrubadub",
 }
@@ -56,6 +56,13 @@ def summary_rows(data):
                     "p99_ms": timing["p99_ms"],
                     "first_ms": system["first_ms"],
                     "resident_mib": system["resident_mib"],
+                    "system": detector,
+                    "exact": exact,
+                    "predicted": total("predicted"),
+                    "full_recall": total("fully_covered") / total("gold"),
+                    "fully_covered": total("fully_covered"),
+                    "partial": total("partial"),
+                    "missed": total("missed"),
                 }
             )
         rows.sort(key=lambda item: item["exact_f1"], reverse=True)

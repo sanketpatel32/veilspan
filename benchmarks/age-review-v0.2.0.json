@@ -5,11 +5,12 @@
     "count": 5000,
     "row_index_sha256": "b246c39cff54d70f792c71d930bd02e2a74b6237ef5ce4e99b8ec1981b0fcad6"
   },
-  "scope": "5,000 separate documents from Nemotron. The same examples informed rule changes. The later age-statistics test below only used the 18 affected documents.",
+  "scope": "The same 5,000 Nemotron documents informed rule changes. The historical targeted check used 18 documents. The release and release_statistics rows use all 5,000, with include_age_statistics off and on respectively.",
   "wheel_sha256": {
     "before": "534577646fc7cd410a8f0f11751e88c633d9970f9fbedfcc21ebf39d050b0a36",
     "updated": "f1685c29ca68cb9205c81d12fa5f6efe5b156cf6c9789fe96955b86b028d99a0",
-    "statistics": "63cbdca4d62a6e928f546b682ea5770c72b6d49913fc8daa27ba4a412df08777"
+    "statistics": "63cbdca4d62a6e928f546b682ea5770c72b6d49913fc8daa27ba4a412df08777",
+    "release": "135027eba7121e106e42543eb74387bc9ae148caf14dda34646874434d57f1e0"
   },
   "runs": {
     "balanced": {
@@ -34,6 +35,28 @@
         "age_precision": 0.8394160583941606,
         "age_recall": 0.9368635437881874,
         "age_f1": 0.8854667949951877
+      },
+      "release": {
+        "age_annotations": 491,
+        "fully_hidden": 468,
+        "missed": 23,
+        "exact_age": 460,
+        "age_predictions": 548,
+        "unmatched_age_predictions": 88,
+        "age_precision": 0.8394160583941606,
+        "age_recall": 0.9368635437881874,
+        "age_f1": 0.8854667949951877
+      },
+      "release_statistics": {
+        "age_annotations": 491,
+        "fully_hidden": 474,
+        "missed": 17,
+        "exact_age": 466,
+        "age_predictions": 554,
+        "unmatched_age_predictions": 88,
+        "age_precision": 0.8411552346570397,
+        "age_recall": 0.9490835030549898,
+        "age_f1": 0.8918660287081339
       }
     },
     "structured": {
@@ -58,6 +81,28 @@
         "age_precision": 0.8342440801457195,
         "age_recall": 0.9327902240325866,
         "age_f1": 0.8807692307692307
+      },
+      "release": {
+        "age_annotations": 491,
+        "fully_hidden": 466,
+        "missed": 25,
+        "exact_age": 458,
+        "age_predictions": 549,
+        "unmatched_age_predictions": 91,
+        "age_precision": 0.8342440801457195,
+        "age_recall": 0.9327902240325866,
+        "age_f1": 0.8807692307692307
+      },
+      "release_statistics": {
+        "age_annotations": 491,
+        "fully_hidden": 472,
+        "missed": 19,
+        "exact_age": 464,
+        "age_predictions": 555,
+        "unmatched_age_predictions": 91,
+        "age_precision": 0.836036036036036,
+        "age_recall": 0.945010183299389,
+        "age_f1": 0.887189292543021
       }
     }
   },

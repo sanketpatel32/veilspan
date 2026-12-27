@@ -3,9 +3,11 @@
 import csv
 import json
 from pathlib import Path
+from statistics import median
 
 import numpy as np
 import pytest
+from compare import RUN_OFFSETS, SYSTEMS
 from expanded import FRESH, SOURCES, parse, supplement
 from metrics import f1_intervals, timing
 from summary import SOURCE, summary_rows
@@ -80,7 +82,8 @@ def test_expanded_report():
     report = json.loads(
         Path(__file__).with_name("results-expanded-v0.2.0.json").read_text()
     )
-    assert report["passes"] == 3
+    assert sorted(RUN_OFFSETS) == list(range(len(SYSTEMS)))
+    assert report["passes"] == len(RUN_OFFSETS) == 6
     with SOURCE.with_suffix(".csv").open(encoding="utf8") as stream:
         published = list(csv.DictReader(stream))
     assert len(published) == 42
@@ -106,6 +109,10 @@ def test_expanded_report():
             ) == SOURCES[name]
     for detector in report["systems"]:
         pooled = report["pooled_timing"][detector]
+        for series in ("first_ms_by_run", "resident_mib_by_run"):
+            assert len(report["systems"][detector][series]) == report["passes"]
+        assert len(pooled["docs_s_by_run"]) == report["passes"]
+        assert pooled["docs_s"] == median(pooled["docs_s_by_run"])
         assert 0 < pooled["median_ms"] <= pooled["p95_ms"] <= pooled["p99_ms"]
         for i, rate in enumerate(pooled["docs_s_by_run"]):
             elapsed = sum(
@@ -115,6 +122,8 @@ def test_expanded_report():
             assert rate == pytest.approx(15752 / elapsed)
         for panel in panels:
             row = panel["results"][detector]
+            assert len(row["docs_s_by_run"]) == report["passes"]
+            assert row["docs_s"] == median(row["docs_s_by_run"])
             assert (
                 0
                 <= row["unlabeled_changed"]

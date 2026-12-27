@@ -38,7 +38,7 @@ Veilspan supplies no LLM. Only send reviewed masked text to external services. K
 - [Installation and examples](https://sanketpatel32.github.io/veilspan/guide/)
 - [PyPI version 0.2.0](https://pypi.org/project/veilspan/0.2.0/)
 - [Upgrade from 0.1.0](https://github.com/sanketpatel32/veilspan/blob/v0.2.0/CHANGELOG.md)
-- [Run examples locally](https://github.com/sanketpatel32/veilspan/tree/v0.2.0/examples)
+- [Run examples locally](https://github.com/sanketpatel32/veilspan/tree/main/examples)
 - [Log lines and credential limits](https://sanketpatel32.github.io/veilspan/guide/#logs)
 - [JSON event fields](https://sanketpatel32.github.io/veilspan/guide/#json)
 - [CSV export and batch restoration](https://sanketpatel32.github.io/veilspan/guide/#python-only)
@@ -57,16 +57,16 @@ The [playground](https://sanketpatel32.github.io/veilspan/) runs the Structured 
 
 ## Evaluation
 
-These studies used development builds and records. Avoid extrapolating to untested workloads.
+The release comparisons use the PyPI wheel for Veilspan 0.2.0. All tools return masked text inside the timer. Scores use detection offsets. These English documents can overlap development data.
 
-- [Redaction speed](https://sanketpatel32.github.io/veilspan/benchmarks/?sample=short) compares time to masked text on 120 short messages with Presidio and scrubadub. [Raw JSON](https://sanketpatel32.github.io/veilspan/benchmarks/short-text.json) and [CSV](https://sanketpatel32.github.io/veilspan/benchmarks/short-text.csv)
-- [Six-dataset retest](https://sanketpatel32.github.io/veilspan/benchmarks/?sample=retest) covers 15,752 development documents. [Raw JSON](https://sanketpatel32.github.io/veilspan/benchmarks/results-retest-v0.2.0.json) and [CSV](https://sanketpatel32.github.io/veilspan/benchmarks/results-retest-v0.2.0.csv)
-- [Separate age review](https://sanketpatel32.github.io/veilspan/benchmarks/#ages) measured 468 of 491 fully masked ages after tuning. The additional replay of group statistics does not change that study.
-- [Age counts, labels and follow-up scope](https://sanketpatel32.github.io/veilspan/benchmarks/age-review-v0.2.0.json) and [CSV](https://sanketpatel32.github.io/veilspan/benchmarks/age-review-v0.2.0.csv)
-- [Original three-run study on six datasets](https://sanketpatel32.github.io/veilspan/benchmarks/results-expanded-v0.2.0.json) timed detection positions for Presidio and scrubadub. Keep these measurements separate from full redaction speed. [CSV](https://sanketpatel32.github.io/veilspan/benchmarks/results-expanded-v0.2.0.csv)
-- [Earlier Gretel and Nemotron study on 3,000 documents](https://sanketpatel32.github.io/veilspan/benchmarks/results-v0.2.0.json)
-- [Methodology and earlier results](https://sanketpatel32.github.io/veilspan/benchmarks/README.md)
-- [Mode comparison](https://sanketpatel32.github.io/veilspan/benchmarks/#modes)
+- [Six-dataset comparison](https://sanketpatel32.github.io/veilspan/benchmarks/) compares speed, coverage and exact F1 on 15,752 documents from six sources. [JSON](https://sanketpatel32.github.io/veilspan/benchmarks/results-expanded-v0.2.0.json) and [CSV](https://sanketpatel32.github.io/veilspan/benchmarks/results-expanded-v0.2.0.csv)
+- [Short-message speed](https://sanketpatel32.github.io/veilspan/benchmarks/?sample=short) covers 120 messages and 431 labeled values. [JSON](https://sanketpatel32.github.io/veilspan/benchmarks/short-text.json) and [CSV](https://sanketpatel32.github.io/veilspan/benchmarks/short-text.csv)
+- [Mode comparison](https://sanketpatel32.github.io/veilspan/benchmarks/#modes) shows how the three modes process the same sentence.
+- [Balanced batches](https://sanketpatel32.github.io/veilspan/guide/#fast-batches) reuse a single local client. The repository CSV example with `--balanced` skips a model call for a field fully covered by one rule. Use ordinary `redact_many` for prose. [Client reuse, standalone fields and parallel timings](https://sanketpatel32.github.io/veilspan/benchmarks/parallel-v0.2.0.json)
+- [Separate age review](https://sanketpatel32.github.io/veilspan/benchmarks/#ages) covers 5,000 Nemotron documents with and without group averages. [JSON](https://sanketpatel32.github.io/veilspan/benchmarks/age-review-v0.2.0.json) and [CSV](https://sanketpatel32.github.io/veilspan/benchmarks/age-review-v0.2.0.csv)
+- [Gretel and Nemotron regression results on 3,000 documents](https://sanketpatel32.github.io/veilspan/benchmarks/results-v0.2.0.json)
+- [Methods, selection and limitations](https://github.com/sanketpatel32/veilspan/tree/main/benchmarks)
+- [Archived preview retest](https://sanketpatel32.github.io/veilspan/benchmarks/?sample=retest) preserves historical development-build accuracy results. [JSON](https://sanketpatel32.github.io/veilspan/benchmarks/results-retest-v0.2.0.json) and [CSV](https://sanketpatel32.github.io/veilspan/benchmarks/results-retest-v0.2.0.csv)
 
 ## Attribution
 

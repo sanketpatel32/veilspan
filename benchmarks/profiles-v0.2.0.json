@@ -15,7 +15,7 @@
             "partial": 0
           }
         },
-        "extra_chars": 837,
+        "extra_chars": 872,
         "other_chars": 76225
       },
       "healthcare": {
@@ -31,7 +31,7 @@
             "partial": 0
           }
         },
-        "extra_chars": 837,
+        "extra_chars": 875,
         "other_chars": 76225
       }
     },
@@ -60,7 +60,7 @@
             "partial": 0
           }
         },
-        "extra_chars": 225,
+        "extra_chars": 228,
         "other_chars": 11006
       },
       "finance": {
@@ -86,7 +86,7 @@
             "partial": 0
           }
         },
-        "extra_chars": 225,
+        "extra_chars": 228,
         "other_chars": 11006
       }
     }
@@ -107,7 +107,7 @@
             "partial": 0
           }
         },
-        "extra_chars": 246,
+        "extra_chars": 273,
         "other_chars": 114074
       },
       "healthcare": {
@@ -123,7 +123,7 @@
             "partial": 0
           }
         },
-        "extra_chars": 251,
+        "extra_chars": 278,
         "other_chars": 114074
       }
     },
@@ -162,7 +162,7 @@
             "partial": 0
           }
         },
-        "extra_chars": 556,
+        "extra_chars": 590,
         "other_chars": 250927
       },
       "finance": {
@@ -198,7 +198,7 @@
             "partial": 0
           }
         },
-        "extra_chars": 574,
+        "extra_chars": 608,
         "other_chars": 250927
       }
     }

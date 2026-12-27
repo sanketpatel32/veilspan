@@ -1,10 +1,21 @@
-# Age detection in the Veilspan preview
+# Age detection in Veilspan 0.2.0
 
-[Try the fixed example](https://sanketpatel32.github.io/veilspan/benchmarks/#ages) · [Results CSV](age-review-v0.2.0.csv) · [Counts and methodology JSON](age-review-v0.2.0.json) · [Six-dataset retest](README.md#preview-retest)
+[Try the example](https://sanketpatel32.github.io/veilspan/benchmarks/#ages) · [Results CSV](age-review-v0.2.0.csv) · [Counts and selection](age-review-v0.2.0.json) · [Full comparison](README.md#leaderboard)
 
-Balanced hid **468 of 491** labeled ages in 5,000 English Nemotron documents after we reviewed misses and updated the rules. This was a regression check on those same documents. They are separate from the six-dataset comparison. We tested pre-release builds. These changes are included in [Veilspan 0.2.0](https://pypi.org/project/veilspan/0.2.0/).
+Balanced fully masked **468 of 491** labeled ages with the published [0.2.0 wheel](https://pypi.org/project/veilspan/0.2.0/). With `include_age_statistics=True`, it masked 474. We ran both options on every one of the same 5,000 English Nemotron documents. This is a regression check on data used while tuning the rules, separate from the main six-dataset study.
 
-## Results on the same 5,000 documents
+## Release results
+
+| Mode and settings | Fully hidden | Missed | Exact AGE | AGE predictions | AGE precision | AGE recall | AGE F1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Balanced · default | 468 | 23 | 460 | 548 | 83.94% | 93.69% | 88.55% |
+| Balanced · group averages | 474 | 17 | 466 | 554 | 84.12% | 94.91% | 89.19% |
+| Structured · default | 466 | 25 | 458 | 549 | 83.42% | 93.28% | 88.08% |
+| Structured · group averages | 472 | 19 | 464 | 555 | 83.60% | 94.50% | 88.72% |
+
+We checked the row-selection digest against the original age review. The [runner](age_check.py) verifies restoration and records aggregate counts only. A fully hidden value can sit inside a longer mask. An exact AGE match also requires the right label and boundaries.
+
+## Earlier development builds
 
 | Mode and build | Fully hidden | Missed | Exact AGE | AGE predictions | AGE precision | AGE recall | AGE F1 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -47,7 +58,7 @@ assert result.restore(result.redacted_text) == text
 
 The same options can be passed to `client.redaction(text, options)`. Repeated values with the same label use one placeholder by default. An independent model may still flag numbers under other labels. PyPI v0.1.0 does not support the option or `redact_structured`.
 
-We checked the 23 outstanding annotations in 18 documents with local rules and saved CLI detections. All six group averages matched exactly, five in a single document. No other masks were added. This targeted replay did not rerun the model or establish a new full-sample score.
+Before publication we checked the 23 outstanding annotations in 18 documents with local rules and saved CLI detections. All six group averages matched exactly, five in a single document. No other masks were added. This targeted replay used saved detections. The release rows above include fresh inference across the entire sample.
 
 ## Scope and selection
 

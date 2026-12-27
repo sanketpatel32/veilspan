@@ -1,5 +1,6 @@
-"""Isolated detector runner. Only the parent sees gold spans. Never log raw text."""
+"""Time a complete masked string. Extract detector offsets outside the timer."""
 
+import hashlib
 import json
 import sys
 from contextlib import ExitStack
@@ -23,22 +24,35 @@ def presidio_engine():
     return AnalyzerEngine(nlp_engine=engine)
 
 
-def load_detector(system, stack, metadata):
+def load_redactor(system, stack, metadata):
+    """Return a masking call and an untimed reader of original-text spans."""
     if system == "scrubadub":
         import scrubadub
 
         metadata["scrubadub"] = version("scrubadub")
         scrubber = scrubadub.Scrubber()
-        return lambda text: [(i.beg, i.end) for i in scrubber.iter_filth(text)]
+        # clean() only returns text. Ask for the positions separately.
+        return (
+            lambda text: (scrubber.clean(text), None),
+            lambda text, _: [(i.beg, i.end) for i in scrubber.iter_filth(text)],
+        )
 
     if system in {"presidio", "high_recall"}:
         for dist in ("presidio-analyzer", "spacy", "en-core-web-sm"):
             metadata[dist] = version(dist)
     if system == "presidio":
+        from presidio_anonymizer import AnonymizerEngine
+
+        metadata["presidio-anonymizer"] = version("presidio-anonymizer")
         analyzer = presidio_engine()
-        return lambda text: [
-            (i.start, i.end) for i in analyzer.analyze(text=text, language="en")
-        ]
+        anonymizer = AnonymizerEngine()
+
+        def anonymize(text):
+            matches = analyzer.analyze(text=text, language="en")
+            masked = anonymizer.anonymize(text=text, analyzer_results=matches)
+            return masked.text, matches
+
+        return anonymize, lambda _, matches: [(i.start, i.end) for i in matches]
 
     from veilspan import Redact, RedactionOptions
 
@@ -48,16 +62,29 @@ def load_detector(system, stack, metadata):
     if system == "structured":
         from veilspan import redact_structured
 
-        return redact_structured
+        detect = redact_structured
+    else:
+        options = (
+            RedactionOptions(high_recall=True)
+            if system == "high_recall"
+            else RedactionOptions()
+        )
+        client = stack.enter_context(Redact(default_options=options))
+        metadata["cli"] = client.cli_version
+        detect = client.redaction
 
-    options = (
-        RedactionOptions(high_recall=True)
-        if system == "high_recall"
-        else RedactionOptions()
-    )
-    client = stack.enter_context(Redact(default_options=options))
-    metadata["cli"] = client.cli_version
-    return client.redaction
+    def mask(text):
+        result = detect(text)
+        return result.redacted_text, result
+
+    def verify(text, result):
+        if result.restore(result.redacted_text) != text or any(
+            text[item.start : item.end] != item.original for item in result
+        ):
+            raise RuntimeError("Restoration or offset mismatch")
+        return [item.span for item in result]
+
+    return mask, verify
 
 
 def resident_mib():
@@ -75,33 +102,30 @@ def main():
     out = {"versions": metadata, "sets": {}}
     with ExitStack() as stack:
         start = perf_counter_ns()
-        detect = load_detector(system, stack, metadata)
-        detect("Email Lee at lee@example.net before 2024-06-29.")
+        redact, offsets = load_redactor(system, stack, metadata)
+        redact("Email Lee at lee@example.net before 2024-06-29.")
         out["first_ms"] = (perf_counter_ns() - start) / 1e6
-        reversible = system not in {"presidio", "scrubadub"}
         for name, texts in groups.items():
             for text in texts[:10]:
-                detect(text)
+                redact(text)
             if "resident_mib" not in out:
                 out["resident_mib"] = resident_mib()
             durations = []
             spans = []
+            outputs = hashlib.sha256()
             for i, text in enumerate(texts):
                 start = perf_counter_ns()
-                result = detect(text)
-                raw = [item.span for item in result] if reversible else result
+                masked, result = redact(text)
                 durations.append(perf_counter_ns() - start)
-                if reversible and (
-                    result.restore(result.redacted_text) != text
-                    or any(
-                        text[item.start : item.end] != item.original for item in result
-                    )
-                ):
-                    raise RuntimeError(
-                        f"Restoration or offset mismatch at {name} row {i}"
-                    )
-                spans.append(raw)
-            out["sets"][name] = {"ns": durations, "spans": spans}
+                if not isinstance(masked, str) or not masked.strip():
+                    raise RuntimeError(f"Missing masked text at {name} row {i}")
+                outputs.update(hashlib.sha256(masked.encode()).digest())
+                spans.append(offsets(text, result))
+            out["sets"][name] = {
+                "ns": durations,
+                "spans": spans,
+                "outputs": outputs.hexdigest(),
+            }
             if name.endswith("_expanded"):
                 print(
                     f"  {name}: {len(texts):,} documents, "

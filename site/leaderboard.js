@@ -1,126 +1,199 @@
-// Shares display helpers with app.js. Only the six measured configurations participate.
-function passRates(samples) {
-  const documents = samples.reduce((n, s) => n + s.documents, 0)
-  // Reconstruct the elapsed time for each pass before taking the median.
-  return samples[0].results.docs_s_by_run
-    .map((_, i) => {
-      const seconds = samples.reduce((n, s) => n + s.documents / s.results.docs_s_by_run[i], 0)
-      return documents / seconds
-    })
-    .sort((a, b) => a - b)
-}
-
-function poolResults(samples, memory, speeds) {
-  const sum = (key) => samples.reduce((n, s) => n + s.results[key], 0)
-  const quality = {
-    f1: (2 * sum("exact")) / (sum("gold") + sum("predicted")),
-    precision: sum("exact") / sum("predicted"),
-    recall: sum("exact") / sum("gold"),
-    leak_rate: sum("leak_docs") / sum("positive_docs"),
-  }
-  if (!samples[0].results.docs_s_by_run) {
-    return {
-      ...quality,
-      exposed_rate: sum("exposed_chars") / sum("sensitive_chars"),
-      extra_rate: sum("extra_chars") / sum("other_chars"),
+// Aggregate counts, never percentages. Timings come from the runner's pooled
+// samples so a slow document influences P95 exactly once per pass.
+function poolResults(results, timing) {
+  const sum = (key) => results.reduce((n, r) => n + r[key], 0)
+  const gold = sum("gold")
+  const exact = sum("exact")
+  const predicted = sum("predicted")
+  const by_type = {}
+  for (const result of results) {
+    for (const [type, counts] of Object.entries(result.by_type)) {
+      const bucket = (by_type[type] ??= { gold: 0, covered: 0, partial: 0 })
+      for (const key of Object.keys(bucket)) bucket[key] += counts[key]
     }
   }
-  speeds ??= passRates(samples)
   return {
-    ...quality,
-    docs_s: speeds[Math.floor(speeds.length / 2)],
-    resident_mib: memory,
+    gold,
+    exact,
+    predicted,
+    by_type,
+    f1: (2 * exact) / (gold + predicted),
+    precision: predicted ? exact / predicted : 0,
+    recall: exact / gold,
+    fully_covered: sum("fully_covered"),
+    partial: sum("partial"),
+    missed: sum("missed"),
+    full_recall: sum("fully_covered") / gold,
+    direct_gold: sum("direct_gold"),
+    direct_covered: sum("direct_covered"),
+    direct_recall: sum("direct_covered") / sum("direct_gold"),
+    positive_docs: sum("positive_docs"),
+    leak_rate: sum("leak_docs") / sum("positive_docs"),
+    exposed_rate: sum("exposed_chars") / sum("sensitive_chars"),
+    extra_rate: sum("extra_chars") / sum("other_chars"),
+    unlabeled_changed:
+      results[0].unlabeled_changed === undefined ? undefined : sum("unlabeled_changed"),
+    ...timing,
   }
 }
 
-// These rates come from completed strings, not the older span-only baselines.
-function shortScores(result) {
-  const { docs_s, median_ms, p95_ms, f1, precision, recall, docs_s_by_run } = result
+function selectedPanel(data, sample, dataset) {
+  if (sample === "short") return data
+  if (dataset !== "all") return data.sets[dataset + "_" + sample]
+  const panels = Object.keys(data.datasets).map((id) => data.sets[id + "_" + sample])
+  const total = (key) => panels.reduce((n, panel) => n + panel[key], 0)
+  const timing = sample === "expanded" ? data.pooled_timing : data.pooled_timing?.[sample]
+  const results = {}
+  for (const id of Object.keys(data.systems)) {
+    results[id] = poolResults(
+      panels.map((p) => p.results[id]),
+      timing?.[id],
+    )
+  }
   return {
-    scores: { docs_s, median_ms, p95_ms, f1, precision, recall },
-    range: [Math.min(...docs_s_by_run), Math.max(...docs_s_by_run)],
+    documents: total("documents"),
+    characters: total("characters"),
+    gold: total("gold"),
+    results,
   }
 }
 
-function enableScores(short) {
+// Equal distances represent tenfold changes. Include the entire run range.
+function speedScale(rows) {
+  const rates = rows.flatMap((r) => r.scores.docs_s_by_run)
+  const start = Math.floor(Math.log10(Math.min(...rates)))
+  const end = Math.max(start + 1, Math.ceil(Math.log10(Math.max(...rates))))
+  return {
+    ticks: Array.from({ length: end - start + 1 }, (_, i) => 10 ** (start + i)),
+    position: (value) => (100 * (Math.log10(value) - start)) / (end - start),
+  }
+}
+
+function rankedRows(rows, key, higherIsBetter, reverse) {
+  const sign = higherIsBetter ? -1 : 1
+  const ordered = [...rows].sort((a, b) => sign * (a.scores[key] - b.scores[key]))
+  const ranked = ordered.map((row) => ({
+    ...row,
+    rank: 1 + ordered.findIndex((r) => r.scores[key] === row.scores[key]),
+  }))
+  return reverse ? ranked.reverse() : ranked
+}
+
+if (typeof module !== "undefined")
+  module.exports = { poolResults, selectedPanel, speedScale, rankedRows }
+
+// The ranking and both plots share one filtered sample and one row order.
+function createRanking() {
+  const rateLimit = (n) => (n < 100 ? rate(n) : Math.round(n))
+  const overview = { f1: "Exact F1", full_recall: "Fully masked", docs_s: "Docs/s" }
   const columns = {
-    docs_s: [
-      "Docs/s",
-      "Documents per second, measured one at a time after warm-up. Downloads and setup are excluded.",
-    ],
-    median_ms: ["Median", metrics.median_ms],
-    p95_ms: ["P95", metrics.p95_ms],
-    f1: ["F1", "Exact F1 balances precision and recall. A match needs both boundaries correct."],
-    precision: ["Precision", metrics.precision],
-    recall: ["Recall", metrics.recall],
-    leak_rate: ["Docs with misses", metrics.leak_rate],
-    resident_mib: ["Memory", metrics.resident_mib],
-    exposed_rate: ["Text exposed", metrics.exposed_rate],
-    extra_rate: ["Extra masking", metrics.extra_rate],
+    ...overview,
+    precision: "Precision",
+    recall: "Recall",
+    leak_rate: "Docs with misses",
+    exposed_rate: "Exposed",
+    extra_rate: "Extra masking",
+    median_ms: "Median",
+    p95_ms: "P95",
+    resident_mib: "Memory",
   }
-  const field = $("rank-dataset")
-  const sample = $("rank-split")
-  const table = $("rankings")
-  const choose = $("rank-metric")
-  const tbody = table.tBodies[0]
-  const headers = table.tHead.rows[0]
+  const main = $("rankings")
+  const detail = $("details-table")
+  const tableFor = (k) => (Object.hasOwn(overview, k) ? main : detail)
+  const heads = {}
   const query = new URL(location.href).searchParams
-  datasetOptions(field, sample.value, query.get("dataset"), true)
-  const startSpeed = Boolean(short && query.get("sample") === "short")
-  const requested = Object.hasOwn(columns, query.get("sort")) ? query.get("sort") : ""
-  let key = !startSpeed && requested ? requested : "f1"
-  let reverse = !startSpeed && query.get("reverse") === "1"
-  const savedSort = {
-    rank: { key, reverse },
-    speed: {
-      key: startSpeed && requested ? requested : "docs_s",
-      reverse: startSpeed && query.get("reverse") === "1",
-    },
-  }
-  let speed = false
-  const allRows = Object.keys(systems).map((id) => {
-    const row = tbody.insertRow()
+  let key = query.get("sort") || (split.value === "short" ? "docs_s" : "f1")
+  let reverse = query.get("reverse") === "1"
+  let rows, panel, activeKeys
+  const items = Object.keys(systems).map((id) => {
+    const row = main.tBodies[0].insertRow()
+    const more = detail.tBodies[0].insertRow()
+    const label = node("th", names[id])
+    label.scope = "row"
+    more.append(label)
     row.dataset.system = id
-    const name = node("th", "")
-    name.scope = "row"
-    const position = node("span", "")
-    position.className = "position"
-    const title = node("span", "")
-    if (previews.has(id)) {
-      const link = node("a", systems[id][0])
-      link.href = "#mode-" + id
-      title.append(link)
-    } else title.textContent = systems[id][0]
-    title.append(node("small", systems[id][1]))
-    name.append(position, title)
-    row.append(name)
+    const heading = node("th", "")
+    heading.scope = "row"
+    const name = node(modes.has(id) ? "a" : "span", names[id])
+    if (modes.has(id)) name.href = "#mode-" + id
+    const version = node("small", "")
+    heading.append(name, version)
+    row.append(heading)
     const cells = {}
-    for (const k of Object.keys(columns)) cells[k] = row.insertCell()
-    return { id, row, position, cells }
+    for (const k of Object.keys(columns)) {
+      const cell = (tableFor(k) === main ? row : more).insertCell()
+      cell.dataset.key = k
+      cells[k] = cell
+    }
+    return { id, row, more, version, cells }
   })
 
-  function scoreText(k, value) {
-    if (k.endsWith("_ms")) return formatted(k, value)
-    if (k === "docs_s") return value.toLocaleString("en-US", { maximumFractionDigits: 1 })
-    if (k === "resident_mib") return value.toFixed(1) + " MiB"
-    return (value * 100).toFixed(2) + "%"
+  const choose = $("rank-metric")
+  choose.onchange = () => {
+    key = choose.value
+    reverse = false
+    sortRows()
+  }
+  $("sort-direction").onclick = () => {
+    reverse = !reverse
+    sortRows()
+  }
+  for (const [k, label] of Object.entries(columns)) {
+    choose.add(new Option(label, k))
+    const th = node("th", "")
+    th.scope = "col"
+    th.dataset.key = k
+    const button = node("button", label)
+    button.type = "button"
+    button.setAttribute("aria-description", "Sortable. " + metrics[k])
+    button.setAttribute("aria-label", label)
+    button.title = metrics[k]
+    const indicator = node("span", "")
+    indicator.setAttribute("aria-hidden", "true")
+    button.append(indicator)
+    button.onclick = () => {
+      reverse = k === key ? !reverse : false
+      key = k
+      sortRows()
+    }
+    th.append(button)
+    if (k === "f1") th.append(node("small", "Precision and recall"))
+    if (k === "full_recall") {
+      const legend = node("small", "")
+      legend.className = "legend"
+      for (const text of ["Full", "Partial", "Missed"]) legend.append(node("span", text))
+      th.append(legend)
+    }
+    if (k === "docs_s") {
+      const axis = node("small", "")
+      axis.className = "axis"
+      th.append(axis)
+    }
+    heads[k] = th
+    tableFor(k).tHead.rows[0].append(th)
   }
 
-  let rows, documents, annotations, characters, activeKeys
+  function scoreText(k, value) {
+    if (k === "docs_s") return rate(value)
+    if (k.endsWith("_ms") || k === "resident_mib") return formatted(k, value)
+    return (100 * value).toFixed(2) + "%"
+  }
+
   function sortRows() {
-    const study = speed ? "short" : sample.value
-    const workload = speed ? "all" : field.value
-    choose.value = key
-    const sign = higher.has(key) ? -1 : 1
-    const bestFirst = [...rows].sort((a, b) => sign * (a.scores[key] - b.scores[key]))
-    const winner = bestFirst[0]
-    const descending = reverse ? sign > 0 : sign < 0
+    const descending = higher.has(key) !== reverse
     const direction = descending ? "descending" : "ascending"
-    for (const h of headers.cells) {
-      if (h.dataset.key === key) h.setAttribute("aria-sort", direction)
-      else h.removeAttribute("aria-sort")
+    const order = rankedRows(rows, key, higher.has(key), reverse)
+    for (const th of Object.values(heads)) {
+      if (th.dataset.key === key) th.setAttribute("aria-sort", direction)
+      else th.removeAttribute("aria-sort")
     }
-    const order = reverse ? [...bestFirst].reverse() : bestFirst
+    choose.value = key
+    $("sort-direction").textContent = descending ? "↓" : "↑"
+    $("sort-direction").setAttribute(
+      "aria-label",
+      descending ? "Sort ascending" : "Sort descending",
+    )
+    const timing = activeKeys.includes("docs_s")
     const matrix = [
       [
         "rank",
@@ -129,193 +202,158 @@ function enableScores(short) {
         "dataset",
         "sample",
         ...activeKeys,
-        ...(activeKeys.includes("docs_s") ? ["min_docs_s", "max_docs_s"] : []),
+        ...(timing ? ["min_docs_s", "max_docs_s"] : []),
       ],
     ]
-    for (const entry of order) {
-      const { id, position, row, scores } = entry
-      // Changing sort direction never awards first place to the worst value.
-      const rank = bestFirst.findIndex((item) => item.scores[key] === scores[key]) + 1
-      position.textContent = String(rank)
-      row.classList.toggle("first", rank === 1)
-      for (const k of activeKeys) entry.cells[k].classList.toggle("sorted", k === key)
-      tbody.append(row)
+    for (const { id, rank, row, more, scores, cells } of order) {
+      for (const k of activeKeys) cells[k].classList.toggle("sorted", k === key)
+      for (const tr of [row, more]) {
+        const body = tr.parentNode
+        if (body.moveBefore) body.moveBefore(tr, null)
+        else body.append(tr)
+      }
+      const rates = scores.docs_s_by_run
       matrix.push([
         rank,
-        ...systems[id],
-        workload,
-        study,
+        ...systemLabel(id),
+        dataset(),
+        split.value,
         ...activeKeys.map((k) => scores[k]),
-        ...entry.range,
+        ...(timing ? [Math.min(...rates), Math.max(...rates)] : []),
       ])
     }
-    const metricName = columns[key][0]
-    const leaders = bestFirst.filter((item) => item.scores[key] === winner.scores[key])
-    const names = leaders.map(({ id }) =>
-      previews.has(id) ? systems[id][0] + " (preview)" : systems[id][0],
-    )
-    const value = scoreText(key, winner.scores[key])
-    const unit =
-      key === "f1"
-        ? "F1"
-        : key === "exposed_rate"
-          ? "of sensitive characters exposed"
-          : metricName.toLowerCase()
-    const score = key.endsWith("_ms") ? metricName + " " + value : value + " " + unit
-    const detail = node(
-      "span",
-      key === "resident_mib"
-        ? value + " after warm-up"
-        : score + " · " + number(documents) + (speed ? " messages" : " documents"),
-    )
+    const leaders = order.filter((r) => r.rank === 1)
+    const best = leaders[0].scores[key]
+    const label = columns[key]
+    const text = scoreText(key, best)
+    const description =
+      key === "docs_s"
+        ? text + " docs/s"
+        : key === "f1"
+          ? text + " exact F1"
+          : key.endsWith("_ms") || key === "resident_mib"
+            ? label + " " + text
+            : text + " " + label.toLowerCase()
+    const bestNames = leaders.map(({ id }) => names[id]).join(" & ")
     $("leader").replaceChildren(
-      leaders.length === 1 ? "Winner · " : "Tied · ",
-      node("strong", names.join(" & ")),
-      " ",
-      detail,
-    )
-    let explanation = columns[key][1] + (sign < 0 ? " Higher is better." : " Lower is better.")
-    if (key === "f1") {
-      explanation += " Scored on " + number(annotations) + " labeled values."
-      if (!speed && field.value === "all") {
-        const bounds = reports[sample.value].pooled_uncertainty[winner.id].f1_ci
-        explanation +=
-          " The winner’s 95% bootstrap interval is " +
-          bounds.map((v) => scoreText("f1", v)).join(" to ") +
-          "."
-      }
-    }
-    if (key === "docs_s") {
-      explanation +=
-        " Average input length was " + number(Math.round(characters / documents)) + " characters."
-      explanation +=
-        " The fastest configuration ranged from " +
-        winner.range.map((rate) => scoreText("docs_s", rate)).join(" to ") +
-        " docs/s."
-    }
-    $("definition").textContent =
-      (combined(workload) ? "" : workloads[workload] + " ") + explanation
-    const link = new URL(location.href)
-    link.search = new URLSearchParams({ dataset: workload, sample: study, sort: key })
-    if (releasedOnly.checked) link.searchParams.set("released", "1")
-    if (reverse) link.searchParams.set("reverse", "1")
-    link.hash = "benchmarks"
-    $("rank-share").href = link.href
-    const csv = $("rank-csv")
-    if (csv.href) URL.revokeObjectURL(csv.href)
-    csv.href = URL.createObjectURL(
-      new Blob([matrix.map((line) => line.join(",")).join("\r\n") + "\r\n"], {
-        type: "text/csv;charset=utf-8",
+      node("strong", bestNames),
+      (leaders.length === 1 ? " leads" : " tie") + " at " + description + ".",
+      Object.assign(node("span", " Sorted by " + label + ", " + direction + "."), {
+        className: "sr-only",
       }),
     )
-    csv.download =
-      [
-        "veilspan",
-        "leaderboard",
-        releasedOnly.checked ? "released" : "all",
-        workload,
-        study,
-        key,
-      ].join("-") + ".csv"
+    const bounds =
+      dataset() === "all" &&
+      key === "f1" &&
+      leaders.length === 1 &&
+      reports[split.value].pooled_uncertainty?.[leaders[0].id]?.f1_ci
+    $("definition").textContent =
+      (workloads[dataset()] ? workloads[dataset()] + " " : "") +
+      metrics[key] +
+      (bounds
+        ? " The leading F1 has a 95% bootstrap interval of " +
+          bounds.map((v) => scoreText(key, v)).join(" to ") +
+          "."
+        : "")
+    $("rank-share").href = shareLink({ sort: key, ...(reverse && { reverse: "1" }) }, "benchmarks")
+    csvLink($("rank-csv"), matrix, ["leaderboard", dataset(), split.value, key])
+    $("rank-json").href = studyPath(split.value)
   }
 
-  function showWinners(data) {
-    const winners = $("dataset-winners")
-    winners.replaceChildren()
-    const source = Object.keys(data.datasets)
-    $("winners-info").textContent =
-      studyNames[sample.value] +
-      " · " +
-      (releasedOnly.checked ? "Versions released at the time of testing. " : "Includes pre-release measurements for Veilspan 0.2. ") +
-      "Select a dataset to see all its scores."
-    const third = sample.value === "retest" ? "exposed_rate" : "docs_s"
-    const thirdLabel = third === "docs_s" ? "Fastest" : "Least exposed"
-    $("winner-third").textContent = thirdLabel
-    for (const ds of source) {
-      const panel = data.sets[ds + "_" + sample.value]
-      const row = winners.insertRow()
-      const heading = node("th", "")
-      heading.scope = "row"
-      const button = node("button", datasets[ds])
-      button.type = "button"
-      button.onclick = () => {
-        field.value = ds
-        calculate()
-        field.focus()
-        field.scrollIntoView({ block: "center" })
-      }
-      heading.append(button, node("small", number(panel.documents) + " documents"))
-      row.append(heading)
-      for (const k of ["f1", "recall", third]) {
-        const best = higher.has(k) ? Math.max : Math.min
-        const top = best(...rows.map(({ id }) => panel.results[id][k]))
-        const names = rows
-          .filter(({ id }) => panel.results[id][k] === top)
-          .map(({ id }) => systems[id][0])
-        const cell = row.insertCell()
-        const label = node("span", k === third ? thirdLabel : columns[k][0])
-        label.setAttribute("aria-hidden", "true")
-        const winner = node("strong", names.join(" & "))
-        const score = node("small", scoreText(k, top) + (k === "docs_s" ? " docs/s" : ""))
-        cell.append(label, winner, score)
+  return function update(selected, changedStudy) {
+    panel = selected
+    rows = items.filter(({ id, row, more }) => {
+      row.hidden = more.hidden = !visibleSystem(id)
+      return !row.hidden
+    })
+    for (const entry of rows) {
+      entry.scores = {
+        ...panel.results[entry.id],
+        resident_mib: reports[split.value].systems?.[entry.id].resident_mib,
       }
     }
-  }
-
-  function loadRanking() {
-    const data = reports[sample.value]
-    const retest = sample.value === "retest"
-    if (!$("leaderboard").hidden) describeStudy(sample.value, field.value, short)
-    const selected = combined(field.value) ? Object.keys(data.datasets) : [field.value]
-    const panels = selected.map((ds) => data.sets[ds + "_" + sample.value])
-    documents = panels.reduce((sum, panel) => sum + panel.documents, 0)
-    annotations = panels.reduce((sum, panel) => sum + panel.gold, 0)
-    characters = panels.reduce((sum, panel) => sum + panel.characters, 0)
-    $("rank-json").href = studyPath(sample.value)
-    for (const item of rows) {
-      const samples = panels.map((panel) => {
-        return { documents: panel.documents, results: panel.results[item.id] }
-      })
-      const rates = retest ? undefined : passRates(samples)
-      item.range = rates ? [rates[0], rates[rates.length - 1]] : []
-      item.scores = poolResults(samples, data.systems[item.id].resident_mib, rates)
-    }
-    showWinners(data)
-  }
-
-  function calculate() {
-    rows = allRows.filter((item) => visibleSystem(item.id))
-    tbody.replaceChildren()
-    if (speed) {
-      documents = short.documents
-      characters = short.characters
-      annotations = short.labels
-      describeStudy("short", "all", short)
-      $("rank-json").href = studyPath("short")
-      for (const item of rows) Object.assign(item, shortScores(short.results[item.id]))
-    } else {
-      loadRanking()
-    }
-    activeKeys = Object.keys(rows[0].scores)
-    if (!activeKeys.includes(key)) {
-      key = speed ? "docs_s" : "f1"
+    activeKeys = Object.keys(columns).filter((k) => rows.every((r) => Number.isFinite(r.scores[k])))
+    if (changedStudy || !activeKeys.includes(key)) {
+      key = split.value === "short" ? "docs_s" : "f1"
       reverse = false
     }
-    for (const h of headers.cells) {
-      if (h.dataset.key) h.hidden = !activeKeys.includes(h.dataset.key)
+    for (const option of choose.options)
+      option.hidden = option.disabled = !activeKeys.includes(option.value)
+    for (const th of Object.values(heads)) {
+      if (th.dataset.key) th.hidden = !activeKeys.includes(th.dataset.key)
     }
-    for (const option of choose.options) {
-      option.disabled = option.hidden = !activeKeys.includes(option.value)
+    for (const entry of rows) {
+      entry.version.textContent = modes.has(entry.id)
+        ? "Veilspan " + systemLabel(entry.id)[1]
+        : entry.id === "stable"
+          ? "Earlier release"
+          : systems[entry.id][1]
+      for (const k of Object.keys(columns)) entry.cells[k].hidden = !activeKeys.includes(k)
     }
-    for (const { cells } of rows) {
-      for (const k of Object.keys(columns)) cells[k].hidden = !activeKeys.includes(k)
+    const scale = activeKeys.includes("docs_s") && speedScale(rows)
+    $("scale-note").hidden = !scale
+    $("measures").querySelector("h2").textContent = scale ? "Accuracy and latency" : "Accuracy"
+    $("tradeoff").hidden = !scale
+    if (scale) {
+      explainModes(panel)
+      const axis = heads.docs_s.querySelector(".axis")
+      const ticks = scale.ticks.map((tick) => (tick < 1000 ? String(tick) : tick / 1000 + "k"))
+      axis.replaceChildren(...ticks.map((tick) => node("span", tick)))
+      $("scale-note").textContent =
+        "Median and range · " + ticks[0] + "–" + ticks.at(-1) + " docs/s · 10× per step"
+      main.style.setProperty("--steps", scale.ticks.length - 1)
     }
     for (const k of activeKeys) {
-      const best = (higher.has(k) ? Math.max : Math.min)(...rows.map((item) => item.scores[k]))
+      const best = (higher.has(k) ? Math.max : Math.min)(...rows.map(({ scores }) => scores[k]))
       for (const { cells, scores } of rows) {
         const cell = cells[k]
         const value = node("span", scoreText(k, scores[k]))
-        cell.replaceChildren(value)
+        const mobileLabel = node("span", columns[k])
+        mobileLabel.className = "cell-label"
+        cell.replaceChildren(mobileLabel, value)
+        if (tableFor(k) === main) {
+          const track = node("span", "")
+          track.className = "plot"
+          track.setAttribute("aria-hidden", "true")
+          cell.replaceChildren(mobileLabel, track, value)
+          if (k === "f1") {
+            const bar = node("span", "")
+            bar.style.inlineSize = scores.f1 * 100 + "%"
+            track.append(bar)
+          } else if (k === "full_recall") {
+            for (const field of ["fully_covered", "partial", "missed"]) {
+              const part = node("span", "")
+              part.style.inlineSize = (100 * scores[field]) / scores.gold + "%"
+              track.append(part)
+            }
+            describeCell(
+              cell,
+              value,
+              number(scores.fully_covered) +
+                " fully masked, " +
+                number(scores.partial) +
+                " partial, " +
+                number(scores.missed) +
+                " missed",
+            )
+          } else {
+            const low = Math.min(...scores.docs_s_by_run)
+            const high = Math.max(...scores.docs_s_by_run)
+            const range = node("span", "")
+            range.className = "range"
+            range.style.insetInlineStart = scale.position(low) + "%"
+            range.style.inlineSize = scale.position(high) - scale.position(low) + "%"
+            const dot = node("span", "")
+            dot.className = "dot"
+            dot.style.insetInlineStart = scale.position(scores.docs_s) + "%"
+            track.append(range, dot)
+            describeCell(cell, value, "Range " + rate(low) + " to " + rate(high) + " docs/s")
+            const limits = node("small", rateLimit(low) + "–" + rateLimit(high))
+            limits.className = "pass-range"
+            limits.setAttribute("aria-hidden", "true")
+            value.append(limits)
+          }
+        }
         cell.classList.toggle("best", scores[k] === best)
         if (scores[k] === best) {
           const bestLabel = node("span", " · best in column")
@@ -326,116 +364,46 @@ function enableScores(short) {
     }
     sortRows()
   }
-
-  for (const [k, [label]] of Object.entries(columns)) {
-    choose.add(new Option(label, k))
-    const th = node("th", "")
-    th.scope = "col"
-    th.dataset.key = k
-    const button = node("button", label)
-    button.type = "button"
-    button.setAttribute("aria-label", label)
-    button.setAttribute("aria-description", "Sortable")
-    button.title = columns[k][1]
-    const indicator = node("span", "")
-    indicator.setAttribute("aria-hidden", "true")
-    button.append(indicator)
-    button.onclick = () => {
-      reverse = k === key ? !reverse : false
-      key = k
-      sortRows()
-    }
-    th.append(button)
-    headers.append(th)
-  }
-  choose.onchange = () => {
-    key = choose.value
-    reverse = false
-    sortRows()
-  }
-  field.onchange = calculate
-  sample.onchange = () => {
-    if (sample.value === "expanded") {
-      key = "docs_s"
-      reverse = false
-    }
-    datasetOptions(field, sample.value, field.value, true)
-    calculate()
-  }
-  releasedOnly.addEventListener("change", calculate)
-  let previousDataset = dataset()
-  let previousMetric = key
-  let currentView
-  function view(name) {
-    const previousView = currentView
-    currentView = name
-    const chart = name === "chart"
-    const nextSpeed = name === "speed"
-    if (
-      previousView === "chart" &&
-      split.value === "short" &&
-      nextSpeed &&
-      Object.hasOwn(columns, metric.value) &&
-      savedSort.speed.key !== metric.value
-    ) {
-      savedSort.speed = { key: metric.value, reverse: false }
-    }
-    if (speed !== nextSpeed) {
-      savedSort[speed ? "speed" : "rank"] = { key, reverse }
-      const nextSort = savedSort[nextSpeed ? "speed" : "rank"]
-      key = nextSort.key
-      reverse = nextSort.reverse
-      speed = nextSpeed
-    }
-    $("leaderboard").hidden = chart
-    $("rank-filters").hidden = chart || speed
-    $("charts").hidden = !chart
-    $("speed-method").hidden = !speed
-    $("rank-method").hidden = $("dataset-summary").hidden = speed
-    if (speed) {
-      calculate()
-      return
-    }
-    if (chart && previousView === "speed") {
-      split.value = "short"
-      metric.value = savedSort.speed.key
-      category.value = ""
-      split.dispatchEvent(new Event("change", { bubbles: true }))
-    } else if (chart && !previousView) {
-      split.dispatchEvent(new Event("change", { bubbles: true }))
-    } else if (chart) {
-      if (previousMetric !== key || Object.hasOwn(columns, metric.value)) {
-        metric.value = key
-        category.value = ""
-      }
-      split.value = sample.value
-      datasetOptions($("dataset"), split.value, combined(field.value) ? dataset() : field.value)
-      previousDataset = dataset()
-      split.dispatchEvent(new Event("change", { bubbles: true }))
-    } else if (previousView === "chart" && split.value !== "short") {
-      const keepCombined =
-        combined(field.value) && dataset() === previousDataset && sample.value === split.value
-      sample.value = split.value
-      datasetOptions(field, sample.value, keepCombined ? field.value : dataset(), true)
-      if (Object.hasOwn(columns, metric.value) && key !== metric.value) {
-        key = metric.value
-        reverse = false
-      }
-      previousMetric = key
-      calculate()
-    } else {
-      calculate()
-    }
-  }
-  const initial = query.has("metric") || query.has("type") ? "chart" : startSpeed ? "speed" : "rank"
-  if (initial === "chart" && split.value !== "short") field.value = dataset()
-  $("speed-choice").hidden = !short
-  for (const radio of document.querySelectorAll('input[name="view"]')) {
-    radio.checked = radio.value === initial
-    radio.onchange = () => view(radio.value)
-  }
-  view(initial)
-  $("views").hidden = false
 }
 
-if (typeof module !== "undefined") module.exports = { poolResults, shortScores }
+function describeCell(cell, value, text) {
+  const detail = node("span", " · " + text)
+  detail.className = "sr-only"
+  value.append(detail)
+  cell.title = text
+}
+
+function explainModes(panel) {
+  const { structured, balanced } = panel.results
+  const delta = balanced.exact - structured.exact
+  const faster = structured.docs_s / balanced.docs_s
+  const comparison = delta
+    ? "Balanced matched " +
+      number(Math.abs(delta)) +
+      (delta > 0 ? " more" : " fewer") +
+      " values exactly."
+    : "Both matched the same number of values exactly."
+  const note = $("tradeoff")
+  note.replaceChildren(
+    node("strong", "Why the speed gap? "),
+    "Structured uses rules alone and processed " +
+      rate(faster) +
+      "× as many documents per second here. Balanced also checks context with a local model. " +
+      comparison +
+      " ",
+  )
+  const field = balanced.by_type.first_name ? "first_name" : "name"
+  const counts = balanced.by_type[field]
+  if (counts) {
+    const names = node("a", field === "first_name" ? "first names" : "names")
+    names.href = shareLink({ metric: "full_recall", type: field }, "charts")
+    note.append(
+      "It fully masked " + number(counts.covered) + " of " + number(counts.gold) + " labeled ",
+      names,
+      ", compared with " + number(structured.by_type[field].covered) + " for Structured. ",
+    )
+  }
+  const link = node("a", "Speed up Balanced batches")
+  link.href = "../guide/#fast-batches"
+  note.append(link, ".")
+}

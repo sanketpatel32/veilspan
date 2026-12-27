@@ -18,8 +18,7 @@ const metrics = {
   median_ms: "Half the documents took this long or less to process after warm-up.",
   p95_ms: "95% of documents took this long or less to process after warm-up.",
   p99_ms: "99% of documents took this long or less to process after warm-up.",
-  docs_s:
-    "Documents processed per second, one at a time. Median throughput across three warm runs.",
+  docs_s: "Documents processed per second, one at a time. Median throughput across warm runs.",
   chars_s: "Input characters processed per second. This accounts for different document lengths.",
   first_ms:
     "From importing each detector to processing the first example in a fresh process, with models cached.",
@@ -30,15 +29,25 @@ const metrics = {
 }
 const systems = {
   stable: ["Veilspan", "v0.1.0"],
-  balanced: ["Veilspan Balanced", "v0.2.0 preview"],
-  high_recall: ["Veilspan High Recall", "v0.2.0 preview"],
-  structured: ["Veilspan Structured", "v0.2.0 preview"],
+  balanced: ["Veilspan Balanced", "v0.2.0"],
+  high_recall: ["Veilspan High Recall", "v0.2.0"],
+  structured: ["Veilspan Structured", "v0.2.0"],
   presidio: ["Microsoft Presidio", "2.2.366 · spaCy small"],
   scrubadub: ["scrubadub", "2.0.1 · Default"],
 }
-const previews = new Set(["balanced", "high_recall", "structured"])
+const names = {
+  stable: "Veilspan 0.1.0",
+  balanced: "Balanced",
+  high_recall: "High Recall",
+  structured: "Structured",
+  presidio: "Presidio",
+  scrubadub: "scrubadub",
+}
+const modes = new Set(["balanced", "high_recall", "structured"])
 const releasedOnly = $("released-only")
-const visibleSystem = (id) => !releasedOnly.checked || !previews.has(id)
+const visibleSystem = (id) => split.value !== "retest" || !releasedOnly.checked || !modes.has(id)
+const systemLabel = (id) =>
+  split.value === "retest" && modes.has(id) ? [systems[id][0], "v0.2.0 preview"] : systems[id]
 const globals = new Set(["first_ms", "resident_mib", "clean_changed"])
 const higher = new Set([
   "full_recall",
@@ -68,10 +77,11 @@ const workloads = {
     "Agent inputs, logs, synthetic credentials and clinical referrals. Use a dedicated scanner for secrets.",
 }
 const studyNames = {
-  retest: "Accuracy retest",
-  expanded: "Earlier speed",
-  heldout: "Earlier holdout",
+  expanded: "Full study",
+  short: "Short messages",
+  heldout: "Holdout",
   original: "Original sample",
+  retest: "Preview retest",
 }
 const reports = {}
 function studyPath(sample) {
@@ -79,70 +89,34 @@ function studyPath(sample) {
   if (sample === "expanded" || sample === "retest") return "results-" + sample + "-v0.2.0.json"
   return "results-v0.2.0.json"
 }
-// The retest has accuracy by workload, but no per-dataset timings or memory.
-const originalMetrics = new Set([
-  "first_ms",
-  "median_ms",
-  "p95_ms",
-  "p99_ms",
-  "docs_s",
-  "chars_s",
-  "resident_mib",
-  "unlabeled_rate",
-])
-function describeStudy(sample, selected, short) {
-  const context = $("study-context")
-  $("accuracy-note").hidden = sample === "short"
-  $("speed-note").hidden = sample !== "short"
-  if (sample === "short") {
-    context.textContent =
-      "Time to return masked text in Python. Three warm passes on " +
-      number(short.documents) +
-      " short messages from six datasets."
-    return
-  }
-  if (sample !== "retest") {
-    context.textContent =
-      sample === "expanded"
-        ? "Earlier builds on one Windows PC. Presidio and scrubadub returned detection positions only."
-        : "This earlier study used two datasets and older builds."
-    return
-  }
-  context.textContent = releasedOnly.checked
-    ? "Showing the packages released when the study ran."
-    : "Only preview modes were retested on development data."
-  if (short || reports.expanded) {
-    const params = short
-      ? new URLSearchParams({ sample: "short" })
-      : new URLSearchParams({ sample: "expanded", dataset: selected, sort: "docs_s" })
-    if (releasedOnly.checked) params.set("released", "1")
-    const link = node("a", short ? "Compare redaction speed" : "Earlier speed and memory study")
-    link.href = "?" + params + "#benchmarks"
-    context.append(" ", link, ".")
-  }
-}
-const combined = (value) => value === "all" || value === "both"
 function chooseValue(input, value) {
   if ([...input.options].some((o) => o.value === value)) input.value = value
 }
 
-function datasetOptions(field, sample, selected, includeCombined = false) {
-  if (sample === "short") {
-    field.replaceChildren(new Option(datasets.all, "all"))
-    return
-  }
-  const names = Object.keys(reports[sample].datasets)
-  const options = names.map((id) => new Option(datasets[id], id))
-  if (includeCombined) {
-    options.unshift(
-      names.length > 2
-        ? new Option("All " + names.length + " datasets", "all")
-        : new Option("Both datasets", "both"),
-    )
-  }
-  field.replaceChildren(...options)
+function datasetOptions(field, sample, selected) {
+  const keys = Object.keys(reports[sample].datasets ?? {})
+  field.replaceChildren(
+    new Option(keys.length === 2 ? "Both datasets" : datasets.all, "all"),
+    ...keys.map((id) => new Option(datasets[id], id)),
+  )
   chooseValue(field, selected)
 }
+function shareLink(settings, anchor) {
+  const url = new URL(location.href)
+  url.search = new URLSearchParams({ sample: split.value, dataset: dataset(), ...settings })
+  if (split.value === "retest" && releasedOnly.checked) url.searchParams.set("released", "1")
+  url.hash = anchor
+  return url.href
+}
+
+function csvLink(link, lines, filename) {
+  if (link.href) URL.revokeObjectURL(link.href)
+  const content = lines.map((row) => row.join(",")).join("\r\n") + "\r\n"
+  link.href = URL.createObjectURL(new Blob([content], { type: "text/csv;charset=utf-8" }))
+  link.download = ["veilspan", ...filename].filter(Boolean).join("-") + ".csv"
+  link.hidden = false
+}
+
 const labels = {
   ipv4: "IPv4",
   ipv6: "IPv6",
@@ -184,6 +158,7 @@ const split = $("split")
 const metric = $("metric")
 const report = $("report")
 const dataset = () => $("dataset").value
+const rate = (value) => value.toLocaleString("en-US", { maximumFractionDigits: 1 })
 const number = (value) => value.toLocaleString("en-US")
 const node = (tag, text) => {
   const element = document.createElement(tag)
@@ -203,7 +178,8 @@ function formatted(key, value) {
 
 function chart(title, key, entries) {
   const table = document.createElement("table")
-  table.setAttribute("aria-label", title)
+  table.createCaption().textContent = title
+  table.caption.className = "sr-only"
   const max = Math.max(...entries.map((e) => e.value))
   let ceiling = 1
   if (key === "extra_rate") ceiling = Math.max(0.01, Math.ceil(max * 100) / 100)
@@ -231,7 +207,7 @@ function chart(title, key, entries) {
     if (value === entries[0].value) row.classList.add("top-score")
     const head = node("th", systems[id][0])
     head.scope = "row"
-    head.append(node("small", systems[id][1]))
+    head.append(node("small", systemLabel(id)[1]))
     row.append(head)
     const track = document.createElement("span")
     track.className = "track"
@@ -265,7 +241,6 @@ function chart(title, key, entries) {
 
 function exportChart(entries, key, scope, type) {
   const csv = $("csv")
-  if (csv.href) URL.revokeObjectURL(csv.href)
   const lines = [
     [
       "detector",
@@ -292,7 +267,7 @@ function exportChart(entries, key, scope, type) {
           : "fraction"
   for (const { id, value, count, extra, partial, missed } of entries) {
     lines.push([
-      ...systems[id],
+      ...systemLabel(id),
       scope,
       type || "all",
       key,
@@ -304,10 +279,7 @@ function exportChart(entries, key, scope, type) {
       missed ?? "",
     ])
   }
-  const content = lines.map((row) => row.join(",")).join("\r\n") + "\r\n"
-  csv.href = URL.createObjectURL(new Blob([content], { type: "text/csv;charset=utf-8" }))
-  csv.download = ["veilspan", scope, key, type].filter(Boolean).join("-") + ".csv"
-  csv.hidden = false
+  csvLink(csv, lines, [scope, key, type])
 }
 
 function showGaps(panel) {
@@ -317,7 +289,7 @@ function showGaps(panel) {
     .sort((a, b) => b.misses - a.misses)
     .slice(0, 5)
   $("gap-sample").textContent =
-    datasets[dataset()] +
+    sampleLabel() +
     " · " +
     number(panel.documents) +
     " documents. Ranked by the number of values left partly or fully visible. Select a field to compare all six configurations."
@@ -339,51 +311,72 @@ function showGaps(panel) {
   $("gaps").hidden = missed.length === 0
 }
 
-function setup(short) {
-  const source = () =>
-    split.value === "short" ? short : reports[split.value].sets[dataset() + "_" + split.value]
-  const params = new URL(location.href).searchParams
-  releasedOnly.checked = params.get("released") === "1"
-  const requested =
-    params.get("sample") ||
-    (params.get("dataset") === "both"
-      ? "heldout"
-      : originalMetrics.has(params.get("sort") || params.get("metric"))
-        ? "expanded"
-        : null)
-  for (const input of [split, $("rank-split")]) {
-    for (const id of Object.keys(studyNames)) {
-      if (reports[id]) input.add(new Option(studyNames[id], id))
+function sampleLabel() {
+  if (split.value === "short") return studyNames.short
+  return $("dataset").selectedOptions[0].text
+}
+
+function showWinners(data) {
+  $("dataset-summary").hidden = !data.datasets
+  if (!data.datasets) return
+  const winners = $("dataset-winners")
+  winners.replaceChildren()
+  $("winners-info").textContent = "Select a dataset to compare all results on those documents."
+  const third = split.value === "retest" ? "exposed_rate" : "docs_s"
+  const labels = ["Best F1", "Best recall", third === "docs_s" ? "Fastest" : "Least exposed"]
+  $("winner-third").textContent = labels[2]
+  for (const ds of Object.keys(data.datasets)) {
+    const panel = data.sets[ds + "_" + split.value]
+    const row = winners.insertRow()
+    const heading = node("th", "")
+    heading.scope = "row"
+    const button = node("button", datasets[ds])
+    button.type = "button"
+    button.onclick = () => {
+      $("dataset").value = ds
+      $("dataset").dispatchEvent(new Event("change"))
+      $("dataset").focus()
+      $("benchmarks").scrollIntoView()
     }
-    if (short && input === split) input.add(new Option("Redaction speed", "short"))
-    chooseValue(input, requested)
+    heading.append(button, node("small", number(panel.documents) + " documents"))
+    row.append(heading)
+    const ids = Object.keys(systems).filter(visibleSystem)
+    for (const [i, k] of ["f1", "recall", third].entries()) {
+      const best = higher.has(k) ? Math.max : Math.min
+      const top = best(...ids.map((id) => panel.results[id][k]))
+      const leaders = ids.filter((id) => panel.results[id][k] === top).map((id) => names[id])
+      const label = node("span", labels[i])
+      label.setAttribute("aria-hidden", "true")
+      const score = k === "docs_s" ? rate(top) + " docs/s" : (100 * top).toFixed(2) + "%"
+      row.insertCell().append(label, node("strong", leaders.join(" & ")), node("small", score))
+    }
   }
-  datasetOptions($("dataset"), split.value, params.get("dataset"))
-  chooseValue(metric, params.get("metric") || (split.value === "short" ? "docs_s" : ""))
+}
 
-  function categories(selected) {
-    const keys = Object.keys(source().results.balanced.by_type ?? {})
-    category.replaceChildren(
-      new Option("All categories", ""),
-      ...keys.map((k) => new Option(describe(k), k)),
-    )
-    chooseValue(category, selected)
+function setup(requested) {
+  const params = new URL(location.href).searchParams
+  for (const [id, label] of Object.entries(studyNames)) {
+    const option = new Option(label, id)
+    option.disabled = !reports[id]
+    split.add(option)
   }
+  split.value = reports[requested] ? requested : Object.keys(studyNames).find((id) => reports[id])
+  releasedOnly.checked = params.get("released") === "1"
+  const updateRanking = createRanking()
+  let panel
 
-  function render() {
-    const panel = source()
-    const isShort = split.value === "short"
-    if (!$("charts").hidden) describeStudy(split.value, dataset(), short)
+  function showDetail() {
+    const data = reports[split.value]
     for (const option of metric.options) {
-      option.disabled = option.hidden = isShort
-        ? !Number.isFinite(panel.results.stable[option.value])
-        : split.value === "retest" && originalMetrics.has(option.value)
+      const k = option.value
+      const score = globals.has(k) ? data.systems?.stable[k] : panel.results.stable[k]
+      option.disabled = option.hidden = k !== "unlabeled_rate" && !Number.isFinite(score)
     }
     for (const group of metric.querySelectorAll("optgroup")) {
       group.hidden = !group.querySelector("option:not([hidden])")
     }
-    const withoutTargets = isShort ? 0 : panel.documents - panel.results.stable.positive_docs
-    const measured = split.value === "expanded" && withoutTargets > 0
+    const withoutTargets = panel.documents - panel.results.stable.positive_docs
+    const measured = panel.results.stable.unlabeled_changed !== undefined && withoutTargets > 0
     $("unlabeled-option").disabled = !measured
     if (metric.selectedOptions[0]?.disabled) metric.value = "f1"
     const key = metric.value
@@ -395,17 +388,13 @@ function setup(short) {
       : key === "direct_recall"
         ? panel.results.balanced.direct_gold
         : (panel.gold ?? panel.labels)
-    $("dataset").disabled = global || isShort
-    category.disabled = global || unlabeled || isShort
-    $("dataset").parentElement.hidden = category.parentElement.hidden = isShort
+    category.disabled = global || unlabeled
     $("chart-json").href = studyPath(split.value)
-    $("hint").textContent = isShort
-      ? "All six sources combined. Downloads and startup are excluded."
-      : unlabeled
-        ? "Only documents without target labels are included."
-        : global
-          ? "This check applies across datasets."
-          : "Selecting a data type switches to full coverage."
+    $("hint").textContent = unlabeled
+      ? "Only documents without target labels are included."
+      : global
+        ? "This check applies across datasets."
+        : "Selecting a data type switches to full coverage."
     const entries = Object.keys(systems)
       .filter(visibleSystem)
       .map((id) => {
@@ -448,11 +437,13 @@ function setup(short) {
           ? "Higher is better."
           : "Lower is better."
     const sample = unlabeled
-      ? datasets[dataset()] + " · " + number(withoutTargets) + " documents without target labels"
+      ? sampleLabel() + " · " + number(withoutTargets) + " documents without target labels"
       : global
         ? "Separate check · " +
-          (key === "clean_changed" ? "100 control messages" : "Windows x64 · median of three runs")
-        : datasets[dataset()] +
+          (key === "clean_changed"
+            ? "100 control messages"
+            : "Windows x64 · median of " + data.passes + " runs")
+        : sampleLabel() +
           " · " +
           number(panel.documents) +
           " documents · " +
@@ -474,7 +465,7 @@ function setup(short) {
     if (
       key === "full_recall" &&
       !type &&
-      !releasedOnly.checked &&
+      visibleSystem("balanced") &&
       panel.results.balanced.coverage_delta_ci
     ) {
       const row = panel.results.balanced
@@ -492,159 +483,183 @@ function setup(short) {
       delta.className = "delta"
       report.append(delta)
     }
-    const link = new URL(location.href)
-    link.search = new URLSearchParams({ dataset: dataset(), sample: split.value, metric: key })
-    if (releasedOnly.checked) link.searchParams.set("released", "1")
-    if (type) link.searchParams.set("type", type)
-    link.hash = "benchmarks"
-    $("share").href = link.href
+    $("share").href = shareLink({ metric: key, ...(type && { type }) }, "charts")
     $("share").hidden = false
     exportChart(entries, key, (global ? "separate" : dataset()) + "_" + split.value, type)
-    if (global || unlabeled || releasedOnly.checked || isShort) $("gaps").hidden = true
+    if (global || unlabeled || !visibleSystem("balanced")) $("gaps").hidden = true
     else showGaps(panel)
   }
 
-  categories(params.get("type"))
-  if (category.value) metric.value = "full_recall"
-  // Switching from Ranking also updates the study, but keeps the chosen metric.
-  split.oninput = () => {
-    if (split.value === "expanded" || split.value === "short") {
-      metric.value = "docs_s"
-      category.value = ""
-    }
+  function refresh(changedStudy = false, initialType = category.value) {
+    const data = reports[split.value]
+    const archived = split.value === "retest"
+    const short = split.value === "short"
+    panel = selectedPanel(data, split.value, dataset())
+    $("dataset").parentElement.hidden = short
+    releasedOnly.parentElement.hidden = !archived
+    $("study-version").textContent = archived ? "Preview archive" : "Veilspan 0.2.0"
+    $("study-context").textContent =
+      number(panel.documents) +
+      (short ? " messages" : " documents") +
+      " · " +
+      number(panel.gold ?? panel.labels) +
+      " labeled values · " +
+      (archived ? "Historical data" : data.passes + " runs")
+    $("timing-method").hidden = archived
+    category.replaceChildren(
+      new Option("All categories", ""),
+      ...Object.keys(panel.results.balanced.by_type)
+        .sort()
+        .map((k) => new Option(describe(k), k)),
+    )
+    chooseValue(category, initialType)
+    if (category.value) metric.value = "full_recall"
+    updateRanking(panel, changedStudy)
+    showModeSpeeds(archived ? null : panel)
+    showWinners(data)
+    showDetail()
   }
+
+  datasetOptions($("dataset"), split.value, params.get("dataset"))
+  chooseValue(metric, params.get("metric"))
+  split.onchange = () => {
+    datasetOptions($("dataset"), split.value, dataset())
+    refresh(true)
+  }
+  $("dataset").onchange = () => refresh()
+  releasedOnly.onchange = () => refresh()
   controls.onchange = (e) => {
-    if (e.target === split) datasetOptions($("dataset"), split.value, dataset())
-    if (e.target.name === "dataset" || e.target === split) categories(category.value)
     if (e.target === category && category.value) metric.value = "full_recall"
     if (e.target === metric && metric.value !== "full_recall") category.value = ""
-    render()
+    showDetail()
   }
-  releasedOnly.addEventListener("change", render)
-  render()
-  controls.hidden = false
-  $("hint").hidden = false
-  enableScores(short)
-  if (reports.expanded) enableSpeeds(reports.expanded)
+  refresh(false, params.get("type"))
+  $("comparison").hidden = false
+  if (params.has("metric") || params.has("type")) $("charts").open = true
+  // Resolve deep links only after the asynchronous comparison has its final height.
+  const anchor = $(location.hash.slice(1))
+  if ($("charts").open && (!anchor || anchor.id === "benchmarks")) $("charts").scrollIntoView()
+  else if (anchor) anchor.scrollIntoView()
 }
 
-function enableSpeeds(data) {
-  const select = $("mode-dataset")
-  const query = new URL(location.href).searchParams
-  datasetOptions(
-    select,
-    "expanded",
-    query.get("sample") === "expanded" ? query.get("dataset") : "all",
-    true,
-  )
-  select.options[0].text = "Original · All 6 datasets"
-  if (reports.retest) {
-    select.add(new Option("Retest · All 6 datasets", "retest"), 0)
-    if (query.get("sample") !== "expanded") select.value = "retest"
+function showModeSpeeds(panel) {
+  if (!panel) {
+    for (const cell of document.querySelectorAll(".mode-speed")) cell.textContent = "—"
+    $("mode-method").textContent = "Select a release study to see current speeds."
+    return
   }
-  function renderSpeeds() {
-    const retest = select.value === "retest"
-    const all = retest || combined(select.value)
-    const study = retest ? reports.retest : data
-    const chosen = all ? Object.values(data.sets) : [data.sets[select.value + "_expanded"]]
-    const count = chosen.reduce((total, panel) => total + panel.documents, 0)
-    const chars = chosen.reduce((total, panel) => total + panel.characters, 0)
-    for (const id of previews) {
-      const { docs_s, median_ms, p95_ms } = all ? study.pooled_timing[id] : chosen[0].results[id]
-      const speed = $("mode-" + id).querySelector(".mode-speed")
-      const rate = docs_s.toLocaleString("en-US", { maximumFractionDigits: 1 })
-      speed.replaceChildren(
-        node("strong", rate + " docs/s"),
+  for (const id of modes) {
+    const { docs_s, median_ms, p95_ms } = panel.results[id]
+    $("mode-" + id)
+      .querySelector(".mode-speed")
+      .replaceChildren(
+        node("strong", rate(docs_s) + " docs/s"),
         node("small", "Median " + formatted("median_ms", median_ms)),
         node("small", "P95 " + formatted("p95_ms", p95_ms)),
       )
-    }
-    $("mode-method").textContent =
-      (all ? "" : workloads[select.value] + " ") +
-      number(count) +
-      " documents averaging " +
-      number(Math.round(chars / count)) +
-      " characters. " +
-      (retest
-        ? "One warm pass in the preview retest. Individual datasets use the original three-run study. "
-        : "Original study, median of three warm runs on one Windows PC. ") +
-      "P95 is the time within which 95% of documents finished. "
-    const link = node("a", retest ? "See the three-run speed ranking" : "See the speed ranking")
-    link.href =
-      "?dataset=" + (all ? "all" : select.value) + "&sample=expanded&sort=docs_s#benchmarks"
-    $("mode-method").append(link)
   }
-  select.onchange = renderSpeeds
-  renderSpeeds()
-  $("workload").hidden = false
+  $("mode-method").textContent =
+    sampleLabel() +
+    " · " +
+    number(panel.documents) +
+    " documents averaging " +
+    number(Math.round(panel.characters / panel.documents)) +
+    " characters. " +
+    reports[split.value].passes +
+    " warm runs on one Windows PC. P95 is the time within which 95% of calls finished."
 }
 
 async function readStudy(sample) {
-  const response = await fetch(studyPath(sample))
+  const response = await fetch(studyPath(sample) + "?v=release-020")
   if (!response.ok) throw Error("Study unavailable")
   const data = await response.json()
-  if (sample === "short") {
-    if (
-      !data.documents ||
-      !data.labels ||
-      !Object.keys(systems).every((id) => {
-        const row = data.results?.[id]
-        return (
-          row?.docs_s_by_run?.length === 3 &&
-          ["docs_s", "median_ms", "p95_ms", "f1", "precision", "recall"].every((key) =>
-            Number.isFinite(row[key]),
-          )
+  const archive = sample === "retest"
+  if (!archive && (!data.release_wheel_sha256 || data.passes !== (sample === "expanded" ? 6 : 3)))
+    throw Error("Outdated results")
+  const samples = sample === "heldout" ? ["heldout", "original"] : [sample]
+  for (const study of samples) {
+    const keys = study === "short" ? [] : Object.keys(data.datasets)
+    if (study !== "short" && !keys.length) throw Error("No datasets")
+    for (const key of ["all", ...keys]) {
+      const panel = selectedPanel(data, study, key)
+      if (!panel.documents || !(panel.gold ?? panel.labels)) throw Error("Empty results")
+      for (const id of Object.keys(systems)) {
+        const r = panel.results[id]
+        if (
+          !r.by_type ||
+          ![
+            r.f1,
+            r.recall,
+            r.precision,
+            r.exposed_rate,
+            r.extra_rate,
+            r.full_recall,
+            r.fully_covered,
+            r.partial,
+            r.missed,
+          ].every(Number.isFinite)
         )
-      })
-    )
-      throw Error("Incomplete speed results")
-    return data
+          throw Error("Incomplete results")
+        if (
+          !archive &&
+          (r.docs_s_by_run?.length !== data.passes ||
+            ![...r.docs_s_by_run, r.docs_s, r.median_ms, r.p95_ms].every(
+              (n) => Number.isFinite(n) && n > 0,
+            ))
+        )
+          throw Error("Incomplete timings")
+      }
+    }
   }
-  if (!data.sets || !data.datasets || !data.systems || !Object.keys(data.sets).length)
-    throw Error("No results")
   return data
 }
 
-report.textContent = "Loading benchmark results…"
-Promise.allSettled([
-  readStudy("expanded"),
-  readStudy("heldout"),
-  readStudy("retest"),
-  readStudy("short"),
-])
-  .then(([recent, earlier, retest, short]) => {
-    if (retest.status === "fulfilled") reports.retest = retest.value
-    if (recent.status === "fulfilled") reports.expanded = recent.value
-    if (earlier.status === "fulfilled") {
-      reports.heldout = earlier.value
-      reports.original = earlier.value
-    }
-    if (!Object.keys(reports).length) throw Error("Missing reports")
-    if (!reports.retest || !reports.expanded || !reports.heldout || !short.value) {
-      const missing = Object.keys(studyNames)
-        .filter((id) => !reports[id])
-        .map((id) => studyNames[id])
-      const warning = $("study-warning")
-      if (!short.value) missing.push("Redaction speed")
-      warning.textContent = "Couldn’t load " + missing.join(", ") + "."
-      if (!short.value) {
-        const fallback = node("a", "Read the speed results on GitHub")
-        fallback.href = "https://github.com/sanketpatel32/veilspan/tree/main/benchmarks#short-message-speed"
-        warning.append(" ", fallback, ".")
-      }
-      warning.hidden = false
-    }
-    setup(short.value)
+const warning = $("study-warning")
+function fallbackLink() {
+  const requested = new URL(location.href).searchParams.get("sample")
+  const section = requested === "short" ? "short-message-speed" : "leaderboard"
+  const link = node("a", "Read the results on GitHub")
+  link.href = "https://github.com/sanketpatel32/veilspan/tree/main/benchmarks#" + section
+  return link
+}
+async function loadReports() {
+  const params = new URL(location.href).searchParams
+  const sample = params.get("sample") || (params.get("dataset") === "both" ? "heldout" : "expanded")
+  const requested = Object.hasOwn(studyNames, sample) ? sample : "expanded"
+  const primary = requested === "original" ? "heldout" : requested
+  const files = ["expanded", "short", "heldout", "retest"]
+  const loads = files.map(async (id) => {
+    reports[id] = await readStudy(id)
+    if (id === "heldout") reports.original = reports.heldout
   })
-  .catch(() => {
-    controls.hidden = true
-    $("study-context").hidden = true
-    $("views").hidden = $("leaderboard").hidden = true
-    $("charts").hidden = false
-    $("hint").hidden = $("csv").hidden = $("share").hidden = $("gaps").hidden = true
-    const link = node("a", "view the leaderboard on GitHub")
-    const speed = new URLSearchParams(location.search).get("sample") === "short"
-    link.href = "https://github.com/sanketpatel32/veilspan/tree/main/benchmarks#" +
-      (speed ? "short-message-speed" : "preview-retest")
-    report.replaceChildren("Couldn’t load the benchmark data. Reload the page or ", link, ".")
-  })
+  // Show the requested comparison without waiting for unrelated files.
+  const all = Promise.allSettled(loads)
+  const ready = await loads[files.indexOf(primary)].then(
+    () => true,
+    () => false,
+  )
+  if (ready) {
+    warning.replaceChildren()
+    setup(requested)
+  }
+  await all
+  if (!Object.keys(reports).length) throw Error("Missing reports")
+  if (!ready) {
+    warning.replaceChildren()
+    setup(requested)
+  }
+  for (const option of [...split.options]) {
+    if (reports[option.value]) option.disabled = false
+    else option.remove()
+  }
+  const missing = files.filter((id) => !reports[id]).map((id) => studyNames[id])
+  if (missing.length) {
+    const studies = new Intl.ListFormat("en", { type: "disjunction" }).format(missing)
+    warning.append("Couldn’t load " + studies + ". ", fallbackLink(), ".")
+  }
+}
+warning.textContent = "Loading benchmark results…"
+loadReports().catch(() => {
+  $("comparison").hidden = true
+  warning.replaceChildren("Couldn’t load the comparison. ", fallbackLink(), ".")
+})

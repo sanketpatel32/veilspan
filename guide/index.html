@@ -11,7 +11,7 @@
   <link rel="describedby" href="../llms.txt" type="text/plain">
   <link rel="preload" href="../site/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
   <script src="../site/theme.js?v=2"></script>
-  <link rel="stylesheet" href="../site/style.css?v=9">
+  <link rel="stylesheet" href="../site/style.css?v=10">
   <script src="../site/controls.js?v=2" defer></script>
   <link rel="stylesheet" href="guide.css?v=2">
 </head>
@@ -72,7 +72,7 @@ print(result.restore(draft))</code></pre>
       </div>
       <div class="console"><span>Output</span><samp>Please email [EMAIL_1] about the refund.<br>I sent the receipt to maya@example.org.</samp></div>
         <p>Check the first line for missed details before sharing. The second line contains the private email again. Restore only for someone allowed to see it.</p>
-        <p><a href="../#support">Try it in your browser</a> or <a href="https://github.com/sanketpatel32/veilspan/tree/v0.2.0/examples">browse the examples on GitHub</a>.</p>
+        <p><a href="../#support">Try it in your browser</a> or <a href="https://github.com/sanketpatel32/veilspan/tree/main/examples">browse the examples on GitHub</a>.</p>
       </div>
     </section>
 
@@ -116,7 +116,7 @@ tickets = [<i>"Email ana@example.org."</i>, <i>"Email lee@example.org."</i>]
       </div>
       <div class="console"><span>Output</span><samp>Email [EMAIL_1].<br>Email [EMAIL_1].</samp></div>
       <p>Each email restores to its own original address. Keep results in order and process large files in chunks. A batch handles exact repeats once per call.</p>
-      <p>The <a href="https://github.com/sanketpatel32/veilspan/blob/v0.2.0/examples/batch_csv.py">CSV script</a> exports only the masked message column. Run it from the project root with the <a href="https://github.com/sanketpatel32/veilspan/blob/v0.2.0/examples/tickets.csv">sample tickets</a>.</p>
+      <p>The <a href="https://github.com/sanketpatel32/veilspan/blob/main/examples/batch_csv.py">CSV script</a> exports only the masked message column. Run it from the project root with the <a href="https://github.com/sanketpatel32/veilspan/blob/v0.2.0/examples/tickets.csv">sample tickets</a>.</p>
       <div class="terminal">
         <code id="csv-run">python examples/batch_csv.py examples/tickets.csv</code>
         <button type="button" class="copy quiet" data-copy="csv-run" aria-label="Copy CSV example command" hidden><svg aria-hidden="true" class="icon"><use href="../site/icons.svg#copy"/></svg> <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#check"/></svg><span>Copy</span></button>
@@ -285,6 +285,33 @@ options = RedactionOptions(high_recall=<b>True</b>)
 
     <section class="more" id="guide">
       <h2>Setup and troubleshooting</h2>
+    <details id="fast-batches">
+      <summary>How can I speed up Balanced? <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#fold"/></svg></summary>
+      <p><strong>Open the model once.</strong> On a CSV of 120 different messages, starting a client for every row took 9.06 seconds. Reusing one client for the file took 1.82 seconds on the same PC.</p>
+      <p>Run <code>python -m veilspan setup</code> once to prepare the model. Open <code>Redact()</code> outside the loop. Within each batch, <code>redact_many</code> processes each distinct message once.</p>
+      <div class="codebox">
+        <div class="code-header"><span>batch_support.py</span>
+          <button type="button" class="copy quiet" data-copy="reuse-code" aria-label="Copy batch_support.py" hidden><svg aria-hidden="true" class="icon"><use href="../site/icons.svg#copy"/></svg> <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#check"/></svg><span>Copy</span></button>
+        </div>
+        <pre role="region" tabindex="0" aria-label="batch_support.py"><code id="reuse-code"><b>from</b> veilspan <b>import</b> Redact
+
+batches = [
+    [<i>"Email maya@example.org"</i>, <i>"Call +1 202-555-0136"</i>],
+    [<i>"Email ana@example.org"</i>, <i>"Email ana@example.org"</i>],
+]
+<b>with</b> Redact() <b>as</b> client:
+    <b>for</b> messages <b>in</b> batches:
+        <b>for</b> result <b>in</b> client.redact_many(messages):
+            print(result.redacted_text)</code></pre>
+      </div>
+      <p>Run the <a href="https://github.com/sanketpatel32/veilspan/blob/main/examples/batch_csv.py">CSV example</a> from the current repository with Veilspan 0.2.0 installed. Without <code>--balanced</code> it uses Structured.</p>
+      <div class="terminal">
+        <code id="balanced-csv">python examples/batch_csv.py --balanced examples/tickets.csv</code>
+        <button type="button" class="copy quiet" data-copy="balanced-csv" aria-label="Copy Balanced CSV command" hidden><svg aria-hidden="true" class="icon"><use href="../site/icons.svg#copy"/></svg> <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#check"/></svg><span>Copy</span></button>
+      </div>
+      <p>For a standalone field like <code>maya@example.org</code>, the example skips the model when one rule covers the entire value. That saved 146 model calls across 431 fields with identical results. For <code>Email Maya at maya@example.org</code>, Balanced still reads the full sentence to catch names. Use the regular batch call above for prose.</p>
+      <p>In a separate test, Balanced spent 97.4% of the batch waiting for the local model process, including communication. Running extra clients slowed this PC down and used more memory. <a href="https://github.com/sanketpatel32/veilspan/tree/main/benchmarks#balanced-batches">See the timings and method</a>.</p>
+    </details>
     <details id="preview">
       <summary>What changed since 0.1.0? <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#fold"/></svg></summary>
       <p>Version 0.2.0 adds the Python backend, batch processing, domain profiles and optional English analysis. Existing <code>Redact()</code> calls still use the Desert Ant model. Additional rules can change labels and token numbering.</p>
@@ -313,8 +340,9 @@ options = RedactionOptions(high_recall=<b>True</b>)
     </details>
     <details id="speed">
       <summary>How fast is it? <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#fold"/></svg></summary>
-      <p>In the short-message study, Structured returned 7,533.5 masked messages per second, Balanced 70.5 and High Recall 52.2. High Recall found the most exact matches and Structured missed more values.</p>
-      <p>These are warm Python calls on one PC using pre-release builds. <a href="../benchmarks/?sample=short">Compare latency and recall against Presidio and scrubadub</a>.</p>
+      <p>On 120 short messages, Structured returned 5,960 masked messages per second, Balanced 73.4 and High Recall 49.8. We timed three warm runs with Veilspan 0.2.0 from PyPI on one PC.</p>
+      <p>Structured checks patterns. Balanced runs the same rules alongside a local model for names and other details in context. That model costs time, but Balanced matched 270 of 431 labels exactly, compared with 219 for Structured. High Recall matched 310.</p>
+      <p>Reuse one client for multiple messages. <code>redact_many</code> handles exact repeats once per batch. <a href="../benchmarks/?sample=short">Compare speed, accuracy and misses</a> or <a href="../benchmarks/">see all 15,752 documents</a>.</p>
     </details>
     </section>
   </div>

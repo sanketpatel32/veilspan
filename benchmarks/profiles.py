@@ -3,6 +3,7 @@
 import json
 from pathlib import Path
 
+from compare import release_digest
 from corpus import DATA, load
 from metrics import score
 
@@ -33,6 +34,7 @@ def evaluate(client, rows, profile):
 
 
 def main():
+    release_digest()
     output = {}
     with Redact() as client:
         for name in DATA:

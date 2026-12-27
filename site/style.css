@@ -580,6 +580,18 @@ details[open] > summary .icon {
     height: 28px;
   }
 }
+@container mast (width < 18.5rem) {
+  .brand {
+    font-size: 1.05rem;
+  }
+  #navigation {
+    flex-wrap: wrap;
+    gap: 0 14px;
+  }
+  #navigation a {
+    height: auto;
+  }
+}
 @media (max-width: 675px) {
   .code-header {
     padding: 6px 14px;

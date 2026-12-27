@@ -1,6 +1,6 @@
 # Veilspan 0.2.0 Python reference
 
-[Quickstart](https://sanketpatel32.github.io/veilspan/guide/) · [PyPI](https://pypi.org/project/veilspan/0.2.0/) · [Examples](https://github.com/sanketpatel32/veilspan/tree/v0.2.0/examples) · [Upgrade notes](https://github.com/sanketpatel32/veilspan/blob/v0.2.0/CHANGELOG.md) · [Playground](https://sanketpatel32.github.io/veilspan/)
+[Quickstart](https://sanketpatel32.github.io/veilspan/guide/) · [PyPI](https://pypi.org/project/veilspan/0.2.0/) · [Examples](https://github.com/sanketpatel32/veilspan/tree/main/examples) · [Upgrade notes](https://github.com/sanketpatel32/veilspan/blob/v0.2.0/CHANGELOG.md) · [Playground](https://sanketpatel32.github.io/veilspan/)
 
 Veilspan masks detected personal data in strings. A result holds both the redacted message and the private mapping you need to restore a reply. Review every message before sharing it. A successful call can still miss a name, account number or part of a value.
 
@@ -46,7 +46,9 @@ Import the public API from `veilspan`.
 | `client.redaction(text, options=None)` | Mask a single string. Per-call options replace the client defaults for that call. |
 | `client.redact_many(texts, options=None)` | Accept an iterable of strings and return a list in order. A single string is invalid. Pass chunks to bound memory. |
 
-Each client serializes requests. Reuse it to avoid starting the model repeatedly. A batch processes exact duplicates once per call. Each result has a separate item list. No cross-document identifier is produced.
+Each client serializes requests. Reuse it to avoid starting the model repeatedly. A batch processes exact duplicates once per call. Each result has a separate item list. No cross-document identifier is produced. The [CSV example](https://github.com/sanketpatel32/veilspan/blob/main/examples/batch_csv.py) accepts `--balanced` to reuse one model across all chunks in a file. It defaults to Structured rules.
+
+For standalone fields, the example skips the model only if a single rule already covers the entire input. It sends partial matches and prose intact to Balanced. Use `client.redact_many` directly for ordinary messages to avoid an extra rules pass. See the [batch measurements](https://github.com/sanketpatel32/veilspan/tree/main/benchmarks#balanced-batches).
 
 ```python
 from veilspan import Redact
@@ -148,7 +150,7 @@ Balanced uses the official Desert Ant model plus rules. High Recall also runs En
 
 ## Evaluation
 
-The [short-message comparison](https://sanketpatel32.github.io/veilspan/benchmarks/?sample=short) times complete redaction. The [six-dataset retest](https://sanketpatel32.github.io/veilspan/benchmarks/?sample=retest) and [age review](https://sanketpatel32.github.io/veilspan/benchmarks/#ages) use development records. The studies identify the preview builds tested at the time. Review results on your own workload.
+The [full comparison](https://sanketpatel32.github.io/veilspan/benchmarks/) and [short-message test](https://sanketpatel32.github.io/veilspan/benchmarks/?sample=short) use the 0.2.0 PyPI wheel. All six configurations return masked text inside the timer. Accuracy uses detector positions. The [age review](https://sanketpatel32.github.io/veilspan/benchmarks/#ages) covers separate records. Development and evaluation data overlap, so check your own workload.
 
 ## License and deployment
 

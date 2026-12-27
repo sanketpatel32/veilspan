@@ -332,13 +332,13 @@ textarea[aria-invalid="true"] {
   font: 500 0.88rem/1.5 var(--mono);
   white-space: nowrap;
 }
-.speed-summary td:first-of-type {
+.speed-summary td:last-of-type {
   width: 35%;
 }
 .speed-summary td div {
   display: grid;
   align-items: center;
-  grid-template-columns: 1fr 8ch;
+  grid-template-columns: minmax(0, 1fr) 7ch;
   gap: 12px;
 }
 .speed-summary tbody tr:first-child td:first-of-type {
@@ -353,10 +353,10 @@ textarea[aria-invalid="true"] {
   width: 100%;
   min-inline-size: 0;
   height: 8px;
-  --fill: var(--stroke);
+  --fill: var(--quiet);
 }
-.speed-summary tr:first-child meter {
-  --fill: var(--accent);
+.speed-summary tr[data-tool="high_recall"] meter {
+  --fill: var(--success);
 }
 .speed-summary meter::-webkit-meter-bar {
   background: var(--muted);
@@ -379,7 +379,7 @@ textarea[aria-invalid="true"] {
     display: block;
     margin: 2px 0 0;
   }
-  .speed-summary td:first-of-type {
+  .speed-summary td:last-of-type {
     width: 32%;
   }
 }
@@ -391,7 +391,7 @@ textarea[aria-invalid="true"] {
   .short-unit {
     display: inline;
   }
-  .speed-summary td:first-of-type {
+  .speed-summary td:last-of-type {
     width: auto;
   }
   .speed-summary td div {
