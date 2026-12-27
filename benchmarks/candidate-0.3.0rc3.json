@@ -1,0 +1,150 @@
+{
+  "platform": "Windows x64, CPython 3.12.10",
+  "rules": "Structured, general profile, installed native helpers",
+  "accuracy": {
+    "rc2": {
+      "version": "0.3.0rc2",
+      "development": {
+        "documents": 15752,
+        "gold": 81100,
+        "exact": 36800,
+        "predicted": 47941,
+        "fully_covered": 39024,
+        "precision": 0.7676101875221627,
+        "recall": 0.45376078914919854,
+        "f1": 0.5703613580179943,
+        "exposed_chars": 564748,
+        "sensitive_chars": 1229592,
+        "exposed_rate": 0.4592970676452026,
+        "extra_chars": 90562,
+        "other_chars": 8826903,
+        "extra_rate": 0.010259770612637298
+      },
+      "clean_controls": 100,
+      "clean_hits": 0,
+      "additional": {
+        "documents": 2000,
+        "gold": 17341,
+        "exact": 6419,
+        "predicted": 7658,
+        "fully_covered": 7215,
+        "precision": 0.8382084095063985,
+        "recall": 0.37016319704745976,
+        "f1": 0.5135405416216648,
+        "exposed_chars": 125874,
+        "sensitive_chars": 243435,
+        "exposed_rate": 0.5170743730359233,
+        "extra_chars": 3498,
+        "other_chars": 1649159,
+        "extra_rate": 0.0021210811086135417,
+        "skipped": {},
+        "row_index_sha256": "edf11ffe64cf6c5757b7ffbc289958db2439611bf58bc2ecbf1fc40fc65a9b1c"
+      }
+    },
+    "rc3": {
+      "version": "0.3.0rc3",
+      "development": {
+        "documents": 15752,
+        "gold": 81100,
+        "exact": 38772,
+        "predicted": 50061,
+        "fully_covered": 41161,
+        "precision": 0.7744951159585306,
+        "recall": 0.47807644882860667,
+        "f1": 0.5912123268349586,
+        "exposed_chars": 534552,
+        "sensitive_chars": 1229592,
+        "exposed_rate": 0.43473932816739214,
+        "extra_chars": 91496,
+        "other_chars": 8826903,
+        "extra_rate": 0.0103655834894753
+      },
+      "clean_controls": 100,
+      "clean_hits": 0,
+      "additional": {
+        "documents": 2000,
+        "gold": 17341,
+        "exact": 6616,
+        "predicted": 7889,
+        "fully_covered": 7483,
+        "precision": 0.8386360755482317,
+        "recall": 0.3815235568882994,
+        "f1": 0.5244550138723741,
+        "exposed_chars": 121745,
+        "sensitive_chars": 243435,
+        "exposed_rate": 0.5001129665002978,
+        "extra_chars": 3517,
+        "other_chars": 1649159,
+        "extra_rate": 0.0021326021323595846,
+        "skipped": {},
+        "row_index_sha256": "edf11ffe64cf6c5757b7ffbc289958db2439611bf58bc2ecbf1fc40fc65a9b1c"
+      }
+    }
+  },
+  "first_call": {
+    "trials": 10,
+    "includes": "import, creation of Python client, one email redaction and close",
+    "medians": {
+      "rc2": {
+        "elapsed_ms": 62.0721,
+        "cpu_ms": 46.875,
+        "peak_mib": 17.619141,
+        "rss_mib": 17.585938,
+        "modules": 99.0
+      },
+      "rc3": {
+        "elapsed_ms": 63.80335,
+        "cpu_ms": 46.875,
+        "peak_mib": 17.792969,
+        "rss_mib": 17.777344,
+        "modules": 99.0
+      }
+    }
+  },
+  "warm": {
+    "trials": 30,
+    "documents": 120,
+    "logical_cpu": 4,
+    "min_cpu_ms_per_trial": 300,
+    "reversible_weights": {
+      "elapsed_ms": 0.4,
+      "cpu_ms": 0.3,
+      "peak_mib": 0.3
+    },
+    "medians": {
+      "rc2": {
+        "elapsed_ms": 17.859858,
+        "cpu_ms": 16.858553,
+        "peak_mib": 21.757812,
+        "messages_s": 6719,
+        "weighted_score": 92.89
+      },
+      "rc3": {
+        "elapsed_ms": 16.257832,
+        "cpu_ms": 14.880952,
+        "peak_mib": 22.183594,
+        "messages_s": 7381,
+        "weighted_score": 99.42
+      },
+      "text": {
+        "elapsed_ms": 16.4677,
+        "cpu_ms": 15.625,
+        "peak_mib": 22.21875,
+        "messages_s": 7287
+      }
+    }
+  },
+  "traced_peak_mib": {
+    "messages": 10000,
+    "batch_list": 5.016,
+    "batch_iterator": 0.056,
+    "distinct_emails_reversible": 4.026,
+    "distinct_emails_text": 2.572
+  },
+  "load": {
+    "synthetic_records": 100000,
+    "workers": 4,
+    "seconds": 10.27,
+    "mismatches": 0
+  }
+}

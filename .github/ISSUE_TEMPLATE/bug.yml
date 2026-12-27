@@ -1,0 +1,47 @@
+name: Bug or incorrect detection
+description: Report an installation problem, a crash, a miss or a false positive.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Public issues are searchable. Use invented data only. For a possible disclosure, use the [private reporting instructions](https://github.com/sanketpatel32/veilspan/blob/main/SECURITY.md).
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What went wrong?
+      options:
+        - Missed sensitive value
+        - Masked too much
+        - Incorrect restoration
+        - Installation or runtime error
+        - Speed or memory regression
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Veilspan, Python and operating system versions
+      placeholder: Veilspan 0.3.0rc4, Python 3.12, Windows x64
+    validations:
+      required: true
+  - type: input
+    id: config
+    attributes:
+      label: Backend, profile and options
+      description: Omit custom terms and private file paths.
+      placeholder: Python rules, general, default labels
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce it?
+      description: Include a minimal command or Python snippet and fictional input.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What did you expect and what happened?
+      description: Show the expected and actual boundaries using fictional values. For performance, include batch size and timings.
+    validations:
+      required: true

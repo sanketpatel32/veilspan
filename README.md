@@ -1,177 +1,192 @@
 # Veilspan
 
-Mask personal data in Python before sharing a support ticket, log or AI prompt. Veilspan replaces detected values with placeholders like `[EMAIL_1]`. You can put the original details back into a trusted reply on your own machine.
+[![PyPI](https://img.shields.io/pypi/v/veilspan.svg)](https://pypi.org/project/veilspan/)
+[![Python versions](https://img.shields.io/pypi/pyversions/veilspan.svg)](https://pypi.org/project/veilspan/)
+[![Tests](https://github.com/sanketpatel32/veilspan/actions/workflows/test.yml/badge.svg)](https://github.com/sanketpatel32/veilspan/actions/workflows/test.yml)
+[![License](https://img.shields.io/badge/license-Apache--2.0-513bea.svg)](https://github.com/sanketpatel32/veilspan/blob/main/LICENSE)
 
-[Try the playground](https://sanketpatel32.github.io/veilspan/) · [Python guide](https://sanketpatel32.github.io/veilspan/guide/) · [Working examples](https://github.com/sanketpatel32/veilspan/tree/main/examples) · [API reference](https://github.com/sanketpatel32/veilspan/blob/v0.2.0/index.md) · [Benchmarks](https://sanketpatel32.github.io/veilspan/benchmarks/)
+Replace personal data in text with numbered placeholders. Run the rules locally, review the masked text, and restore the original values in a trusted reply.
 
-## Install and try it
+[Playground](https://sanketpatel32.github.io/veilspan/) · [Python and CLI reference](https://github.com/sanketpatel32/veilspan/blob/main/index.md) · [Examples](https://github.com/sanketpatel32/veilspan/tree/main/examples) · [Benchmarks](https://github.com/sanketpatel32/veilspan/tree/main/benchmarks) · [Changelog](https://github.com/sanketpatel32/veilspan/blob/main/CHANGELOG.md)
 
-Use Python 3.10 or later. The example below runs offline after installation, with no CLI, model or third-party Python dependency.
+## Quickstart
+
+Install the published package with Python 3.10 or newer. This example runs offline after installation.
 
 ```sh
-python -m pip install --upgrade veilspan
+uv add veilspan
+```
+
+Or use pip in an active virtual environment.
+
+```sh
+python -m pip install veilspan
 ```
 
 ```python
 from veilspan import redact_structured
 
-text = "Please email maya@example.org about the refund."
-result = redact_structured(text)
-print(result.redacted_text)
-
-draft = "I sent the receipt to [EMAIL_1]."
-print(result.restore(draft))
+ticket = redact_structured("Send the receipt to maya@example.org.")
+print(ticket.redacted_text)
+print(ticket.restore("Receipt sent to [EMAIL_1]."))
 ```
 
 ```text
-Please email [EMAIL_1] about the refund.
-I sent the receipt to maya@example.org.
+Send the receipt to [EMAIL_1].
+Receipt sent to maya@example.org.
 ```
 
-The first line is the message to **review before sharing**. The second line contains private data again. Veilspan never sends a prompt or generates a reply. The draft above stands in for a response you have checked.
+The first line is what you review before sharing. The second contains private data again. Keep the result with its ticket. Each document starts numbering at 1, so the same placeholder in another ticket can refer to someone else.
 
-Keep the result object private. It holds the original values and the mapping. A reply can invent or repeat placeholders, so restore only with the matching result and only for a recipient allowed to see those details.
+## Try the 0.3 release candidate
 
-## What are you working on?
-
-| Task | Start here |
-| --- | --- |
-| Send a customer issue to an AI assistant | [Mask a ticket and restore the draft](https://sanketpatel32.github.io/veilspan/#support) |
-| Share an error report | [Inspect IP addresses and credentials in a log](https://sanketpatel32.github.io/veilspan/guide/#logs) |
-| Prepare a CSV export for review | [Batch messages without copying other columns](https://github.com/sanketpatel32/veilspan/blob/main/examples/batch_csv.py) |
-| Write a JSON event | [Choose which fields leave your app](https://sanketpatel32.github.io/veilspan/guide/#json) |
-| Review intake or billing notes | [Use the healthcare and finance profiles](https://sanketpatel32.github.io/veilspan/guide/#healthcare) |
-| Process names in prose or meeting notes | [Set up a local model](https://sanketpatel32.github.io/veilspan/guide/#balanced) |
-
-### Process multiple records
-
-```python
-from veilspan import Redact
-
-tickets = ["Email ana@example.org.", "Email lee@example.org."]
-with Redact(backend="python") as client:
-    results = client.redact_many(tickets)
-
-for result in results:
-    print(result.redacted_text)
-    assert result.restore(result.redacted_text) == result.original_text
-```
-
-Each ticket starts its own mapping. Both messages contain `[EMAIL_1]` after masking, but each restores a different address. Keep each result with its own record. The client preserves input order and reuses exact duplicates during that batch. Process large files in chunks as in the [CSV example](https://github.com/sanketpatel32/veilspan/blob/main/examples/batch_csv.py).
-
-### Count matches in a log
-
-```python
-from veilspan import redact_structured
-
-event = "POST /checkout failed from 192.0.2.42"
-event += "\nAuthorization: Bearer demo-token-only"
-result = redact_structured(event)
-print(result.redacted_text)
-print(result.summary()["by_label"])
-```
-
-```text
-POST /checkout failed from [IP_ADDRESS_1]
-Authorization: Bearer [AUTH_TOKEN_1]
-{'IP_ADDRESS': 1, 'AUTH_TOKEN': 1}
-```
-
-Use `summary()` for counts. The original text, `items`, `to_dict()` and restored replies contain sensitive data. A missed value can also remain in `redacted_text`. Use a dedicated secret scanner for credential checks.
-
-### Recognize domain-specific fields
-
-```python
-from veilspan import RedactionOptions, redact_structured
-
-options = RedactionOptions(profile="healthcare")
-record = "Patient ID: QZ-12901. Age: 34. DOB: 29/02/92."
-print(redact_structured(record, options).redacted_text)
-```
-
-```text
-Patient ID: [PATIENT_ID_1]. Age: [AGE_1]. DOB: [DATE_1].
-```
-
-Choose `profile="finance"` for labeled account, routing and transaction details. A payment note such as `Payment ref: PAY-72831. Amount: $48.` becomes `Payment ref: [TRANSACTION_ID_1]. Amount: $48.` See [both profiles](https://github.com/sanketpatel32/veilspan/blob/v0.2.0/examples/profiles.py) and [age and date options](https://sanketpatel32.github.io/veilspan/guide/#ages).
-
-## Which mode should I use?
-
-These are settings of one Python package. Start with the kind of information you need to catch.
-
-| Mode | Use it for | What runs locally |
-| --- | --- | --- |
-| Structured | Forms, logs and predictable fields. Names in sentences can slip through. | `redact_structured(text)` or `Redact(backend="python")` runs Python rules alone. |
-| Balanced | Support conversations, meeting notes and other prose. | `Redact()` combines the rules with the Desert Ant model. |
-| High Recall | English documents where a reviewer can check extra masking. | `RedactionOptions(high_recall=True)` adds Presidio and spaCy to the client. |
-
-### Balanced
-
-```python
-from veilspan import Redact
-
-with Redact() as client:
-    result = client.redaction("Email Anna at anna@example.org.")
-    print(result.redacted_text)
-```
-
-Reuse a client across messages. On supported systems, the first `Redact()` can fetch a verified CLI from Desert Ant Labs. The CLI manages its own Redact model download and license checks. Run `python -m veilspan setup` to prepare it with a synthetic email. [Supported platforms and offline setup](https://sanketpatel32.github.io/veilspan/guide/#runtime)
-
-### High Recall
+The command-line filter, streaming and asyncio examples below use **0.3.0rc4**. Run these commands from the repository root. For the published 0.2.0 API, use the [stable guide](https://sanketpatel32.github.io/veilspan/guide/).
 
 ```sh
-python -m pip install --upgrade "veilspan[high-recall]"
-python -m veilspan setup --high-recall
+uv run veilspan --version
+uv run veilspan setup --backend python
 ```
+
+With pip, install the checkout in your active environment.
+
+```sh
+python -m pip install .
+veilspan --version
+veilspan setup --backend python
+```
+
+### Filter logs in a shell
+
+```sh
+echo "Reply to lee@example.org" | veilspan redact
+```
+
+```text
+Reply to [EMAIL_1]
+```
+
+Use `veilspan redact --lines` for independent log lines. For JSON Lines, choose the only field you want to emit. In a POSIX shell, run the following command to mask the `message` field and write aggregate counts to standard error.
+
+```sh
+veilspan redact --jsonl message --max-chars 65536 --summary < events.jsonl > review.jsonl
+```
+
+The line limit includes the newline. A malformed or oversized record stops the command. Earlier records may already be in the output file. Check the exit status before using it. Keep multiline values such as private keys together in document mode.
+
+### Return just the masked text
+
+```python
+from veilspan import RedactionOptions, redact_text
+
+options = RedactionOptions(custom_terms=("Project Maple",))
+print(redact_text("Project Maple owner: sam@example.org", options))
+```
+
+```text
+[CUSTOM_1] owner: [EMAIL_1]
+```
+
+Use `redact_text` when you can discard the mapping. Custom terms match exact, case-sensitive substrings. For offsets, restoration or counts without values, use `redact_structured` and inspect `result.items`, `result.restore(...)` or `result.summary()`.
+
+### Keep an event loop responsive
+
+In an async handler, use `await async_redact_text(text)` when you only need a string. Use `AsyncRedact` for a reusable client with a queue limit.
+
+```python
+import asyncio
+from veilspan import AsyncRedact
+
+async def main():
+    async with AsyncRedact(backend="python", max_pending=8) as client:
+        result = await client.redaction("Send to ana@example.org")
+        print(result.redacted_text)
+
+asyncio.run(main())
+```
+
+```text
+Send to [EMAIL_1]
+```
+
+Use `async for` with `client.iter_redact` to process a file or async generator in order. A full queue raises `asyncio.QueueFull`. Cancellation can leave an active job running until the worker finishes. See [deadlines, cleanup and streaming](https://github.com/sanketpatel32/veilspan/blob/main/index.md#asyncio).
+
+### Use a web framework
+
+The [FastAPI, Django, Flask and Starlette examples](https://github.com/sanketpatel32/veilspan/tree/main/examples/web) accept a single JSON string field and return only masked text. They reject malformed requests without echoing the input. Web frameworks are installed separately. See the [HTTP measurements](https://github.com/sanketpatel32/veilspan/tree/main/benchmarks#http-endpoints) for throughput, latency and memory.
+
+### Process a stream
 
 ```python
 from veilspan import Redact, RedactionOptions
 
-options = RedactionOptions(high_recall=True)
-with Redact(default_options=options) as client:
-    result = client.redaction("Maya Chen at Acme Corp requested a refund.")
-    print(result.redacted_text)
+messages = (f"Contact person{n}@example.org" for n in range(2))
+options = RedactionOptions(max_chars=65536)
+with Redact(backend="python", default_options=options) as client:
+    for result in client.iter_redact(messages, batch_size=32):
+        print(result.redacted_text)
 ```
 
-This adds a local English model and can mask unrelated words. To skip Desert Ant, use [the Python backend with the English analyzer](https://sanketpatel32.github.io/veilspan/guide/#python-english). The High Recall benchmark includes Desert Ant.
+```text
+Contact [EMAIL_1]
+Contact [EMAIL_1]
+```
+
+Pass an iterable of complete messages. The client preserves order and reuses duplicates within a batch. Process each result as it arrives to keep memory bounded. The [CSV example](https://github.com/sanketpatel32/veilspan/blob/main/examples/batch_csv.py) shows how to drop unneeded columns.
+
+## Choose a detector
+
+| For this input | Start with | What runs |
+| --- | --- | --- |
+| Form fields, receipts, logs and IDs | `redact_structured(text)` or `Redact(backend="python")` | Local rules, no model download |
+| Names and places in free text | `Redact()` | Rules and the local Desert Ant model |
+| English prose where missed values are costly | `Redact(default_options=RedactionOptions(high_recall=True))` | Adds Presidio and spaCy. More unrelated text can be masked |
+
+Use `profile="healthcare"` or `profile="finance"` in `RedactionOptions` for additional field types. The [reference](https://github.com/sanketpatel32/veilspan/blob/main/index.md) covers labels, downloads, model setup and limits.
+
+Supported CPython installations use C++ RE2 to skip irrelevant rules and Rust for larger custom dictionaries. Both accelerators are separate dependencies. For a single-file Python filter, run `python tools/build_portable.py` and use `python -S dist/veilspan-0.3.0rc4.pyz redact`. The portable rules need only Python.
+
+## How much does async cost?
+
+On a stream of 5,000 short synthetic records, a batch size of 100 kept 96% of synchronous throughput while letting other tasks run. Smaller batches gave the event loop more frequent opportunities to run.
+
+| Method | Records/s | Longest gap between event-loop checks |
+| --- | ---: | ---: |
+| Synchronous loop | 32,299 | 154.8 ms |
+| Async, one record | 7,427 | 2.3 ms |
+| Async, batches of 32 | 27,345 | 3.0 ms |
+| Async, batches of 100 | 31,115 | 4.8 ms |
+
+Medians of five runs on Windows and Python 3.14 with local rules. The timer requested a callback every 2 ms. The gap measures responsiveness during the full stream. [CPU, memory and reproducible benchmarks](https://github.com/sanketpatel32/veilspan/tree/main/benchmarks#asyncio).
 
 ## How fast is redaction?
 
-We timed all six tools through the return of masked text on the same 120 short English messages. **Structured** was fastest. **Balanced** matched 270 of 431 labeled values exactly, 51 more than Structured. **High Recall** matched 310.
+The [published short-message comparison](https://sanketpatel32.github.io/veilspan/benchmarks/?sample=short) used the **0.2.0 release** on 120 English messages with 431 labeled values. Structured had the highest throughput. High Recall found the most labeled values but masked more unrelated text. The inputs, versions and timing differ from the RC4 stream above.
 
-| Tool | Messages/s | Median | P95 | Recall | Exact F1 |
+| Tool | Messages/s | Median | p95 | Recall | Exact F1 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Veilspan Structured 0.2.0 | **5,960** | **0.133 ms** | **0.412 ms** | 50.81% | 59.35% |
+| Veilspan Structured 0.2.0 | 5,960 | 0.133 ms | 0.412 ms | 50.81% | 59.35% |
 | scrubadub 2.0.1 | 2,881.8 | 0.203 ms | 1.368 ms | 10.90% | 18.91% |
-| Microsoft Presidio 2.2.366 + spaCy small | 101.1 | 8.631 ms | 20.588 ms | 48.49% | 38.60% |
+| Presidio 2.2.366 + spaCy small | 101.1 | 8.631 ms | 20.588 ms | 48.49% | 38.60% |
 | Veilspan 0.1.0 | 73.8 | 12.458 ms | 21.703 ms | 31.55% | 34.92% |
-| Veilspan Balanced 0.2.0 | 73.4 | 12.097 ms | 22.198 ms | 62.65% | **59.73%** |
-| Veilspan High Recall 0.2.0 | 49.8 | 18.260 ms | 39.205 ms | **71.93%** | 53.73% |
+| Veilspan Balanced 0.2.0 | 73.4 | 12.097 ms | 22.198 ms | 62.65% | 59.73% |
+| Veilspan High Recall 0.2.0 | 49.8 | 18.260 ms | 39.205 ms | 71.93% | 53.73% |
 
-Structured uses Python rules. Balanced also runs the local Desert Ant model on each message to find names and other details in context. High Recall adds Presidio. Keep a client open across requests and use `redact_many` to process exact duplicates only once per batch.
+For the [CSV example](https://github.com/sanketpatel32/veilspan/blob/main/examples/batch_csv.py), keeping one Balanced client open for 120 messages took 1.82 seconds. Reopening it per row took 9.06 seconds. In a separate test of 431 standalone fields, using a single complete rule match to skip inference saved 146 model calls and increased throughput by 1.67×. Keep prose intact so the model can use context.
 
-For CSV files, the [Balanced example](https://github.com/sanketpatel32/veilspan/blob/main/examples/batch_csv.py) reuses a single client. A file of 120 distinct messages took 1.82 seconds with reuse and 9.06 seconds when starting a client per row. Both include startup and shutdown. On a separate batch of 431 standalone fields the example avoided 146 model calls and processed 1.67× as many fields per second as ordinary Balanced. It skips the model only if one rule covers the entire field. [Batch timings and memory](https://github.com/sanketpatel32/veilspan/tree/main/benchmarks#balanced-batches)
+## Accuracy and privacy
 
-We used the [0.2.0 PyPI wheel](https://pypi.org/project/veilspan/0.2.0/) and three warm passes on one Windows PC. P95 is the time within which 95% of calls finished. Recall counts exact boundaries. F1 balances precision and recall. Setup, downloads and restoration are excluded.
+On 15,752 English development documents, the candidate’s local rules matched 38,772 of 81,100 labeled spans exactly. Free-form names, addresses and unfamiliar formats can remain visible. [See the methodology and performance measurements](https://github.com/sanketpatel32/veilspan/tree/main/benchmarks) before choosing a mode.
 
-[Compare all metrics](https://sanketpatel32.github.io/veilspan/benchmarks/) · [Short messages](https://sanketpatel32.github.io/veilspan/benchmarks/?sample=short) · [Method and downloads](https://github.com/sanketpatel32/veilspan/tree/main/benchmarks#short-message-speed)
+- Check output on representative examples. A successful call or an empty summary does not guarantee anonymity.
+- Keep input, custom terms, result objects and `to_dict()` output private. A draft can invent placeholders. Restore only after checking both the draft and its recipient.
+- Stop on errors. Never send the original text as a fallback.
 
-## What can it miss?
+## Project
 
-In the [full release comparison](https://sanketpatel32.github.io/veilspan/benchmarks/), we timed and scored all six configurations on 15,752 English documents with 81,100 labeled values. Balanced scored 59.74% exact F1. High Recall still left 14.92% of sensitive characters visible and masked 7.51% of other characters. These records informed development. Review your own examples before sharing anything. Reversible masking does not guarantee anonymity or compliance.
+For coding assistants, [llms.txt](https://github.com/sanketpatel32/veilspan/blob/main/llms.txt) and [llm.txt](https://github.com/sanketpatel32/veilspan/blob/main/llm.txt) contain the same versioned API guidance and tested examples.
 
-## Upgrading and getting help
+[Contributing](https://github.com/sanketpatel32/veilspan/blob/main/CONTRIBUTING.md) · [Get help](https://github.com/sanketpatel32/veilspan/blob/main/SUPPORT.md) · [Report a security issue](https://github.com/sanketpatel32/veilspan/blob/main/SECURITY.md) · [Code of conduct](https://github.com/sanketpatel32/veilspan/blob/main/CODE_OF_CONDUCT.md)
 
-- [Changes since 0.1.0](https://github.com/sanketpatel32/veilspan/blob/v0.2.0/CHANGELOG.md) cover the new Python backend, additional detections and automatic setup. Existing `Redact()` calls still use Desert Ant.
-- [Setup and troubleshooting](https://sanketpatel32.github.io/veilspan/guide/#guide) covers missing dependencies, downloads, label filters and unexpected matches. [Report issues](https://github.com/sanketpatel32/veilspan/issues) with fictional examples only.
-- [API and configuration](https://github.com/sanketpatel32/veilspan/blob/v0.2.0/index.md) lists arguments, result fields, offsets, placeholders and detector behavior. [llms.txt](https://sanketpatel32.github.io/veilspan/llms.txt) links to the same documentation for coding assistants.
+Veilspan is an independent [Apache 2.0](https://github.com/sanketpatel32/veilspan/blob/main/LICENSE) project. See [NOTICE](https://github.com/sanketpatel32/veilspan/blob/main/NOTICE) for third-party components.
 
-## License and attribution
-
-Veilspan is independent and licensed under [Apache 2.0](https://github.com/sanketpatel32/veilspan/blob/v0.2.0/LICENSE). The Python rules work on their own. Optional components have separate licenses and are obtained from their publishers. See [NOTICE](https://github.com/sanketpatel32/veilspan/blob/v0.2.0/NOTICE).
-
-The default model integration is powered by [Desert Ant Labs](https://desertant.com). Their [license](https://license.desertant.com/), [terms](https://license.desertant.com/terms) and [attribution requirements](https://license.desertant.com/attribution) apply when using their software. The single-user CLI performs license checks. Review the publisher’s key and deployment requirements before production use. Keep this CLI integration out of multi-user servers.
-
-## Development
-
-From a checkout, run `uv run python -m pytest` for offline tests. Set `VEILSPAN_LIVE=1` for CLI tests. Install the English dependencies and model and set `VEILSPAN_HIGH_RECALL=1` for the additional integration tests. The [benchmark suite](https://github.com/sanketpatel32/veilspan/tree/main/benchmarks) uses a separate environment.
+The default model integration is powered by [Desert Ant Labs](https://desertant.com). Their [license](https://license.desertant.com/), [terms](https://license.desertant.com/terms) and [attribution requirements](https://license.desertant.com/attribution) apply. The single-user CLI performs license checks. Keep this integration out of multi-user servers and consult the publisher before deployment.

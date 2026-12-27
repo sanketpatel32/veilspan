@@ -1,5 +1,41 @@
 # Veilspan releases
 
+## 0.3.0rc4 (release candidate)
+
+- Await `async_redact_text` or `async_redact_structured` for one message. Synchronous callers still avoid importing asyncio.
+- Use `async with AsyncRedact(...)` for a reusable client. Bound the waiting queue with `max_pending` and consume synchronous or asynchronous sources in order with `async for`.
+- Cancellation before admission skips work. A submitted operation retains its slot until completion, and closing the client drains active work. Read the [asyncio guide](index.md#asyncio) before setting deadlines.
+- The two coding references now ship with the source distribution. Documentation tests verify version, output and consistency.
+
+## 0.3.0rc3 (release candidate)
+
+- Use `veilspan redact` after installation. The same commands still work with `python -m veilspan`.
+- Mask names in more intake forms, personal introductions and customer records. Recognize dates such as “29th day of February, 2024”.
+- Mask card-shaped values in explicit payment fields even if a digit was mistyped. Bare card candidates still require a valid checksum. Review field boundaries and placeholder numbering when upgrading.
+- Skip more irrelevant phone, date, address, age and name scans on ASCII input. The portable command now produces reproducible archives from identical sources.
+
+## 0.3.0rc2 (release candidate)
+
+- Use `redact_text(text, options=None)` to return just the masked string. The CLI takes this path unless `--summary` is requested. Streaming commands now emit records individually and reuse duplicates within the configured batch.
+- Detect labeled account numbers, routing fields and common HTTP session cookies. Review placeholder numbering before upgrading.
+- Avoid redundant scans on simple messages and reduce temporary allocations when ordering matches. Large field and age expressions compile on first use, so the first request for a particular rule can take longer.
+
+## 0.3.0rc1 (release candidate)
+
+- Start local rules without loading the model process, thread pool or dictionary matcher. A single-file Python CLI is available from `python tools/build_portable.py`.
+- Installations on supported CPython systems now include C++ RE2 and Rust Aho-Corasick by default. The preview `fast` extra remains valid. Pure Python rules still work without native libraries.
+- Detect more names after greetings and personal cues, selected links, labeled SSNs with spaces or no separators, dotted dates and prefixed account codes.
+- Process a single selected string field from JSON Lines with `--jsonl FIELD`. Bound individual inputs with `--max-chars` or `RedactionOptions(max_chars=...)`. Control stream buffering with `--batch-size`.
+- Include queue time in model request deadlines, reject malformed responses and keep invalid response contents out of error messages.
+- Stream independent records with `client.iter_redact(texts, batch_size=100)`. The client retains one batch at a time and reuses exact repeats within it.
+- Mask exact, case-sensitive substrings with `RedactionOptions(custom_terms=("Project Maple",))` and the new `CUSTOM` label.
+- Run `python -m veilspan redact` offline on UTF-8 standard input. Select a profile, labels or a private terms file, process independent lines and request aggregate counts.
+- Skip unnecessary detector scans, release candidates during masking and share repeated values within a result. Each batch result still has its own item list.
+
+### Upgrading from 0.2.0
+
+Existing client calls keep their backend. Extra detections can change token numbers, labels and boundaries. Review output snapshots before deploying. Restore old drafts only with the original mapping. The input limit defaults to unlimited for compatibility. The version is available from `veilspan.__version__` and `python -m veilspan --version`.
+
 ## 0.2.0
 
 [PyPI](https://pypi.org/project/veilspan/0.2.0/) · [Installation guide](https://sanketpatel32.github.io/veilspan/guide/) · [Examples](https://github.com/sanketpatel32/veilspan/tree/v0.2.0/examples) · [Changes from 0.1.0](https://github.com/sanketpatel32/veilspan/compare/v0.1.0...v0.2.0)

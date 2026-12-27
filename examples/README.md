@@ -1,9 +1,11 @@
 # Run the examples
 
+For HTTP handlers, see [FastAPI, Django, Flask and Starlette](web/README.md). Those examples use separate framework dependencies.
+
 Use Python 3.10+ in the repository root or the extracted source distribution. The four examples below use fictional data and need no model, CLI or network connection after installation.
 
 ```sh
-python -m pip install "veilspan==0.2.0"
+python -m pip install .
 python examples/quickstart.py
 python examples/logs.py
 python examples/profiles.py
@@ -23,7 +25,7 @@ Review output in a text editor before sharing. Unmatched text can remain visible
 
 ## Faster Balanced batches
 
-To use a local model in the [CSV example](batch_csv.py), run these commands from the current repository with Veilspan 0.2.0 installed.
+To use a local model in the [CSV example](batch_csv.py), run these commands from the current repository after installing the checkout.
 
 ```sh
 python -m veilspan setup
@@ -47,7 +49,7 @@ with Redact() as client:
 
 ### Standalone fields
 
-The CSV script also includes `redact_fields(client, fields)`. In 0.2.0, a single rule covering an entire field wins any overlap with a model detection. For example, the script can mask `maya@example.org` without a model call. It sends the full text of `Email Maya at maya@example.org` to Balanced so the model can still catch the name. Partial or combined matches also use Balanced. High Recall always uses the regular client.
+The CSV script also includes `redact_fields(client, fields)`. A single rule covering an entire field wins any overlap with a model detection. For example, the script can mask `maya@example.org` without a model call. It sends the full text of `Email Maya at maya@example.org` to Balanced so the model can still catch the name. Partial or combined matches also use Balanced. High Recall always uses the regular client.
 
 This shortcut is in the repository example. It adds a rules check to each input, so use the usual `client.redact_many` for batches of prose. Keep each message intact because removing context can change its detections.
 

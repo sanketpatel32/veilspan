@@ -130,3 +130,64 @@ def test_no_implicit_fallbacks():
 )
 def test_form_markup(text, value):
     assert redact_structured(text).items[0].original == value
+
+
+def test_custom_terms_are_literal_private_and_reversible():
+    terms = ["Élo.*", "Project A", "Élo.*"]
+    options = RedactionOptions(custom_terms=terms)
+    terms.clear()
+    assert options.custom_terms == ("Élo.*", "Project A")
+    assert "Project A" not in repr(options)
+    text = "🔒 [CUSTOM_1] Élo.* Élodie Project A project a Élo.* test@example.org"
+    result = redact_structured(text, options)
+    assert result.redacted_text == (
+        "🔒 [CUSTOM_1] [CUSTOM_2] Élodie [CUSTOM_3] project a [CUSTOM_2] [EMAIL_1]"
+    )
+    assert result.restore(result.redacted_text) == text
+    assert result.summary()["by_label"] == {"CUSTOM": 3, "EMAIL": 1}
+    assert "Project A" not in repr(result)
+    assert all(text[i.start : i.end] == i.original for i in result)
+
+
+def test_custom_terms_merge_overlaps_and_obey_filters():
+    text = "ababa: foo@example.org ticket"
+    terms = ("aba", "example.org ticket")
+    result = redact_structured(text, RedactionOptions(custom_terms=terms))
+    assert result.redacted_text == "[CUSTOM_1]: [EMAIL_1]"
+    assert result.restore(result.redacted_text) == text
+    only = RedactionOptions(labels={Label.CUSTOM}, custom_terms=terms)
+    assert redact_structured(text, only).redacted_text == "[CUSTOM_1]: foo@[CUSTOM_2]"
+    email = RedactionOptions(labels={Label.EMAIL}, custom_terms=terms)
+    assert redact_structured(text, email).redacted_text == "ababa: [EMAIL_1] ticket"
+
+
+@pytest.mark.parametrize("terms", ["abc", b"abc", (3,), ("",), (" \t",)])
+def test_custom_terms_reject_invalid_input(terms):
+    with pytest.raises((TypeError, ValueError), match="custom"):
+        RedactionOptions(custom_terms=terms)
+
+
+@pytest.mark.parametrize(
+    "value,label",
+    [
+        ("2001:0db8:85a3:0000:0000:8a2e:0370:7334", Label.IP_ADDRESS),
+        ("0:0:0:0:0:ffff:192.0.2.10", Label.IP_ADDRESS),
+        ("FE80::ABCD", Label.IP_ADDRESS),
+        ("9:08 pm", Label.TIME),
+        ("23:59:59.123Z", Label.TIME),
+        ("000-12-3456", Label.SSN),
+        ("p.o. box 123", Label.STREET_ADDRESS),
+        ("४२ Maple Road", Label.STREET_ADDRESS),
+    ],
+)
+def test_optimized_scans_keep_unicode_boundaries(value, label):
+    only = RedactionOptions(labels={label})
+    text = f"İ🚲\n{value}."
+    result = redact_structured(text, only)
+    assert [(i.original, i.span) for i in result] == [(value, (3, 3 + len(value)))]
+    assert result.restore(result.redacted_text) == text
+    # A dotted IPv4 tail is still a valid independent match after the colon.
+    adjacent = redact_structured("é" + value, only)
+    assert [i.original for i in adjacent] == (
+        ["192.0.2.10"] if "ffff:" in value else []
+    )

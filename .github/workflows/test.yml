@@ -1,0 +1,103 @@
+name: Test package
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    needs: distribution
+    name: Python ${{ matrix.python }} on ${{ matrix.os }} (portable ${{ matrix.portable || false }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+        portable: [false]
+        include:
+          - os: windows-latest
+            python: "3.14"
+          - os: ubuntu-latest
+            python: "3.12"
+            portable: true
+          - os: macos-latest
+            python: "3.12"
+            portable: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: distributions
+          path: dist/
+      - run: python -m pip install pytest
+      - if: ${{ !matrix.portable }}
+        shell: bash
+        run: |
+          python -m pip install --only-binary=:all: dist/*.whl
+          python -m pip check
+          python -c "import ahocorasick_rs, re2, veilspan; assert veilspan._rules._prefilter is not None"
+      - if: matrix.portable
+        run: |
+          python -m pip install --no-deps dist/*.whl
+          python -c "from veilspan import _rules; assert _rules._prefilter is None"
+      - run: veilspan setup --backend python
+      - run: python -m pytest -q tests benchmarks/test_documentation.py
+      - name: Exercise streaming, asyncio and HTTP on the installed wheel
+        if: matrix.python == '3.12' && !matrix.portable
+        run: |
+          python -m pip install uv
+          uv venv --python 3.12 .web-test
+          uv pip install --python .web-test/bin/python dist/*.whl fastapi django flask starlette uvicorn waitress psutil
+          uv pip check --python .web-test/bin/python
+          .web-test/bin/python benchmarks/load.py --records 1000 --workers 2
+          .web-test/bin/python benchmarks/async_behavior.py --records 100 --rounds 1
+          .web-test/bin/python -m benchmarks.web --clients 2 --requests 32 --rounds 1
+
+  distribution:
+    name: Check style and distributions
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: python -m pip install build twine ruff pytest
+      - run: ruff check src tests examples tools benchmarks
+      - run: ruff format --check src tests examples tools benchmarks
+      - run: node --test benchmarks/leaderboard.test.cjs benchmarks/playground.test.cjs
+      - run: python -m build
+      - run: python -m twine check --strict dist/*.whl dist/*.tar.gz
+      - run: python -m pip install dist/*.tar.gz
+      - run: python -m pip check
+      - run: veilspan --version
+      - name: Check the release tag against the package version
+        if: github.event_name == 'release'
+        run: python -c "import os, importlib.metadata as m; assert 'v'+m.version('veilspan') == os.environ['GITHUB_REF_NAME']"
+      - run: python -m pytest -q tests/test_distribution.py tests/test_examples.py
+      - run: sha256sum dist/*.whl dist/*.tar.gz
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: distributions
+          path: |
+            dist/*.whl
+            dist/*.tar.gz
+          if-no-files-found: error

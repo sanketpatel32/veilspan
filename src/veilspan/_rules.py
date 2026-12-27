@@ -3,17 +3,29 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Iterator
-from ipaddress import ip_address
+from collections.abc import Callable, Iterable, Iterator
+from ipaddress import IPv6Address
 
 from ._addresses import address_spans
 from ._ages import age_spans
 from ._credentials import credential_spans
-from ._dates import date_spans
-from ._names import name_spans
-from ._spans import Span, mask
-from .models import CREDENTIAL_LABELS, Label, RedactionOptions, RedactionResult
+from ._dates import _VERSION_PREFIX, date_spans
+from ._names import _INTRO, introduced_names, name_spans
+from ._patterns import compile_rule
+from ._spans import Span, mask, render
+from .models import (
+    ALL_LABELS,
+    CREDENTIAL_LABELS,
+    DEFAULT_LABELS,
+    Label,
+    RedactionOptions,
+    RedactionResult,
+)
 
+_DEFAULT_OPTIONS = RedactionOptions()
+_NO_RULE_CUES = frozenset({"digit"})
+_TERM_WINDOW = 65536
+_SURROGATE = re.compile(r"[\ud800-\udfff]")
 _PREFIXES = {
     "MRN": Label.MEDICAL_RECORD_NUMBER,
     "MED": Label.MEDICAL_RECORD_NUMBER,
@@ -24,17 +36,17 @@ _PREFIXES = {
 _PREFIX_ID = re.compile(
     r"\b(?ai:(MRN|MED|EMP|CUST|CID))-?[0-9]{5,12}(?:-[A-Z0-9]{1,8})?\b(?!-\w)"
 )
+_ACCOUNT_CODE = re.compile(
+    r"\b(?ai:acct|account|cust|customer|profile|policy|member)_[0-9]{4,16}_[0-9]{2,8}\b(?!-\w)"
+)
 
 
-def _field(
-    context: str, value: str = r"[A-Z0-9][A-Z0-9_-]{2,30}[A-Z0-9]"
-) -> re.Pattern[str]:
+def _field(context: str, value: str = r"[A-Z0-9][A-Z0-9_-]{2,30}[A-Z0-9]") -> str:
     """Match just the value of a named field in prose, logs or simple JSON."""
-    return re.compile(
+    return (
         rf"\b(?:{context})\b"
         r"""["'*]{0,2}(?:[ \t]{0,8}[:=#.|][ \t*]{0,8}|[ \t]{1,8}(?:is )?)["'\x60]?"""
-        rf"({value})(?![\w-])",
-        re.IGNORECASE,
+        rf"({value})(?![\w-])"
     )
 
 
@@ -51,6 +63,29 @@ _GENERAL = (
 # and digits are ambiguous in logs, especially alongside amounts and SKUs.
 _CARD_NO = r"(?:[ _-]card)?(?:[ _-](?:number|no))?"
 _ID_FIELDS = (
+    (
+        "account",
+        Label.BANK_ACCOUNT,
+        _field(
+            r"account[ _-]?number", r"[A-Z]{0,3}[0-9](?:[ -]?[0-9]){5,19}(?![./]\d)"
+        ),
+    ),
+    (
+        "routing",
+        Label.ROUTING_NUMBER,
+        _field(
+            r"""(?:(?:bank|aba)[ _-]routing[ _-]?number|routing[ _-]?number(?=["'* \t]{0,10}[:=|]))""",
+            r"[0-9]{9}(?![./]\d)",
+        ),
+    ),
+    ("ssn", Label.SSN, _field(r"ssn", r"[0-9]{3} ?[0-9]{2} ?[0-9]{4}")),
+    (
+        "social",
+        Label.SSN,
+        _field(
+            r"social[ _-]security[ _-](?:number|no)", r"[0-9]{3} ?[0-9]{2} ?[0-9]{4}"
+        ),
+    ),
     ("pan", Label.TAX_ID, _field("pan" + _CARD_NO, r"[A-Z]{5}\d{4}[A-Z]")),
     (
         "gst",
@@ -155,14 +190,32 @@ _PROFILES = {
 _EMAIL = re.compile(
     r"(?<![\w.%+-])[\w.%+-]{1,64}@(?:[\w-]{1,63}\.){1,12}[a-zA-Z]{2,63}\b"
 )
-_EXT = r"(?:[ \t]?(?:ext(?:ension)?\.?|x|#)[ \t]?[0-9]{1,6})?"
-_PHONE = re.compile(
-    r"(?<!\w)(?:(?:\+?1[ .-]?)?(?:\([0-9]{3}\) ?|[0-9]{3}[ .-])"
-    rf"[0-9]{{3}}[ .-][0-9]{{4}}|\+[1-9][0-9]{{7,14}}){_EXT}\b",
+# Require a link cue, a personal path or a parameterized document link.
+# The credential rules handle keys in otherwise unlabeled site-root queries.
+_WEB_LINK = re.compile(
+    r"""\bhttps?://(?:[a-z0-9-]{1,63}\.)+[a-z]{2,63}(?::[0-9]{1,5})?"""
+    r"""(?![\w-]|\.\w|:\d)(?P<path>[/#?][^\s<>"'{}\x60]*)?""",
     re.IGNORECASE,
 )
+_LINK_CUE = re.compile(
+    r"\b(?:url|website|homepage|site|profile|link|page|visit)\b[^\r\n.!?]{0,24}$",
+    re.IGNORECASE,
+)
+_PRIVATE_PATH = re.compile(
+    r"/(?:accounts?|profiles?|users?|members?|people|in|reset|invite|orders?|tickets?|docs?|documents?|share)/|"
+    r"^/[^?#\s]+[?#@]",
+    re.IGNORECASE,
+)
+_EXT = r"(?:[ \t]?(?:ext(?:ension)?\.?|x|#)[ \t]?[0-9]{1,6})?"
+_PHONE_BODY = (
+    r"(?:(?:\+?1[ .-]?)?(?:\([0-9]{3}\) ?|[0-9]{3}[ .-])"
+    r"[0-9]{3}[ .-][0-9]{4}|\+[1-9][0-9]{7,14})"
+)
+_PHONE = re.compile(rf"(?<!\w){_PHONE_BODY}{_EXT}\b", re.IGNORECASE)
+# Start with a literal or character class so the regex engine can skip prose.
+# The lookbehind checks the boundary before the character we just consumed.
 _INTERNATIONAL = re.compile(
-    r"(?<!\w)\+[1-9]\d{0,2}[ .-](?:\(\d{1,4}\)[ .-]?)?"
+    r"\+(?<!\w\+)[1-9]\d{0,2}[ .-](?:\(\d{1,4}\)[ .-]?)?"
     rf"(?P<local>\d{{1,6}}(?:[ .-]\d{{2,6}}){{1,4}}){_EXT}\b",
     re.IGNORECASE,
 )
@@ -170,29 +223,115 @@ _PHONE_FIELD = _field(
     r"phone|mobile|telephone|tel|cell|call|contact[ _-]number|(?:mobile|phone|cell)[ _-](?:number|no)",
     rf"\d{{10,11}}{_EXT}",
 )
-_SSN = re.compile(r"\b[0-9]{3}-[0-9]{2}-[0-9]{4}\b")
-_IPV4 = re.compile(r"(?<![\w.])(?:[0-9]{1,3}\.){3}[0-9]{1,3}(?!\w|\.\d)")
+_SSN = re.compile(r"[0-9](?<!\w.)[0-9]{2}-[0-9]{2}-[0-9]{4}\b")
+_IPV4 = re.compile(r"[0-9](?<![\w.].)[0-9]{0,2}(?:\.[0-9]{1,3}){3}(?!\w|\.\d)")
+# Validate all four octets in the regex engine. Do not accept leading zeroes
+# or shorten an invalid octet into a different valid address.
+_OCTET = r"(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])"
+_VALID_IPV4 = re.compile(rf"{_OCTET}(?:\.{_OCTET}){{3}}")
 _DOTTED = re.compile(r"\.[0-9]{1,3}\.")
-_COLONS = re.compile(r":[0-9a-fA-F]{0,4}:")
+# Uncompressed IPv6 always has at least three colons, even with an IPv4 tail.
+_COLONS = re.compile(r":[0-9a-fA-F]{1,4}:[0-9a-fA-F]{1,4}:")
 _LONG_DIGITS = re.compile(r"[0-9][0-9]{9}")
 _PHONE_TAIL = re.compile(r"[0-9][0-9][ .0-9-][0-9]{4}")
 _DIGIT = re.compile(r"\d")
-_SSN_MIDDLE = re.compile(r"-[0-9]{2}-")
+_SSN_TAIL = re.compile(r"-[0-9]{2}-[0-9]{4}")
 _IPV6 = re.compile(
     r"(?<![\w:])(?=[\da-fA-F:]{0,4}:)[\da-fA-F:]{2,39}"
     r"(?:\.\d{1,3}\.\d{1,3}\.\d{1,3})?(?![\w:]|\.\d)"
 )
-_VERSION = re.compile(r"\b(?:version|build|release|v)[ :#=]{1,4}$", re.IGNORECASE)
-# A leading character set lets the regex engine skip ordinary prose. Once
-# the first character is consumed, (?<!\w.) checks the left word boundary.
 _CARD = re.compile(r"[0-9](?<!\w.)(?:[ -]?[0-9]){12,18}(?!\w)")
+# A mistyped card in an explicit payment field is still sensitive. Keep
+# checksum validation for bare numbers and unrelated fields such as gift IDs.
+_CARD_FIELD = re.compile(
+    r"\b(?:(?:credit|debit|payment)[ _-]?card(?:[ _-]?(?:number|no))?|card[ _-]?(?:number|no))"
+    r"""(?:["'*]{0,3}[ \t]{0,8}[:=#.,|][ \t*]{0,8}|[ \t]{1,8}(?:is |of )?)["']?$""",
+    re.IGNORECASE,
+)
 _IBAN = re.compile(r"[A-Z](?<!\w.)[A-Z][0-9]{2}(?:[ -]?[A-Z0-9]){11,30}\b")
+# Accept the first hour digit at a word boundary or after an ISO date's T.
+# Only 0, 1 and 2 can start two-digit hours, and the last hour is 23.
 _TIME = re.compile(
-    r"(?:(?<![\w:])|(?<=\dT))(?:[01]?\d|2[0-3]):[0-5]\d"
+    r"\d(?:(?<![\w:]\d)|(?<=\dT\d))(?:(?<=[01])\d|(?<=2)[0-3])?:[0-5]\d"
     r"(?::[0-5]\d(?:\.\d{1,9})?)?(?: ?[ap]\.?m|Z)?(?![\w:])",
     re.IGNORECASE,
 )
 _CLOCK = re.compile(r":\d\d")
+
+
+def _build_filter() -> Callable[[str], set[str] | None] | None:
+    """Check necessary conditions in one C++ pass. Python still verifies every hit."""
+    try:
+        from re2 import Set
+    except ImportError:
+        return None
+
+    from . import _credentials
+    from ._addresses import _FIELD as address_field
+    from ._addresses import _PIN
+    from ._addresses import _SUFFIX as streets
+    from ._ages import _CLINICAL_HINT, _DECADE, _DECADE_LEAD, _OLD_HINTS, _PERSON_LEAD
+    from ._dates import _BIRTH_KEY, _MONTH, _NUMERIC_HINT
+    from ._names import _KEY
+
+    def literals(words: Iterable[str]) -> str:
+        return "|".join(re.escape(word.lower()) for word in words)
+
+    # These patterns may overmatch. Every alternative in a gated detector
+    # must have a cue here, including fields without an ordinary street suffix.
+    hints = {
+        "name": _KEY.pattern,
+        "intro": _INTRO.pattern,
+        "account": r"_\d{4,16}_\d{2}",
+        "digit": _DIGIT.pattern,
+        "ipv4": _DOTTED.pattern,
+        "ipv6": r"::|" + _COLONS.pattern,
+        "time": _CLOCK.pattern,
+        "ssn": _SSN_TAIL.pattern,
+        "credential": r"bearer|basic|cookie|://|"
+        + literals(_credentials._FIELD_CUES + _credentials._PREFIX_CUES),
+        "age": r"(?:^|[^a-z0-9]|patient|child|applicant|member|user)age|"
+        + rf"yo\b|year|month|{_CLINICAL_HINT.pattern}|"
+        + rf"{_PERSON_LEAD}|{_DECADE_LEAD}(?:{_DECADE})|"
+        + literals(_OLD_HINTS),
+        "street": rf"box|[ \t](?:{streets})\b",
+        "address": address_field.pattern + "|" + _PIN.pattern,
+        "date": _NUMERIC_HINT.pattern + r"|\b" + _MONTH + r"\b|" + _BIRTH_KEY,
+        "phone": _PHONE_BODY,
+        "phone_field": _LONG_DIGITS.pattern,
+        "international": r"\+[1-9]\d{0,2}[ .-]",
+        "card": r"\d(?:[ -]?\d){12}",
+        "iban": r"[a-z]{2}\d{2}(?:[ -]?[a-z0-9]){11}",
+        "prefix": rf"(?:{literals(_PREFIXES)})-?\d{{5}}",
+        "fields": literals(
+            [cue for cues in _FIELD_CUES.values() for cue in cues]
+            + [cue for cue, _, _ in _ID_FIELDS]
+        ),
+    }
+    matcher = Set.SearchSet()
+    # A missing end-of-input hit means the scan was inconclusive. Run all
+    # rules in that case, just as we do without RE2.
+    complete = matcher.Add(r"\z")
+    keys = {}
+    for key, pattern in hints.items():
+        pattern = f"(?i:{pattern})"
+        if key == "intro":
+            # The first part of an ASCII personal name must start uppercase
+            # and be followed by a space. Skip cues like "order for ticket".
+            pattern += r"[A-Z][A-Za-z.'-]* "
+        keys[matcher.Add(pattern)] = key
+    matcher.Compile()
+
+    def match(text: str) -> set[str] | None:
+        hits = matcher.Match(text)
+        if not hits or complete not in hits:
+            return None
+        return {keys[i] for i in hits if i != complete}
+
+    return match
+
+
+_prefilter = _build_filter()
 
 
 def _iban_end(value: str) -> int | None:
@@ -220,24 +359,98 @@ def _valid_card(value: str) -> bool:
     return sum(digits) % 10 == 0
 
 
+def _custom_spans(text: str, options: RedactionOptions) -> Iterator[Span]:
+    index = options._term_index
+    if index is not None and (text.isascii() or not _SURROGATE.search(text)):
+        # The Rust binding materializes a list per search. Read far enough
+        # past each window to cover crossing terms, emitting each start once.
+        overlap = (
+            max(map(len, options.custom_terms)) - 1 if len(text) > _TERM_WINDOW else 0
+        )
+        step = max(_TERM_WINDOW, overlap)
+        for base in range(0, len(text), step):
+            block = text[base : base + step + overlap]
+            for _, start, end in index.find_matches_as_indexes(block, overlapping=True):
+                if start < step:
+                    yield Span(base + start, base + end, Label.CUSTOM)
+        return
+    for term in options.custom_terms:
+        start = text.find(term)
+        while start != -1:
+            yield Span(start, start + len(term), Label.CUSTOM)
+            # Include overlaps so repeated substrings cannot expose a tail.
+            start = text.find(term, start + 1)
+
+
 def detect(text: str, options: RedactionOptions) -> Iterator[Span]:
     """Produce independent, possibly overlapping structured matches."""
     labels = options.labels
     assert labels is not None
-    # Lowercase is only a cheap search index. Match on the original because
-    # Unicode case conversion can change the length and invalidate offsets.
+    if not labels or not text:
+        return
+    if options.custom_terms and Label.CUSTOM in labels:
+        yield from _custom_spans(text, options)
+        if len(labels) == 1:
+            return
+    # Python and RE2 have different Unicode word boundaries and digit classes.
+    # Narrow label filters already skip most rules and cost less on their own.
+    hints = None
+    if (
+        _prefilter
+        and text.isascii()
+        and (labels is DEFAULT_LABELS or labels is ALL_LABELS)
+    ):
+        hints = _prefilter(text)
+    # A plain number cannot trigger a rule on its own. In the general
+    # profile the only remaining check without a cue is an email address.
+    if (len(labels) == 1 and Label.EMAIL in labels) or (
+        hints is not None and options.profile == "general" and hints <= _NO_RULE_CUES
+    ):
+        if "@" in text:
+            for m in _EMAIL.finditer(text):
+                yield Span(*m.span(), Label.EMAIL)
+        return
+    # Unicode case conversion can change the length, so all character
+    # offsets come from the original, never this search index.
     lower = text.lower()
-    if not CREDENTIAL_LABELS.isdisjoint(labels):
+    if (hints is None or "credential" in hints) and not CREDENTIAL_LABELS.isdisjoint(
+        labels
+    ):
         yield from credential_spans(text, lower, labels)
-    if "name" in lower:
+    if "name" in lower and (hints is None or "name" in hints):
         yield from name_spans(text, labels)
+    if (hints is None or "intro" in hints) and Label.PERSON in labels:
+        yield from introduced_names(text)
     if Label.EMAIL in labels and "@" in text:
         for m in _EMAIL.finditer(text):
             yield Span(*m.span(), Label.EMAIL)
-    if Label.STREET_ADDRESS in labels:
-        for start, end in address_spans(text, lower=lower):
+    if Label.URL in labels and "://" in text:
+        for m in _WEB_LINK.finditer(text):
+            if not _PRIVATE_PATH.search(m["path"] or "") and not _LINK_CUE.search(
+                text[max(0, m.start() - 40) : m.start()]
+            ):
+                continue
+            link = m[0].rstrip(".,;:!?]}")
+            if link.endswith(")"):
+                excess = min(
+                    len(link) - len(link.rstrip(")")), link.count(")") - link.count("(")
+                )
+                if excess > 0:
+                    link = link[:-excess]
+            yield Span(m.start(), m.start() + len(link), Label.URL)
+    has_digit = (
+        "digit" in hints if hints is not None else _DIGIT.search(text) is not None
+    )
+    if (
+        has_digit
+        and Label.STREET_ADDRESS in labels
+        and (hints is None or "street" in hints or "address" in hints)
+    ):
+        for start, end in address_spans(
+            text, lower=lower, check_streets=hints is None or "street" in hints
+        ):
             yield Span(start, end, Label.STREET_ADDRESS)
-    if Label.AGE in labels:
+    if (hints is None or "age" in hints) and Label.AGE in labels:
         for start, end in age_spans(
             text,
             healthcare=options.profile == "healthcare",
@@ -245,82 +458,120 @@ def detect(text: str, options: RedactionOptions) -> Iterator[Span]:
             include_age_statistics=options.include_age_statistics,
         ):
             yield Span(start, end, Label.AGE)
-    for label, pattern in (*_GENERAL, *_PROFILES[options.profile]):
-        if label in labels:
-            if label in _FIELD_CUES and not any(
-                cue in lower for cue in _FIELD_CUES[label]
-            ):
-                continue
-            for m in pattern.finditer(text):
-                if label == Label.SWIFT_CODE or any(c.isdigit() for c in m[1]):
+    if hints is None or "fields" in hints or options.profile != "general":
+        for label, pattern in (*_GENERAL, *_PROFILES[options.profile]):
+            if label in labels:
+                if label in _FIELD_CUES and not any(
+                    cue in lower for cue in _FIELD_CUES[label]
+                ):
+                    continue
+                for m in compile_rule(pattern).finditer(text):
+                    if label == Label.SWIFT_CODE or any(c.isdigit() for c in m[1]):
+                        yield Span(*m.span(1), label)
+        for cue, label, pattern in _ID_FIELDS:
+            if label in labels and cue in lower:
+                for m in compile_rule(pattern).finditer(text):
                     yield Span(*m.span(1), label)
-    for cue, label, pattern in _ID_FIELDS:
-        if cue in lower and label in labels:
-            for m in pattern.finditer(text):
-                yield Span(*m.span(1), label)
-    if Label.IP_ADDRESS in labels and _COLONS.search(text):
+    if Label.IP_ADDRESS in labels and (
+        "ipv6" in hints if hints is not None else "::" in text or _COLONS.search(text)
+    ):
         for m in _IPV6.finditer(text):
             if m[0] == "::" or m[0].count(":") < 2:
                 continue
             try:
-                ip_address(m[0])
+                IPv6Address(m[0])
             except ValueError:
                 continue
             yield Span(*m.span(), Label.IP_ADDRESS)
-    if not _DIGIT.search(text):
+    if not has_digit:
         return
-    if any(prefix in lower for prefix in ("mrn", "med", "emp", "cust", "cid")):
+    if Label.CUSTOMER_ID in labels and (
+        "account" in hints if hints is not None else "_" in text
+    ):
+        for m in _ACCOUNT_CODE.finditer(text):
+            yield Span(*m.span(), Label.CUSTOMER_ID)
+    if (
+        (hints is None or "prefix" in hints)
+        and not labels.isdisjoint(_PREFIXES.values())
+        and any(prefix in lower for prefix in ("mrn", "med", "emp", "cust", "cid"))
+    ):
         for m in _PREFIX_ID.finditer(text):
             yield Span(*m.span(), _PREFIXES[m[1].upper()])
-    if Label.DATE in labels:
+    if (hints is None or "date" in hints) and Label.DATE in labels:
         yield from date_spans(text, lower)
-    for label, pattern, possible in (
-        (Label.TIME, _TIME, _CLOCK.search(text)),
-        (Label.SSN, _SSN, _SSN_MIDDLE.search(text)),
-        (Label.PHONE, _PHONE, _PHONE_TAIL.search(text)),
+    if Label.TIME in labels and (
+        "time" in hints if hints is not None else _CLOCK.search(text)
     ):
-        if possible and label in labels:
-            for m in pattern.finditer(text):
-                yield Span(*m.span(), label)
+        for m in _TIME.finditer(text):
+            yield Span(*m.span(), Label.TIME)
+    if Label.SSN in labels and (
+        "ssn" in hints if hints is not None else _SSN_TAIL.search(text)
+    ):
+        for m in _SSN.finditer(text):
+            yield Span(*m.span(), Label.SSN)
     if Label.PHONE in labels:
-        if "+" in text:
+        phone = "phone" in hints if hints is not None else _PHONE_TAIL.search(text)
+        international = "international" in hints if hints is not None else "+" in text
+        if phone:
+            for m in _PHONE.finditer(text):
+                yield Span(*m.span(), Label.PHONE)
+        if international:
             for m in _INTERNATIONAL.finditer(text):
                 digits = sum(c.isdecimal() for c in text[m.start() : m.end("local")])
                 if 8 <= digits <= 15:
                     yield Span(*m.span(), Label.PHONE)
-        if any(
-            cue in lower
-            for cue in ("phone", "mobile", "tel", "cell", "call", "contact")
-        ) and _LONG_DIGITS.search(text):
-            for m in _PHONE_FIELD.finditer(text):
+        if (
+            (hints is None or "phone_field" in hints)
+            and any(
+                cue in lower
+                for cue in ("phone", "mobile", "tel", "cell", "call", "contact")
+            )
+            and _LONG_DIGITS.search(text)
+        ):
+            for m in compile_rule(_PHONE_FIELD).finditer(text):
                 yield Span(*m.span(1), Label.PHONE)
-    if Label.IP_ADDRESS in labels and _DOTTED.search(text):
+    if Label.IP_ADDRESS in labels and (
+        "ipv4" in hints if hints is not None else _DOTTED.search(text)
+    ):
         for m in _IPV4.finditer(text):
-            if _VERSION.search(text[max(0, m.start() - 16) : m.start()]):
+            if _VERSION_PREFIX.search(text[max(0, m.start() - 16) : m.start()]):
                 continue
-            try:
-                ip_address(m[0])
-            except ValueError:
-                continue
-            yield Span(*m.span(), Label.IP_ADDRESS)
-    if Label.CREDIT_CARD in labels:
+            if _VALID_IPV4.fullmatch(text, m.start(), m.end()):
+                yield Span(*m.span(), Label.IP_ADDRESS)
+    if (hints is None or "card" in hints) and Label.CREDIT_CARD in labels:
         for m in _CARD.finditer(text):
-            if _valid_card(m[0]):
+            if _valid_card(m[0]) or (
+                "card" in lower
+                and _CARD_FIELD.search(text[max(0, m.start() - 64) : m.start()])
+                and not re.match(r"[-. ]\d", text[m.end() : m.end() + 2])
+            ):
                 yield Span(*m.span(), Label.CREDIT_CARD)
-    if Label.BANK_ACCOUNT in labels:
+    if (hints is None or "iban" in hints) and Label.BANK_ACCOUNT in labels:
         for m in _IBAN.finditer(text):
             end = _iban_end(m[0])
             if end:
                 yield Span(m.start(), m.start() + end, Label.BANK_ACCOUNT)
 
 
+def _structured_options(
+    text: str, options: RedactionOptions | None
+) -> RedactionOptions:
+    options = options or _DEFAULT_OPTIONS
+    options._check_text(text)
+    if options.high_recall:
+        raise ValueError("high_recall needs a Redact client")
+    return options
+
+
+def redact_text(text: str, options: RedactionOptions | None = None) -> str:
+    """Return only the masked string, without creating a restore map or items."""
+    options = _structured_options(text, options)
+    return render(text, detect(text, options), options)
+
+
 def redact_structured(
     text: str, options: RedactionOptions | None = None
 ) -> RedactionResult:
     """Mask supported patterns without a model. Names and free-form PII can remain."""
-    if not isinstance(text, str):
-        raise TypeError("text must be a string")
-    options = options or RedactionOptions()
-    if options.high_recall:
-        raise ValueError("high_recall needs a Redact client")
+    options = _structured_options(text, options)
     return mask(text, detect(text, options), options)

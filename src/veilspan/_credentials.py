@@ -8,6 +8,20 @@ from collections.abc import Iterator
 from ._spans import Span
 from .models import _TOKEN, Label
 
+_FIELD_CUES = ("password", "passwd", "passphrase", "pwd", "key", "token", "secret")
+_PREFIX_CUES = (
+    "sk-",
+    "sk_",
+    "ghp_",
+    "gho_",
+    "ghr_",
+    "ghs_",
+    "ghu_",
+    "github_pat_",
+    "xox",
+    "AIza",
+    "AKIA",
+)
 _FIELD = re.compile(
     r"(?<![^\W_])(?:(?P<password>password|passwd|pwd|passphrase)|"
     r"(?P<key>api[ _-]?key|secret[ _-]?key|client[ _-]?secret|access[ _-]?key)|"
@@ -31,6 +45,16 @@ _PLACEHOLDER = re.compile(
 _AUTH = re.compile(
     r"\b(?:(authorization)[ \t]*:[ \t]*)?(?:bearer|basic)[ \t]+"
     r"([A-Za-z0-9._~+/-]{8,}={0,2})(?![\w-])",
+    re.IGNORECASE,
+)
+_COOKIE_HEADER = re.compile(
+    r"^[ \t]*(set-)?cookie[ \t]*:[ \t]*([^\r\n]*)", re.IGNORECASE | re.MULTILINE
+)
+_SESSION_COOKIE = re.compile(
+    r"(?:^|;)[ \t]*(?:__(?:host|secure)-)?"
+    r"(?:sid|session(?:[._-]?(?:id|token))?|jsessionid|phpsessid|asp\.net_sessionid|"
+    r"connect\.sid|auth|jwt|(?:csrf|xsrf|access|refresh|auth)[._-]?token)"
+    r"""[ \t]*=[ \t]*(?:"([^";]+)"|([^;" \t]+))""",
     re.IGNORECASE,
 )
 _PREFIXED = re.compile(
@@ -74,7 +98,7 @@ def _fields(text: str, labels: frozenset[Label]) -> Iterator[Span]:
 
 
 def credential_spans(text: str, lower: str, labels: frozenset[Label]) -> Iterator[Span]:
-    if any(cue in lower for cue in ("pass", "pwd", "key", "token", "secret")):
+    if any(cue in lower for cue in _FIELD_CUES):
         yield from _fields(text, labels)
     if Label.AUTH_TOKEN in labels and ("bearer" in lower or "basic" in lower):
         for m in _AUTH.finditer(text):
@@ -85,22 +109,19 @@ def credential_spans(text: str, lower: str, labels: frozenset[Label]) -> Iterato
                 and not _PLACEHOLDER.fullmatch(value)
             ):
                 yield Span(m.start(2), m.start(2) + len(value), Label.AUTH_TOKEN)
-    if any(
-        cue in text
-        for cue in (
-            "sk-",
-            "sk_",
-            "ghp_",
-            "gho_",
-            "ghr_",
-            "ghs_",
-            "ghu_",
-            "github_pat_",
-            "xox",
-            "AIza",
-            "AKIA",
-        )
-    ):
+    if Label.AUTH_TOKEN in labels and "cookie" in lower:
+        for header in _COOKIE_HEADER.finditer(text):
+            # Set-Cookie has only one value. Its remaining pairs are attributes.
+            body = header[2].partition(";")[0] if header[1] else header[2]
+            for pair in _SESSION_COOKIE.finditer(body):
+                group = 1 if pair[1] else 2
+                if _TOKEN.fullmatch(pair[group]) or _PLACEHOLDER.fullmatch(pair[group]):
+                    continue
+                start, end = pair.span(group)
+                yield Span(
+                    header.start(2) + start, header.start(2) + end, Label.AUTH_TOKEN
+                )
+    if any(cue in text for cue in _PREFIX_CUES):
         for m in _PREFIXED.finditer(text):
             label = Label.API_KEY if m["key"] else Label.AUTH_TOKEN
             if label in labels:

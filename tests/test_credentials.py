@@ -85,3 +85,22 @@ def test_multiline_key_and_filter():
 )
 def test_ordinary_text_and_placeholders(text):
     assert not redact_structured(text)
+
+
+def test_session_cookies_preserve_attributes_and_non_auth_values():
+    headers = (
+        'Cookie: theme=dark; sid=first.demo; __Host-session="second.demo"; lang=en\r\n'
+        "Set-Cookie: JSESSIONID=first.demo; Path=/; Secure; HttpOnly\r\n"
+        "X-Note: sid=public"
+    )
+    result = redact_structured(headers)
+    assert result.redacted_text == (
+        'Cookie: theme=dark; sid=[AUTH_TOKEN_1]; __Host-session="[AUTH_TOKEN_2]"; lang=en\r\n'
+        "Set-Cookie: JSESSIONID=[AUTH_TOKEN_1]; Path=/; Secure; HttpOnly\r\n"
+        "X-Note: sid=public"
+    )
+    assert result.restore(result.redacted_text) == headers
+    assert not redact_structured(result.redacted_text)
+    assert not redact_structured(headers, RedactionOptions(labels={Label.PASSWORD}))
+    assert not redact_structured("Set-Cookie: theme=light; sid=attribute")
+    assert not redact_structured("Cookie: sid=; lang=en")

@@ -4,16 +4,22 @@ build-backend = "hatchling.build"
 
 [project]
 name = "veilspan"
-version = "0.2.0"
-description = "Mask personal data in logs, forms and AI prompts locally, then restore it in trusted replies."
+dynamic = ["version"]
+description = "Local PII redaction for Python and the command line, with reversible placeholders and streaming input."
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 requires-python = ">=3.10"
+dependencies = [
+    "google-re2>=1.1.20251105,<2; implementation_name == 'cpython' and sys_platform in 'win32,linux,darwin' and platform_machine in 'AMD64,x86_64,arm64,aarch64,ARM64'",
+    "ahocorasick-rs>=1.0.3,<2; implementation_name == 'cpython' and ((sys_platform == 'win32' and platform_machine == 'AMD64') or (sys_platform in 'linux,darwin' and platform_machine in 'x86_64,arm64,aarch64'))",
+]
 authors = [{name = "Sanket Patel"}]
 keywords = ["pii", "privacy", "redaction", "data-masking", "pseudonymization"]
 classifiers = [
     "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
     "Programming Language :: Python :: 3.10",
@@ -25,23 +31,36 @@ classifiers = [
     "Typing :: Typed",
 ]
 
+[project.scripts]
+veilspan = "veilspan.__main__:main"
+
 [project.optional-dependencies]
+# Compatibility for callers that selected the preview extra.
+fast = []
 high-recall = ["presidio-analyzer>=2.2.365,<3", "spacy>=3.8,<3.9"]
 
 [project.urls]
 Homepage = "https://sanketpatel32.github.io/veilspan/"
 Documentation = "https://sanketpatel32.github.io/veilspan/guide/"
-Examples = "https://github.com/sanketpatel32/veilspan/tree/v0.2.0/examples"
-Changelog = "https://github.com/sanketpatel32/veilspan/blob/v0.2.0/CHANGELOG.md"
+Examples = "https://github.com/sanketpatel32/veilspan/tree/main/examples"
+Changelog = "https://github.com/sanketpatel32/veilspan/blob/main/CHANGELOG.md"
 Benchmarks = "https://sanketpatel32.github.io/veilspan/benchmarks/"
 Repository = "https://github.com/sanketpatel32/veilspan"
 Issues = "https://github.com/sanketpatel32/veilspan/issues"
+Security = "https://github.com/sanketpatel32/veilspan/blob/main/SECURITY.md"
 
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.12"]
 
+[tool.hatch.version]
+path = "src/veilspan/_version.py"
+
 [tool.hatch.build.targets.sdist]
-include = ["/src/veilspan", "/tests", "/examples", "/README.md", "/CHANGELOG.md", "/index.md", "/LICENSE", "/NOTICE", "/pyproject.toml"]
+include = [
+    "/src/veilspan", "/tests", "/examples", "/tools/build_portable.py",
+    "/README.md", "/CHANGELOG.md", "/index.md", "/SECURITY.md", "/llm.txt", "/llms.txt",
+    "/LICENSE", "/NOTICE", "/pyproject.toml",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

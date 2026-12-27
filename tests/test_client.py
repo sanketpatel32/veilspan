@@ -131,6 +131,40 @@ def test_shared_deadline_stops_stalled_pipe(offline_client, operation, monkeypat
     client._process.wait.assert_called_once_with()
 
 
+def test_busy_client_times_out_without_killing_active_request(offline_client):
+    offline_client.timeout = 0.01
+    with offline_client._lock, pytest.raises(TimeoutError, match="waiting"):
+        offline_client._request("test", {})
+    offline_client._process.kill.assert_not_called()
+    assert offline_client._id == 0
+
+
+@pytest.mark.parametrize("timeout", [float("nan"), float("inf"), 0, -1])
+def test_invalid_deadlines_are_rejected(timeout):
+    with pytest.raises(ValueError, match="timeout"):
+        Redact(backend="python", timeout=timeout)
+
+
+@pytest.mark.parametrize("line", [b"private", b"[]", b'{"id":0,"result":"private"}'])
+def test_malformed_responses_do_not_expose_data(offline_client, line):
+    offline_client._process.stdout = [line]
+    with pytest.raises(RuntimeError, match="CLI failed") as error:
+        offline_client._receive()
+    assert "private" not in str(error.value)
+
+
+def test_invalid_model_detection_fails_without_echoing_labels_or_values(offline_client):
+    offline_client._backend = "desertant"
+    item = email("user@example.org")
+    item["label"] = "private"
+    data = {"items": [item], "redacted": "[EMAIL_1]"}
+    offline_client._request = Mock(return_value={"structuredContent": data})
+    with pytest.raises(RuntimeError, match="Invalid redaction CLI response") as error:
+        offline_client.redaction(item["original"], RedactionOptions())
+    assert "private" not in str(error.value)
+    assert "user@example.org" not in str(error.value)
+
+
 @pytest.mark.skipif(
     not os.environ.get("VEILSPAN_LIVE"), reason="requires official CLI and model"
 )

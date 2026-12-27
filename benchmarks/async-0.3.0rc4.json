@@ -1,0 +1,178 @@
+{
+  "version": "0.3.0rc4",
+  "python": "3.14.3",
+  "platform": "Windows",
+  "records": 5000,
+  "rounds": 5,
+  "timer_ms": 2,
+  "results": {
+    "inline": {
+      "batch_size": 100,
+      "peak_wset_mib": 31.55,
+      "medians": {
+        "records_s": 32299.2,
+        "cpu_ms": 156.25,
+        "longest_gap_ms": 154.802,
+        "timer_callbacks": 0
+      },
+      "trials": [
+        {
+          "records_s": 30304.8,
+          "cpu_ms": 156.25,
+          "longest_gap_ms": 164.99,
+          "timer_callbacks": 0
+        },
+        {
+          "records_s": 31508.4,
+          "cpu_ms": 171.875,
+          "longest_gap_ms": 158.688,
+          "timer_callbacks": 0
+        },
+        {
+          "records_s": 33422.5,
+          "cpu_ms": 125.0,
+          "longest_gap_ms": 149.6,
+          "timer_callbacks": 0
+        },
+        {
+          "records_s": 32734.5,
+          "cpu_ms": 156.25,
+          "longest_gap_ms": 152.744,
+          "timer_callbacks": 0
+        },
+        {
+          "records_s": 32299.2,
+          "cpu_ms": 156.25,
+          "longest_gap_ms": 154.802,
+          "timer_callbacks": 0
+        }
+      ]
+    },
+    "async_1": {
+      "batch_size": 1,
+      "peak_wset_mib": 31.51,
+      "medians": {
+        "records_s": 7427.1,
+        "cpu_ms": 765.625,
+        "longest_gap_ms": 2.308,
+        "timer_callbacks": 327
+      },
+      "trials": [
+        {
+          "records_s": 6570.4,
+          "cpu_ms": 765.625,
+          "longest_gap_ms": 2.337,
+          "timer_callbacks": 369
+        },
+        {
+          "records_s": 6676.5,
+          "cpu_ms": 765.625,
+          "longest_gap_ms": 2.599,
+          "timer_callbacks": 363
+        },
+        {
+          "records_s": 7593.4,
+          "cpu_ms": 703.125,
+          "longest_gap_ms": 2.253,
+          "timer_callbacks": 321
+        },
+        {
+          "records_s": 8227.1,
+          "cpu_ms": 671.875,
+          "longest_gap_ms": 2.204,
+          "timer_callbacks": 297
+        },
+        {
+          "records_s": 7427.1,
+          "cpu_ms": 765.625,
+          "longest_gap_ms": 2.308,
+          "timer_callbacks": 327
+        }
+      ]
+    },
+    "async_32": {
+      "batch_size": 32,
+      "peak_wset_mib": 31.65,
+      "medians": {
+        "records_s": 27345.3,
+        "cpu_ms": 187.5,
+        "longest_gap_ms": 3.009,
+        "timer_callbacks": 78
+      },
+      "trials": [
+        {
+          "records_s": 28013.6,
+          "cpu_ms": 203.125,
+          "longest_gap_ms": 2.884,
+          "timer_callbacks": 78
+        },
+        {
+          "records_s": 27551.9,
+          "cpu_ms": 171.875,
+          "longest_gap_ms": 3.32,
+          "timer_callbacks": 78
+        },
+        {
+          "records_s": 26580.4,
+          "cpu_ms": 187.5,
+          "longest_gap_ms": 3.102,
+          "timer_callbacks": 78
+        },
+        {
+          "records_s": 26548.9,
+          "cpu_ms": 187.5,
+          "longest_gap_ms": 2.886,
+          "timer_callbacks": 78
+        },
+        {
+          "records_s": 27345.3,
+          "cpu_ms": 187.5,
+          "longest_gap_ms": 3.009,
+          "timer_callbacks": 78
+        }
+      ]
+    },
+    "async_100": {
+      "batch_size": 100,
+      "peak_wset_mib": 31.75,
+      "medians": {
+        "records_s": 31114.9,
+        "cpu_ms": 156.25,
+        "longest_gap_ms": 4.817,
+        "timer_callbacks": 50
+      },
+      "trials": [
+        {
+          "records_s": 31114.9,
+          "cpu_ms": 156.25,
+          "longest_gap_ms": 4.726,
+          "timer_callbacks": 50
+        },
+        {
+          "records_s": 31305.0,
+          "cpu_ms": 156.25,
+          "longest_gap_ms": 4.76,
+          "timer_callbacks": 50
+        },
+        {
+          "records_s": 31893.0,
+          "cpu_ms": 156.25,
+          "longest_gap_ms": 5.041,
+          "timer_callbacks": 50
+        },
+        {
+          "records_s": 30704.4,
+          "cpu_ms": 171.875,
+          "longest_gap_ms": 4.817,
+          "timer_callbacks": 50
+        },
+        {
+          "records_s": 27914.7,
+          "cpu_ms": 171.875,
+          "longest_gap_ms": 6.268,
+          "timer_callbacks": 50
+        }
+      ]
+    }
+  }
+}

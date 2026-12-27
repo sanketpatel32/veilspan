@@ -7,6 +7,7 @@ import sys
 from collections import Counter
 from collections.abc import Iterator
 from dataclasses import dataclass, field
+from functools import cached_property
 from typing import Any, Literal
 
 _TOKEN = re.compile(r"\[[A-Z_]+_[0-9]+\]")
@@ -80,6 +81,7 @@ class Label(StrEnum):
     TIME = "TIME"
     AGE = "AGE"
     OTHER = "OTHER"
+    CUSTOM = "CUSTOM"
 
     # Hardware & Telephony (Deterministic)
     IMEI = "IMEI"
@@ -156,6 +158,7 @@ class Label(StrEnum):
     def is_deterministic_only(self) -> bool:
         """Whether the label is identified exclusively through deterministic rules."""
         return self in CREDENTIAL_LABELS or self in (
+            Label.CUSTOM,
             Label.IMEI,
             Label.EMPLOYEE_ID,
             Label.CUSTOMER_ID,
@@ -249,6 +252,7 @@ class RedactionOptions:
 
     Set include_age_statistics=True to include labeled averages, means and
     medians in AGE matches. An explicit label filter must still allow AGE.
+    custom_terms masks exact, case-sensitive substrings under the CUSTOM label.
     """
 
     minimum_confidence: float = DEFAULT_MIN_SCORE
@@ -257,6 +261,8 @@ class RedactionOptions:
     profile: Literal["general", "healthcare", "finance"] = "general"
     high_recall: bool = False
     include_age_statistics: bool = False
+    custom_terms: tuple[str, ...] = field(default=(), repr=False)
+    max_chars: int | None = None
 
     def __post_init__(self) -> None:
         if not 0 <= self.minimum_confidence <= 1:
@@ -267,6 +273,22 @@ class RedactionOptions:
             raise TypeError("high_recall must be a boolean")
         if not isinstance(self.include_age_statistics, bool):
             raise TypeError("include_age_statistics must be a boolean")
+        if self.max_chars is not None:
+            if isinstance(self.max_chars, bool) or not isinstance(self.max_chars, int):
+                raise TypeError("max_chars must be an integer")
+            if self.max_chars < 1:
+                raise ValueError("max_chars must be positive")
+        if isinstance(self.custom_terms, (str, bytes)):
+            raise TypeError("custom_terms must be a collection of strings")
+        terms = tuple(self.custom_terms)
+        for term in terms:
+            if not isinstance(term, str):
+                raise TypeError("each custom term must be a string")
+            if not term.strip():
+                raise ValueError("custom terms cannot be empty or whitespace")
+        if terms:
+            terms = tuple(dict.fromkeys(terms))
+        object.__setattr__(self, "custom_terms", terms)
         if self.labels is None:
             labels = ALL_LABELS if self.high_recall else DEFAULT_LABELS
         else:
@@ -274,6 +296,32 @@ class RedactionOptions:
         if Label.ORG in labels and not self.high_recall:
             raise ValueError("Detecting organizations requires high_recall=True")
         object.__setattr__(self, "labels", labels)
+
+    def _check_text(self, text: str) -> None:
+        if not isinstance(text, str):
+            raise TypeError("text must be a string")
+        if self.max_chars is not None and len(text) > self.max_chars:
+            raise ValueError("Input exceeds max_chars")
+
+    @cached_property
+    def _term_index(self) -> Any:
+        # Small lists are faster with str.find. A shared process cache would
+        # keep private terms alive after their options have been discarded.
+        if len(self.custom_terms) < 32:
+            return None
+        try:
+            from ahocorasick_rs import AhoCorasick
+
+            return AhoCorasick(self.custom_terms, store_patterns=False)
+        except (ImportError, UnicodeEncodeError):
+            # Python strings can contain isolated surrogates outside UTF-8.
+            return None
+
+    def __getstate__(self) -> dict[str, Any]:
+        """Keep serialized options portable between installations."""
+        state = vars(self).copy()
+        state.pop("_term_index", None)
+        return state
 
 
 @dataclass(frozen=True, slots=True)
