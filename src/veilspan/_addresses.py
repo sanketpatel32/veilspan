@@ -5,6 +5,8 @@ from __future__ import annotations
 import re
 from collections.abc import Iterator
 
+from ._patterns import field_matches
+
 # Require a building number, a name, and a street suffix. Avoid unbounded
 # wildcards: street names can be embedded in very long single-line logs.
 _WORD = r"(?:[^\W\d_][^\W_]{0,24}(?:[-’'][^\W_]{1,20})?|\d{1,4}(?:st|nd|rd|th)|St\.|[NSEW]\.)"
@@ -65,8 +67,8 @@ _BUILDING = re.compile(
 )
 
 
-def _address_fields(text: str) -> Iterator[tuple[int, int]]:
-    for key in _FIELD.finditer(text):
+def _address_fields(text: str, lower: str) -> Iterator[tuple[int, int]]:
+    for key in field_matches(_FIELD, text, lower):
         if _NON_POSTAL.search(text[max(0, key.start() - 24) : key.start()]):
             continue
         start = key.end()
@@ -97,4 +99,4 @@ def address_spans(
     if lower is None:
         lower = text.lower()
     if "address" in lower or "live" in lower or "resid" in lower:
-        yield from _address_fields(text)
+        yield from _address_fields(text, lower)

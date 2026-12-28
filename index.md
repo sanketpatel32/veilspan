@@ -6,7 +6,7 @@ Veilspan masks detected personal data in strings. A result holds both the redact
 
 ## Install
 
-This reference covers **0.3.0rc4** from a checkout. For the published 0.2.0 package, use the [versioned reference](https://github.com/sanketpatel32/veilspan/blob/v0.2.0/index.md). Use Python 3.10 or later.
+This reference covers **0.3.0rc5** from a checkout. For the published 0.2.0 package, use the [versioned reference](https://github.com/sanketpatel32/veilspan/blob/v0.2.0/index.md). Use Python 3.10 or later.
 
 ```sh
 python -m pip install .
@@ -14,9 +14,9 @@ veilspan --version
 veilspan setup --backend python
 ```
 
-Most 64-bit CPython installations on Windows, macOS and Linux install native helpers automatically. C++ RE2 skips unnecessary scans on ASCII inputs with the default labels. Rust indexes 32 or more distinct custom terms. Reuse the options object across messages. The index stays in memory with the terms. Existing `[fast]` installations are supported.
+Most 64-bit CPython installations on Windows, macOS and Linux install native helpers automatically. C++ RE2 skips unnecessary scans on ASCII and most Unicode inputs with the default labels. Non-ASCII decimal digits, isolated surrogates and certain case variants use the full Python rules. Field matching uses byte positions only for ASCII, where they equal character offsets. Rust indexes 32 or more distinct custom terms. Reuse the options object across messages. The index stays in memory with the terms. Existing `[fast]` installations are supported.
 
-If the helpers are unavailable, the rules work in pure Python. To build the portable command from a checkout, run `python tools/build_portable.py`. Use `python -S dist/veilspan-0.3.0rc4.pyz redact` to run it without site packages.
+If the helpers are unavailable, the rules work in pure Python. To build the portable command from a checkout, run `python tools/build_portable.py`. Use `python -S dist/veilspan-0.3.0rc5.pyz redact` to run it without site packages.
 
 ## Command line
 
@@ -222,7 +222,7 @@ Balanced uses the official Desert Ant model plus rules. High Recall also runs En
 
 ## Evaluation
 
-For RC4 see the [candidate benchmarks](https://github.com/sanketpatel32/veilspan/tree/main/benchmarks). The [full comparison](https://sanketpatel32.github.io/veilspan/benchmarks/) and [short-message test](https://sanketpatel32.github.io/veilspan/benchmarks/?sample=short) use the 0.2.0 PyPI wheel. All six configurations return masked text inside the timer. Accuracy uses detector positions. The [age review](https://sanketpatel32.github.io/veilspan/benchmarks/#ages) covers separate records. Development and evaluation data overlap, so check your own workload.
+For RC5 see the [candidate benchmarks](https://github.com/sanketpatel32/veilspan/tree/main/benchmarks). The [full comparison](https://sanketpatel32.github.io/veilspan/benchmarks/) and [short-message test](https://sanketpatel32.github.io/veilspan/benchmarks/?sample=short) use the 0.2.0 PyPI wheel. All six configurations return masked text inside the timer. Accuracy uses detector positions. The [age review](https://sanketpatel32.github.io/veilspan/benchmarks/#ages) covers separate records. Development and evaluation data overlap, so check your own workload.
 
 ## License and deployment
 

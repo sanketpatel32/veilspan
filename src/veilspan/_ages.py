@@ -115,6 +115,7 @@ _AFTER = re.compile(
 )
 _YEAR_ABBR = re.compile(r"yo\b")
 _AGE_WORD = re.compile("age")
+_DESCRIPTOR_CUE = re.compile(r"an?[ \t]+\d| of \d")
 _OLD_HINTS = ("old", "young", "birthday", "y/o", "y.o", "of age")
 _PERSON_HINTS = (
     "i am",
@@ -268,6 +269,7 @@ def age_spans(
     healthcare: bool,
     lower: str | None = None,
     include_age_statistics: bool = False,
+    check_person: bool = True,
 ) -> Iterator[tuple[int, int]]:
     """Match age values, leaving units, labels and surrounding prose intact."""
     if lower is None:
@@ -293,7 +295,7 @@ def age_spans(
         (_FIELD, has_field or "how old are you" in lower),
         (
             _OLD,
-            has_field
+            (has_field and ("group" in lower or "bracket" in lower or "range" in lower))
             or any(cue in lower for cue in _OLD_HINTS)
             or _YEAR_ABBR.search(lower),
         ),
@@ -343,7 +345,7 @@ def age_spans(
                 ):
                     yield item.span(1)
                     end = item.end()
-    if any(cue in lower for cue in _PERSON_HINTS):
+    if check_person and any(cue in lower for cue in _PERSON_HINTS):
         for m in compile_rule(_PERSON).finditer(text):
             if m["decade"]:
                 yield m.span("decade")
@@ -354,7 +356,7 @@ def age_spans(
         has_field
         or clinical
         or (" of " in lower and ("year" in lower or "month" in lower))
-    ):
+    ) and _DESCRIPTOR_CUE.search(lower):
         for m in _DESCRIPTOR.finditer(text):
             if (
                 m.lastindex

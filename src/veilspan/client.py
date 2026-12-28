@@ -221,6 +221,11 @@ class Redact:
             if self._closed:
                 raise RuntimeError("Redaction client is closed")
             return RedactionResult(text, text)
+        if self._backend == "python" and not opts.high_recall:
+            with self._lock:
+                if self._closed:
+                    raise RuntimeError("Redaction client is closed")
+                return _rules._redact_checked(text, opts)
         extra: list[Span] = []
 
         def detect_local() -> None:
@@ -242,8 +247,6 @@ class Redact:
             with self._lock:
                 if self._closed:
                     raise RuntimeError("Redaction client is closed")
-                if not opts.high_recall:
-                    return _rules.redact_structured(text, opts)
                 detect_local()
             return mask(text, extra, opts)
 

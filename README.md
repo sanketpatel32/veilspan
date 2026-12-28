@@ -40,7 +40,7 @@ The first line is what you review before sharing. The second contains private da
 
 ## Try the 0.3 release candidate
 
-The command-line filter, streaming and asyncio examples below use **0.3.0rc4**. Run these commands from the repository root. For the published 0.2.0 API, use the [stable guide](https://sanketpatel32.github.io/veilspan/guide/).
+The command-line filter, streaming and asyncio examples below use **0.3.0rc5**. Run these commands from the repository root. For the published 0.2.0 API, use the [stable guide](https://sanketpatel32.github.io/veilspan/guide/).
 
 ```sh
 uv run veilspan --version
@@ -143,7 +143,7 @@ Pass an iterable of complete messages. The client preserves order and reuses dup
 
 Use `profile="healthcare"` or `profile="finance"` in `RedactionOptions` for additional field types. The [reference](https://github.com/sanketpatel32/veilspan/blob/main/index.md) covers labels, downloads, model setup and limits.
 
-Supported CPython installations use C++ RE2 to skip irrelevant rules and Rust for larger custom dictionaries. Both accelerators are separate dependencies. For a single-file Python filter, run `python tools/build_portable.py` and use `python -S dist/veilspan-0.3.0rc4.pyz redact`. The portable rules need only Python.
+Supported CPython installations use C++ RE2 to skip irrelevant rules and Rust for larger custom dictionaries. Both accelerators are separate dependencies. For a single-file Python filter, run `python tools/build_portable.py` and use `python -S dist/veilspan-0.3.0rc5.pyz redact`. The portable rules need only Python.
 
 ## How much does async cost?
 
@@ -156,7 +156,7 @@ On a stream of 5,000 short synthetic records, a batch size of 100 kept 96% of sy
 | Async, batches of 32 | 27,345 | 3.0 ms |
 | Async, batches of 100 | 31,115 | 4.8 ms |
 
-Medians of five runs on Windows and Python 3.14 with local rules. The timer requested a callback every 2 ms. The gap measures responsiveness during the full stream. [CPU, memory and reproducible benchmarks](https://github.com/sanketpatel32/veilspan/tree/main/benchmarks#asyncio).
+Medians of five RC4 runs on Windows and Python 3.14 with local rules. The timer requested a callback every 2 ms. The gap measures responsiveness during the full stream. [CPU, memory and reproducible benchmarks](https://github.com/sanketpatel32/veilspan/tree/main/benchmarks#asyncio).
 
 ## How fast is redaction?
 

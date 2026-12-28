@@ -6,6 +6,7 @@ import re
 from collections.abc import Iterator
 from datetime import date
 
+from ._patterns import field_matches
 from ._spans import Span
 from .models import Label
 
@@ -143,7 +144,8 @@ def date_spans(text: str, lower: str) -> Iterator[Span]:
         yield from _numeric_dates(text)
     if not any(month in lower for month in _MONTHS):
         return
-    for m in _LONG_DATE.finditer(text):
-        month = _MONTHS.index((m[1] or m[4])[:3].lower()) + 1
+    for m in field_matches(_LONG_DATE, text):
+        pos = m.start(1) if m[1] else m.start(4)
+        month = _MONTHS.index(text[pos : pos + 3].lower()) + 1
         if _valid_date(int(m[5]), month, int(m[2] or m[3])):
-            yield Span(*m.span(), Label.DATE)
+            yield Span(m.start(), m.end(), Label.DATE)

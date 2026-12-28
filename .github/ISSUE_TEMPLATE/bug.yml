@@ -22,7 +22,7 @@ body:
     id: environment
     attributes:
       label: Veilspan, Python and operating system versions
-      placeholder: Veilspan 0.3.0rc4, Python 3.12, Windows x64
+      placeholder: Veilspan 0.3.0rc5, Python 3.12, Windows x64
     validations:
       required: true
   - type: input

@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from collections.abc import Iterator
 
+from ._patterns import field_matches
 from ._spans import Span
 from .models import _TOKEN, Label
 
@@ -23,14 +24,15 @@ _PREFIX_CUES = (
     "AKIA",
 )
 _FIELD = re.compile(
-    r"(?<![^\W_])(?:(?P<password>password|passwd|pwd|passphrase)|"
+    r"(?:\b|_)(?:(?P<password>password|passwd|pwd|passphrase)|"
     r"(?P<key>api[ _-]?key|secret[ _-]?key|client[ _-]?secret|access[ _-]?key)|"
     r"(?P<token>(?:(?:bearer|auth|access|refresh|session|api|id)[ _-]?)?token))"
-    r"""(?!\w)["'*]{0,3}[ \t]{0,12}(?:(?:value|provided|used)[ \t]{0,6})?"""
+    r"""\b["'*]{0,3}[ \t]{0,12}(?:(?:value|provided|used)[ \t]{0,6})?"""
     r"""(?:[:=|][ \t*]{0,8}|(?:is|-)[ \t]+)""",
     re.IGNORECASE,
 )
 _LABELS = {"password": Label.PASSWORD, "key": Label.API_KEY, "token": Label.AUTH_TOKEN}
+_ENV_REFERENCE = re.compile(r"\$\{?[A-Z_][A-Z_0-9]*\}?")
 _BARE = re.compile(r"""[^\s"'\x60,;|<>{}]+""")
 _QUERY_VALUE = re.compile(r"""[^\s"'\x60,;|<>{}&#]+""")
 _QUOTED = {
@@ -69,17 +71,20 @@ _DATABASE = re.compile(
 )
 
 
-def _fields(text: str, labels: frozenset[Label]) -> Iterator[Span]:
-    for match in _FIELD.finditer(text):
-        assert match.lastgroup
-        label = _LABELS[match.lastgroup]
+def _fields(text: str, labels: frozenset[Label], lower: str) -> Iterator[Span]:
+    for match in field_matches(_FIELD, text, lower):
+        group = match.lastgroup
+        assert group
+        label = _LABELS[group]
         start = match.end()
         if label not in labels or start == len(text):
             continue
         quote = _QUOTED.get(text[start])
         if quote:
             start += 1
-        query = match.start() > 0 and text[match.start() - 1] in "?&"
+        # A leading underscore belongs to a longer configuration key.
+        key = match.start()
+        query = key > 0 and text[key - 1] in "?&" and text[key] != "_"
         value = (quote or (_QUERY_VALUE if query else _BARE)).match(text, start)
         if not value:
             continue
@@ -88,8 +93,8 @@ def _fields(text: str, labels: frozenset[Label]) -> Iterator[Span]:
             not raw
             or raw.startswith(("os.getenv(", "os.environ[", "process.env."))
             or text.startswith("${", start)
-            or re.fullmatch(r"\$\{?[A-Z_][A-Z_0-9]*\}?", raw)
-            or _TOKEN.fullmatch(raw)
+            or (raw[0] == "$" and _ENV_REFERENCE.fullmatch(raw))
+            or (raw[0] == "[" and _TOKEN.fullmatch(raw))
             or _PLACEHOLDER.fullmatch(raw)
             or (label == Label.AUTH_TOKEN and len(raw) < 6)
         ):
@@ -97,9 +102,20 @@ def _fields(text: str, labels: frozenset[Label]) -> Iterator[Span]:
         yield Span(start, start + len(raw), label)
 
 
-def credential_spans(text: str, lower: str, labels: frozenset[Label]) -> Iterator[Span]:
-    if any(cue in lower for cue in _FIELD_CUES):
-        yield from _fields(text, labels)
+def credential_spans(
+    text: str,
+    lower: str,
+    labels: frozenset[Label],
+    *,
+    hints: set[str] | frozenset[str] | None = None,
+) -> Iterator[Span]:
+    fields = (
+        "credential_field" in hints
+        if hints is not None
+        else any(cue in lower for cue in _FIELD_CUES)
+    )
+    if fields:
+        yield from _fields(text, labels, lower)
     if Label.AUTH_TOKEN in labels and ("bearer" in lower or "basic" in lower):
         for m in _AUTH.finditer(text):
             value = m[2].rstrip(".")
@@ -121,7 +137,12 @@ def credential_spans(text: str, lower: str, labels: frozenset[Label]) -> Iterato
                 yield Span(
                     header.start(2) + start, header.start(2) + end, Label.AUTH_TOKEN
                 )
-    if any(cue in text for cue in _PREFIX_CUES):
+    prefixed = (
+        "credential_prefix" in hints
+        if hints is not None
+        else any(cue in text for cue in _PREFIX_CUES)
+    )
+    if prefixed:
         for m in _PREFIXED.finditer(text):
             label = Label.API_KEY if m["key"] else Label.AUTH_TOKEN
             if label in labels:

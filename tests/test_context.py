@@ -2,7 +2,7 @@
 
 import pytest
 
-from veilspan import Label, RedactionOptions, _names, _rules, redact_structured
+from veilspan import Label, RedactionOptions, _patterns, _rules, redact_structured
 
 
 @pytest.mark.parametrize(
@@ -48,7 +48,7 @@ def test_contextual_match(before, value, after, label, monkeypatch):
     assert result.restore(result.redacted_text) == text
     assert [i.original for i in result] == [value]
     monkeypatch.setattr(_rules, "_prefilter", None)
-    monkeypatch.setattr(_names, "_ASCII_INTRO", None)
+    monkeypatch.setattr(_patterns, "_compile", None)
     assert redact_structured(text) == result
     assert not redact_structured(text, RedactionOptions(labels={Label.AGE}))
 

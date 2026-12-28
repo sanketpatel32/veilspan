@@ -191,3 +191,27 @@ def test_optimized_scans_keep_unicode_boundaries(value, label):
     assert [i.original for i in adjacent] == (
         ["192.0.2.10"] if "ffff:" in value else []
     )
+
+
+@pytest.mark.parametrize("size", range(13, 20))
+def test_card_checksum_across_lengths_and_separators(size):
+    only = RedactionOptions(labels={Label.CREDIT_CARD})
+    body = "123456789012345678"[: size - 1]
+    total = 0
+    for i, digit in enumerate(reversed(body)):
+        value = int(digit) * (2 if i % 2 == 0 else 1)
+        total += value // 10 + value % 10
+    for check in range(10):
+        digits = body + str(check)
+        for sep in ("", "-", " "):
+            number = sep.join(digits[i : i + 4] for i in range(0, size, 4))
+            assert bool(redact_structured(number, only)) == ((total + check) % 10 == 0)
+    assert not redact_structured("0" * size, only)
+
+
+def test_iban_stops_before_an_unrelated_uppercase_word():
+    value = "GB29 NWBK 6016 1331 9268 19"
+    text = f"Account {value} UPDATE"
+    result = redact_structured(text)
+    assert result.redacted_text == "Account [BANK_ACCOUNT_1] UPDATE"
+    assert result.restore(result.redacted_text) == text

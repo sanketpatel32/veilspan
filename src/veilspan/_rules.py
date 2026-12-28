@@ -12,20 +12,26 @@ from ._credentials import credential_spans
 from ._dates import _VERSION_PREFIX, date_spans
 from ._names import _INTRO, introduced_names, name_spans
 from ._patterns import compile_rule
-from ._spans import Span, mask, render
+from ._spans import Span, render
 from .models import (
     ALL_LABELS,
     CREDENTIAL_LABELS,
     DEFAULT_LABELS,
     Label,
+    RedactionItem,
     RedactionOptions,
     RedactionResult,
 )
 
 _DEFAULT_OPTIONS = RedactionOptions()
 _NO_RULE_CUES = frozenset({"digit"})
+_NO_HITS: frozenset[str] = frozenset()
+_CREDENTIAL_HINTS = frozenset({"credential", "credential_field", "credential_prefix"})
 _TERM_WINDOW = 65536
 _SURROGATE = re.compile(r"[\ud800-\udfff]")
+# Python accepts non-ASCII decimal digits and four extra letters for
+# case-insensitive [a-z]. RE2's ASCII classes cannot screen these safely.
+_UNSAFE_HINTS = re.compile(r"[^\D0-9]|[İıſK\ud800-\udfff]")
 _PREFIXES = {
     "MRN": Label.MEDICAL_RECORD_NUMBER,
     "MED": Label.MEDICAL_RECORD_NUMBER,
@@ -137,10 +143,35 @@ _ID_FIELDS = (
         ),
     ),
 )
-_FIELD_CUES = {
+_GENERAL_CUES = {
     Label.MEDICAL_RECORD_NUMBER: ("mrn", "medical"),
     Label.EMPLOYEE_ID: ("employee", "staff", "personnel"),
     Label.CUSTOMER_ID: ("customer", "client"),
+}
+_PROFILE_CUES = {
+    Label.PATIENT_ID: ("patient", "admission", "encounter", "accession"),
+    Label.HEALTH_PLAN_ID: (
+        "member",
+        "beneficiary",
+        "policy",
+        "claim",
+        "insurance",
+        "plan",
+    ),
+    Label.PROVIDER_ID: ("npi", "provider"),
+    Label.BANK_ACCOUNT: ("account", "acct"),
+    Label.ROUTING_NUMBER: ("routing",),
+    Label.PAYMENT_CODE: ("cvv", "cvc", "pin", "security"),
+    Label.SWIFT_CODE: ("swift", "bic"),
+    Label.TRANSACTION_ID: (
+        "transaction",
+        "payment",
+        "wire",
+        "invoice",
+        "loan",
+        "transfer",
+    ),
+    Label.TAX_ID: ("tax", "tin", "ein"),
 }
 _PROFILES = {
     "general": (),
@@ -259,7 +290,7 @@ _TIME = re.compile(
 _CLOCK = re.compile(r":\d\d")
 
 
-def _build_filter() -> Callable[[str], set[str] | None] | None:
+def _build_filter() -> Callable[[str], set[str] | frozenset[str] | None] | None:
     """Check necessary conditions in one C++ pass. Python still verifies every hit."""
     try:
         from re2 import Set
@@ -270,7 +301,15 @@ def _build_filter() -> Callable[[str], set[str] | None] | None:
     from ._addresses import _FIELD as address_field
     from ._addresses import _PIN
     from ._addresses import _SUFFIX as streets
-    from ._ages import _CLINICAL_HINT, _DECADE, _DECADE_LEAD, _OLD_HINTS, _PERSON_LEAD
+    from ._ages import (
+        _CLINICAL_HINT,
+        _DECADE,
+        _DECADE_LEAD,
+        _ONE,
+        _PERSON_LEAD,
+        _TEEN,
+        _TENS,
+    )
     from ._dates import _BIRTH_KEY, _MONTH, _NUMERIC_HINT
     from ._names import _KEY
 
@@ -286,14 +325,15 @@ def _build_filter() -> Callable[[str], set[str] | None] | None:
         "digit": _DIGIT.pattern,
         "ipv4": _DOTTED.pattern,
         "ipv6": r"::|" + _COLONS.pattern,
-        "time": _CLOCK.pattern,
+        "time": r"\d:[0-5]\d",
         "ssn": _SSN_TAIL.pattern,
-        "credential": r"bearer|basic|cookie|://|"
-        + literals(_credentials._FIELD_CUES + _credentials._PREFIX_CUES),
+        "credential": r"bearer|basic|cookie|://|private key-----",
+        "credential_field": _credentials._FIELD.pattern,
+        "credential_prefix": literals(_credentials._PREFIX_CUES),
         "age": r"(?:^|[^a-z0-9]|patient|child|applicant|member|user)age|"
         + rf"yo\b|year|month|{_CLINICAL_HINT.pattern}|"
-        + rf"{_PERSON_LEAD}|{_DECADE_LEAD}(?:{_DECADE})|"
-        + literals(_OLD_HINTS),
+        + r"\b(?:olds?|young|birthday)\b|y/o|y\.o",
+        "person_age": rf"{_PERSON_LEAD}(?:\d|zero|{_ONE}|{_TEEN}|{_TENS})|{_DECADE_LEAD}(?:{_DECADE})",
         "street": rf"box|[ \t](?:{streets})\b",
         "address": address_field.pattern + "|" + _PIN.pattern,
         "date": _NUMERIC_HINT.pattern + r"|\b" + _MONTH + r"\b|" + _BIRTH_KEY,
@@ -303,10 +343,11 @@ def _build_filter() -> Callable[[str], set[str] | None] | None:
         "card": r"\d(?:[ -]?\d){12}",
         "iban": r"[a-z]{2}\d{2}(?:[ -]?[a-z0-9]){11}",
         "prefix": rf"(?:{literals(_PREFIXES)})-?\d{{5}}",
-        "fields": literals(
-            [cue for cues in _FIELD_CUES.values() for cue in cues]
-            + [cue for cue, _, _ in _ID_FIELDS]
-        ),
+        "fields": r"\b(?:mrn|medical|(?:employee|staff|personnel|customer|client)"
+        + _SUFFIX
+        + r"\b|(?:bank|aba)[ _-]routing|"
+        + literals(cue for cue, _, _ in _ID_FIELDS)
+        + ")",
     }
     matcher = Set.SearchSet()
     # A missing end-of-input hit means the scan was inconclusive. Run all
@@ -316,22 +357,31 @@ def _build_filter() -> Callable[[str], set[str] | None] | None:
     for key, pattern in hints.items():
         pattern = f"(?i:{pattern})"
         if key == "intro":
-            # The first part of an ASCII personal name must start uppercase
-            # and be followed by a space. Skip cues like "order for ticket".
-            pattern += r"[A-Z][A-Za-z.'-]* "
+            # Leave non-ASCII names and titles to the Python verifier.
+            pattern += r"(?:[A-Z][A-Za-z.'-]* |[A-Za-z.'-]*[^\x00-\x7f]|(?i:(?:mr|mrs|ms|dr|prof)\.[ \t]))"
         keys[matcher.Add(pattern)] = key
     matcher.Compile()
 
-    def match(text: str) -> set[str] | None:
+    digit = next(index for index, key in keys.items() if key == "digit")
+
+    def match(text: str) -> set[str] | frozenset[str] | None:
         hits = matcher.Match(text)
         if not hits or complete not in hits:
             return None
+        if len(hits) == 1:
+            return _NO_HITS
+        if len(hits) == 2 and digit in hits:
+            return _NO_RULE_CUES
         return {keys[i] for i in hits if i != complete}
 
     return match
 
 
 _prefilter = _build_filter()
+
+_IBAN_DIGITS = str.maketrans({ord("A") + i: str(i + 10) for i in range(26)})
+_DIGIT_VALUES = bytes.maketrans(b"0123456789", bytes(range(10)))
+_LUHN_DOUBLE = bytes.maketrans(bytes(range(10)), bytes((0, 2, 4, 6, 8, 1, 3, 5, 7, 9)))
 
 
 def _iban_end(value: str) -> int | None:
@@ -343,20 +393,18 @@ def _iban_end(value: str) -> int | None:
         if len(compact) < 15:
             break
         rotated = compact[4:] + compact[:4]
-        digits = "".join(str(int(char, 36)) for char in rotated)
+        digits = rotated.translate(_IBAN_DIGITS)
         if int(digits) % 97 == 1:
             return end
     return None
 
 
 def _valid_card(value: str) -> bool:
-    digits = [int(c) for c in reversed(value) if c.isdigit()]
-    if len(set(digits)) == 1:
+    # _CARD accepts ASCII digits with optional spaces or hyphens.
+    digits = value.encode("ascii").translate(_DIGIT_VALUES, b" -")
+    if digits.count(digits[0]) == len(digits):
         return False
-    for i in range(1, len(digits), 2):
-        d = digits[i] * 2
-        digits[i] = d - 9 if d > 9 else d
-    return sum(digits) % 10 == 0
+    return (sum(digits[::-2]) + sum(digits[-2::-2].translate(_LUHN_DOUBLE))) % 10 == 0
 
 
 def _custom_spans(text: str, options: RedactionOptions) -> Iterator[Span]:
@@ -374,6 +422,24 @@ def _custom_spans(text: str, options: RedactionOptions) -> Iterator[Span]:
                 if start < step:
                     yield Span(base + start, base + end, Label.CUSTOM)
         return
+    # When a prefix fills most of the input, C-level literal searches are
+    # cheaper than slicing and hashing a candidate at almost every character.
+    if (
+        len(options.custom_terms) >= 32
+        and (groups := options._term_groups)
+        and (
+            len(text) < 256
+            or all(text.count(p) * len(p) * 2 <= len(text) for p, _ in groups)
+        )
+    ):
+        for (prefix, width), terms in groups.items():
+            start = text.find(prefix)
+            while start != -1:
+                end = start + width
+                if text[start:end] in terms:
+                    yield Span(start, end, Label.CUSTOM)
+                start = text.find(prefix, start + 1)
+        return
     for term in options.custom_terms:
         start = text.find(term)
         while start != -1:
@@ -382,30 +448,48 @@ def _custom_spans(text: str, options: RedactionOptions) -> Iterator[Span]:
             start = text.find(term, start + 1)
 
 
-def detect(text: str, options: RedactionOptions) -> Iterator[Span]:
-    """Produce independent, possibly overlapping structured matches."""
+def _scan(
+    text: str, options: RedactionOptions
+) -> tuple[set[str] | frozenset[str] | None, bool]:
+    """Return candidate rules and whether only the email rule can match."""
     labels = options.labels
     assert labels is not None
+    # Native hints are booleans, never byte offsets. A word boundary next
+    # to an ASCII keyword can overmatch in RE2. Python checks the original.
+    hints = None
+    if (
+        _prefilter
+        and (labels is DEFAULT_LABELS or labels is ALL_LABELS)
+        and (text.isascii() or not _UNSAFE_HINTS.search(text))
+    ):
+        hints = _prefilter(text)
+    # A plain number cannot trigger a rule on its own. In the general
+    # profile the only remaining check without a cue is an email address.
+    email_only = (len(labels) == 1 and Label.EMAIL in labels) or (
+        hints is not None and options.profile == "general" and hints <= _NO_RULE_CUES
+    )
+    return hints, email_only
+
+
+def detect(text: str, options: RedactionOptions) -> Iterator[Span]:
+    """Produce independent, possibly overlapping structured matches."""
+    return _detect(text, options, *_scan(text, options))
+
+
+def _detect(
+    text: str,
+    options: RedactionOptions,
+    hints: set[str] | frozenset[str] | None,
+    email_only: bool,
+) -> Iterator[Span]:
+    labels = options.labels
     if not labels or not text:
         return
     if options.custom_terms and Label.CUSTOM in labels:
         yield from _custom_spans(text, options)
         if len(labels) == 1:
             return
-    # Python and RE2 have different Unicode word boundaries and digit classes.
-    # Narrow label filters already skip most rules and cost less on their own.
-    hints = None
-    if (
-        _prefilter
-        and text.isascii()
-        and (labels is DEFAULT_LABELS or labels is ALL_LABELS)
-    ):
-        hints = _prefilter(text)
-    # A plain number cannot trigger a rule on its own. In the general
-    # profile the only remaining check without a cue is an email address.
-    if (len(labels) == 1 and Label.EMAIL in labels) or (
-        hints is not None and options.profile == "general" and hints <= _NO_RULE_CUES
-    ):
+    if email_only:
         if "@" in text:
             for m in _EMAIL.finditer(text):
                 yield Span(*m.span(), Label.EMAIL)
@@ -413,14 +497,14 @@ def detect(text: str, options: RedactionOptions) -> Iterator[Span]:
     # Unicode case conversion can change the length, so all character
     # offsets come from the original, never this search index.
     lower = text.lower()
-    if (hints is None or "credential" in hints) and not CREDENTIAL_LABELS.isdisjoint(
-        labels
-    ):
-        yield from credential_spans(text, lower, labels)
+    if (
+        hints is None or not _CREDENTIAL_HINTS.isdisjoint(hints)
+    ) and not CREDENTIAL_LABELS.isdisjoint(labels):
+        yield from credential_spans(text, lower, labels, hints=hints)
     if "name" in lower and (hints is None or "name" in hints):
-        yield from name_spans(text, labels)
+        yield from name_spans(text, labels, lower)
     if (hints is None or "intro" in hints) and Label.PERSON in labels:
-        yield from introduced_names(text)
+        yield from introduced_names(text, lower)
     if Label.EMAIL in labels and "@" in text:
         for m in _EMAIL.finditer(text):
             yield Span(*m.span(), Label.EMAIL)
@@ -450,24 +534,36 @@ def detect(text: str, options: RedactionOptions) -> Iterator[Span]:
             text, lower=lower, check_streets=hints is None or "street" in hints
         ):
             yield Span(start, end, Label.STREET_ADDRESS)
-    if (hints is None or "age" in hints) and Label.AGE in labels:
+    if (
+        hints is None or "age" in hints or "person_age" in hints
+    ) and Label.AGE in labels:
         for start, end in age_spans(
             text,
             healthcare=options.profile == "healthcare",
             lower=lower,
             include_age_statistics=options.include_age_statistics,
+            check_person=hints is None or "person_age" in hints,
         ):
             yield Span(start, end, Label.AGE)
-    if hints is None or "fields" in hints or options.profile != "general":
-        for label, pattern in (*_GENERAL, *_PROFILES[options.profile]):
-            if label in labels:
-                if label in _FIELD_CUES and not any(
-                    cue in lower for cue in _FIELD_CUES[label]
-                ):
-                    continue
+    fields = hints is None or "fields" in hints
+    if fields and has_digit:
+        for label, pattern in _GENERAL:
+            if label in labels and any(cue in lower for cue in _GENERAL_CUES[label]):
                 for m in compile_rule(pattern).finditer(text):
-                    if label == Label.SWIFT_CODE or any(c.isdigit() for c in m[1]):
+                    if any(c.isdigit() for c in m[1]):
                         yield Span(*m.span(1), label)
+    if options.profile != "general":
+        # For unusual Unicode case folds, rely on re.IGNORECASE alone.
+        check_cues = hints is not None or text.isascii()
+        for label, pattern in _PROFILES[options.profile]:
+            if label not in labels or (not has_digit and label != Label.SWIFT_CODE):
+                continue
+            if check_cues and not any(cue in lower for cue in _PROFILE_CUES[label]):
+                continue
+            for m in compile_rule(pattern).finditer(text):
+                if label == Label.SWIFT_CODE or any(c.isdigit() for c in m[1]):
+                    yield Span(*m.span(1), label)
+    if fields:
         for cue, label, pattern in _ID_FIELDS:
             if label in labels and cue in lower:
                 for m in compile_rule(pattern).finditer(text):
@@ -548,9 +644,9 @@ def detect(text: str, options: RedactionOptions) -> Iterator[Span]:
                 yield Span(*m.span(), Label.CREDIT_CARD)
     if (hints is None or "iban" in hints) and Label.BANK_ACCOUNT in labels:
         for m in _IBAN.finditer(text):
-            end = _iban_end(m[0])
-            if end:
-                yield Span(m.start(), m.start() + end, Label.BANK_ACCOUNT)
+            length = _iban_end(m[0])
+            if length:
+                yield Span(m.start(), m.start() + length, Label.BANK_ACCOUNT)
 
 
 def _structured_options(
@@ -566,7 +662,7 @@ def _structured_options(
 def redact_text(text: str, options: RedactionOptions | None = None) -> str:
     """Return only the masked string, without creating a restore map or items."""
     options = _structured_options(text, options)
-    return render(text, detect(text, options), options)
+    return _render_rules(text, options)
 
 
 def redact_structured(
@@ -574,4 +670,56 @@ def redact_structured(
 ) -> RedactionResult:
     """Mask supported patterns without a model. Names and free-form PII can remain."""
     options = _structured_options(text, options)
-    return mask(text, detect(text, options), options)
+    return _redact_checked(text, options)
+
+
+def _redact_checked(text: str, options: RedactionOptions) -> RedactionResult:
+    items: list[RedactionItem] = []
+    return RedactionResult(text, _render_rules(text, options, items), items)
+
+
+def _render_rules(
+    text: str, options: RedactionOptions, items: list[RedactionItem] | None = None
+) -> str:
+    hints, email_only = _scan(text, options)
+    if email_only and not options.custom_terms:
+        if "@" not in text:
+            return text
+        if "[" not in text:
+            return _render_emails(text, options.consistent_placeholders, items)
+    return render(text, _detect(text, options, hints, email_only), options, items)
+
+
+def _render_emails(text: str, reuse: bool, items: list[RedactionItem] | None) -> str:
+    """Disjoint regex matches need no candidate list, sorting or overlap merge."""
+    seen: dict[str, str | RedactionItem] = {}
+    number = 0
+
+    def replace(match: re.Match[str]) -> str:
+        nonlocal number
+        original = match[0] if reuse or items is not None else ""
+        previous = seen.get(original) if reuse else None
+        if previous is None:
+            number += 1
+            token = f"[EMAIL_{number}]"
+        elif isinstance(previous, str):
+            return previous
+        else:
+            original, token = previous.original, previous.placeholder
+        if items is not None:
+            items.append(
+                RedactionItem(
+                    Label.EMAIL,
+                    original,
+                    token,
+                    1.0,
+                    match.start(),
+                    match.end(),
+                    "rule",
+                )
+            )
+        if reuse and previous is None:
+            seen[original] = items[-1] if items is not None else token
+        return token
+
+    return _EMAIL.sub(replace, text)

@@ -116,11 +116,11 @@ def _unpack(archive: Path, root: Path) -> None:
             if not member.isfile():
                 raise ValueError("Unexpected runtime archive entry")
             dest = _destination(root, member.name)
-            src = package.extractfile(member)
-            if src is None:
+            member_file = package.extractfile(member)
+            if member_file is None:
                 raise ValueError("Missing runtime file")
-            with src, dest.open("xb") as out:
-                shutil.copyfileobj(src, out)
+            with member_file, dest.open("xb") as out:
+                shutil.copyfileobj(member_file, out)
 
 
 def _asset(url: str, digest: str, entry: str, hint: str) -> Path:

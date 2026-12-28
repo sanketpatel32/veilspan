@@ -20,7 +20,7 @@ from ._credentials import _PEM
 
 
 def _options(args: argparse.Namespace) -> RedactionOptions:
-    terms = ()
+    terms: tuple[str, ...] = ()
     if args.terms_file is not None:
         if args.label and Label.CUSTOM not in args.label:
             raise ValueError("Include --label CUSTOM when filtering with --terms-file")

@@ -1,5 +1,12 @@
 # Veilspan releases
 
+## 0.3.0rc5 (release candidate)
+
+- Skip irrelevant scans on more Unicode messages. Keep the full Python path for non-ASCII decimal digits, isolated surrogates and letters where case matching differs.
+- Process disjoint emails in one pass when no competing matches or literal placeholders are possible. Keep the usual merge logic for custom terms and overlapping detectors.
+- Share searches across similarly formatted custom terms when the Rust matcher is unavailable. Use direct literal searches for diverse, long or highly repetitive inputs.
+- Reduce work for single matches, repeated field checks, payment validation, restoration and summaries. No additional runtime dependencies are needed.
+
 ## 0.3.0rc4 (release candidate)
 
 - Await `async_redact_text` or `async_redact_structured` for one message. Synchronous callers still avoid importing asyncio.

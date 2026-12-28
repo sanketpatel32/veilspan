@@ -11,6 +11,7 @@ from .models import _TOKEN, Label, RedactionItem, RedactionOptions, RedactionRes
 
 _PRIORITY = {"rule": 0, "cli": 1, "presidio": 2}
 _START = attrgetter("start")
+_FIRST_TOKEN = {label: f"[{label.value}_1]" for label in Label}
 
 
 @dataclass(slots=True)
@@ -77,6 +78,27 @@ def render(
     selected = [s for s in spans if s.label in allowed]
     if not selected:
         return text
+
+    if len(selected) == 1:
+        span = selected[0]
+        start, end, label = span.start, span.end, span.label
+        if not 0 <= start < end <= len(text):
+            raise ValueError("Detector returned an invalid character span")
+        token = _FIRST_TOKEN[label]
+        if token not in text:
+            if items is not None:
+                items.append(
+                    RedactionItem(
+                        label,
+                        text[start:end],
+                        token,
+                        span.confidence,
+                        start,
+                        end,
+                        span.source,
+                    )
+                )
+            return text[:start] + token + text[end:]
 
     reserved = {m[0] for m in _TOKEN.finditer(text)} if "[" in text else ()
     counts: dict[Label, int] = {}

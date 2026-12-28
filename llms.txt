@@ -6,12 +6,12 @@
 
 - Python 3.10+. Check the interpreter with `python -c "from importlib.metadata import version; print(version('veilspan'))"`.
 - Published 0.2.0 supports `redact_structured`, `Redact`, `RedactionOptions`, `Label`, `redaction`, `redact_many`, `summary` and `restore`. Install with `uv add veilspan` or `python -m pip install veilspan`.
-- This checkout targets **0.3.0rc4**. Use `uv run python` in the repository or `python -m pip install .` in a virtual environment. Examples marked RC4 require this checkout or its wheel. Do not assume a bare install from PyPI has the candidate API.
+- This checkout targets **0.3.0rc5**. Use `uv run python` in the repository or `python -m pip install .` in a virtual environment. Examples marked RC5 require this checkout or its wheel. Do not assume a bare install from PyPI has the candidate API.
 - Import from `veilspan`. Avoid private modules. Model-free calls work offline after installation. The optional external runtime has separate setup and licensing requirements.
 
 ## Stable Python API
 
-Use `redact_structured(text, options=None)` for a reversible local result. This example is valid on 0.2.0 and RC4.
+Use `redact_structured(text, options=None)` for a reversible local result. This example is valid on 0.2.0 and RC5.
 
 ```python
 from veilspan import redact_structured
@@ -53,7 +53,7 @@ Age: [AGE_1]
 - Profiles are `general`, `healthcare` and `finance`. An explicit `labels={Label.EMAIL}` masks only email. An empty set disables detections. A birthday uses `Label.DATE`. Group age statistics require `include_age_statistics=True`.
 - `high_recall=True` requires a client, the `high-recall` extra and the English model. It enables `Label.ORG` and can increase false positives. The default model integration is powered by Desert Ant Labs. Keep the single-user CLI out of multi-user servers.
 
-## RC4 text-only and streaming APIs
+## RC5 text-only and streaming APIs
 
 Use `redact_text` when no mapping is needed. Reuse options across messages. Custom terms match literal, case-sensitive substrings. Include `Label.CUSTOM` when filtering. Keep term lists private.
 
@@ -72,7 +72,7 @@ print(redact_text("Project Maple for jo@example.org", options))
 - `client.iter_redact(texts, options=None, *, batch_size=100)` yields ordered results one batch at a time. Use a positive integer. Keep multiline documents intact and consume the iterator inside the client context.
 - For HTTP handlers, select only the needed string, enforce limits before buffering the body and return only reviewed masked text. Keep request bodies out of logs and validation errors.
 
-## RC4 asyncio
+## RC5 asyncio
 
 For a single message use `await async_redact_text(text, options)` or `await async_redact_structured(text, options)`. For repeated work, enter `AsyncRedact` once on the serving event loop. Use `asyncio.run` only at a standalone program’s entry point. Inside FastAPI or an existing event loop, await the coroutine directly.
 
@@ -103,7 +103,7 @@ Next: [EMAIL_1]
 - One client submits one worker operation at a time. `max_pending=None` allows unbounded waiters. A full waiting queue raises `asyncio.QueueFull`. Bound incoming tasks separately. The one-shot functions use the event loop’s worker pool directly.
 - Use `await asyncio.wait_for(client.redaction(text), timeout=2)` for a caller deadline. `timeout=` on the client applies to the Desert Ant protocol. Cancelling a waiter skips submission. A submitted operation can finish after cancellation. Context exit drains active work. Close the input source separately if you own it.
 
-## RC4 command line
+## RC5 command line
 
 - `veilspan redact` masks a UTF-8 document on stdin using local rules. `python -m veilspan` accepts the same commands. `--summary` writes JSON counts to stderr.
 - `veilspan redact --jsonl message --max-chars 65536` emits only the selected string field. Use `--lines` for independent text lines. These modes are mutually exclusive. A line limit counts line endings. Check the exit code because earlier records can be written before an error.

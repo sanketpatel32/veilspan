@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import re
 import sys
-from collections import Counter
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from functools import cached_property
@@ -317,10 +316,24 @@ class RedactionOptions:
             # Python strings can contain isolated surrogates outside UTF-8.
             return None
 
+    @cached_property
+    def _term_groups(self) -> dict[tuple[str, int], set[str]]:
+        """Share substring searches for dictionaries of similarly formatted IDs."""
+        groups: dict[tuple[str, int], set[str]] = {}
+        for term in self.custom_terms:
+            # Bound the cost of hashing each candidate, even on repetitive input.
+            if len(term) > 128:
+                return {}
+            groups.setdefault((term[:4], len(term)), set()).add(term)
+            if len(groups) * 4 > len(self.custom_terms):
+                return {}
+        return groups
+
     def __getstate__(self) -> dict[str, Any]:
         """Keep serialized options portable between installations."""
         state = vars(self).copy()
         state.pop("_term_index", None)
+        state.pop("_term_groups", None)
         return state
 
 
@@ -340,16 +353,37 @@ class RedactionResult:
 
     def restore(self, llm_reply: str) -> str:
         """Restore known placeholders once, without expanding text inside originals."""
+        if not isinstance(llm_reply, str):
+            raise TypeError("llm_reply must be a string")
+        if not self.items or "[" not in llm_reply:
+            return llm_reply
+        if len(self.items) == 1:
+            item = self.items[0]
+            if _TOKEN.fullmatch(item.placeholder):
+                return llm_reply.replace(item.placeholder, item.original)
         mapping = {item.placeholder: item.original for item in self.items}
-        return _TOKEN.sub(lambda m: mapping.get(m[0], m[0]), llm_reply)
+
+        def expand(match: re.Match[str]) -> str:
+            token = match[0]
+            return mapping.get(token, token)
+
+        return _TOKEN.sub(expand, llm_reply)
 
     def summary(self) -> dict[str, Any]:
         """Return aggregate counts without original values or masked text."""
+        characters = 0
+        by_label: dict[str, int] = {}
+        by_source: dict[str, int] = {}
+        for item in self.items:
+            characters += item.end - item.start
+            label = item.label.value
+            by_label[label] = by_label.get(label, 0) + 1
+            by_source[item.source] = by_source.get(item.source, 0) + 1
         return {
             "detections": len(self.items),
-            "characters_masked": sum(i.end - i.start for i in self.items),
-            "by_label": dict(Counter(i.label.value for i in self.items)),
-            "by_source": dict(Counter(i.source for i in self.items)),
+            "characters_masked": characters,
+            "by_label": by_label,
+            "by_source": by_source,
         }
 
     def to_dict(self) -> dict[str, Any]:

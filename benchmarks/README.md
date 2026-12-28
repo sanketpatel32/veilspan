@@ -1,6 +1,46 @@
 # Redaction benchmarks
 
-[Asyncio](#asyncio) · [Accuracy](#rc3-compared-with-rc2) · [HTTP endpoints](#http-endpoints) · [Native engines](#engine-comparison) · [Published comparison](https://sanketpatel32.github.io/veilspan/benchmarks/) · [Age check](age-review.md)
+[RC5 performance](#rc5-performance) · [Asyncio](#asyncio) · [Accuracy](#rc3-compared-with-rc2) · [HTTP endpoints](#http-endpoints) · [Native engines](#engine-comparison) · [Published comparison](https://sanketpatel32.github.io/veilspan/benchmarks/) · [Age check](age-review.md)
+
+## RC5 performance
+
+RC5 processed the 754-document sample **51% faster** than RC4 and used 31% less CPU time on the same input. The largest gains came from restoring and summarizing prepared results. With the native helpers disabled, the 1,000-term lookup improved 3.57×. Peak memory varied by workload, rising by up to 0.61 MiB in native runs.
+
+Times are median wall milliseconds per complete pass. A speedup of 2× means twice the throughput. CPU and peak working-set changes are RC5 minus RC4 for native installs. The last column compares the same wheels with both accelerators disabled.
+
+| Workload | RC4 ms | RC5 ms | Speedup | CPU time | RAM Δ MiB | Portable speedup |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Short messages | 12.411 | 9.457 | 1.31× | -18.5% | +0.61 | 1.21× |
+| 500-line log | 10.093 | 9.337 | 1.08× | -7.9% | +0.14 | 1.22× |
+| 1,000 terms | 0.598 | 0.525 | 1.14× | -18.4% | +0.38 | 3.57× |
+| Dense overlaps | 23.748 | 11.692 | 2.03× | -54.0% | +0.14 | 1.34× |
+| Six panels | 162.580 | 107.484 | 1.51× | -31.4% | +0.43 | 1.23× |
+| Plain messages | 0.774 | 0.700 | 1.10× | -11.8% | +0.05 | 1.19× |
+| Unicode | 14.976 | 7.354 | 2.04× | -48.2% | +0.01 | 1.13× |
+| Credentials | 7.499 | 6.647 | 1.13× | -11.8% | +0.07 | 1.23× |
+| Healthcare | 19.485 | 15.464 | 1.26× | -20.0% | +0.39 | 1.31× |
+| Finance | 10.877 | 7.283 | 1.49× | -32.2% | +0.25 | 1.32× |
+| Email list | 6.463 | 4.326 | 1.49× | -28.5% | -0.27 | 1.53× |
+| Email list, text only | 5.649 | 2.830 | 2.00× | -49.6% | -0.11 | 1.49× |
+| Restore and summarize | 0.954 | 0.279 | 3.41× | -71.9% | +0.04 | 3.46× |
+
+The default install’s weighted resource score went from 78.11 to 99.81 out of 100. The portable score went from 79.78 to 99.81. We scored each metric as 100 times the better median divided by that candidate’s median, weighted by elapsed time (40%), CPU time (30%) and peak process memory (30%). The final score averages the 13 workloads equally. It depends on this comparison and workload mix. Accuracy is checked separately.
+
+### What the test covers
+
+- One Windows 11 x64 machine running CPython 3.12.10. We pinned each worker to logical CPU 4 and timed one worker at a time. Each wheel and workload had its own process, with a warm-up followed by eight trials in alternating order. Each trial ran at least three complete passes and consumed at least 320 ms of process CPU time. Memory covers the entire worker, including Python, inputs, imported modules and warm-up.
+- Short messages uses 120 records from the existing six sources. Six panels takes every 21st record starting at index zero within each source, for 754 documents. The remaining cases use synthetic data. The dense case uses overlapping terms, the email list contains 2,000 addresses, and the final row measures restoration and summaries on 300 prepared results.
+- Both engines verified identical masked strings, result metadata, summaries and restoration across the benchmark workloads. Separate checks compared the candidate with RC4 and the portable fallback on 15,752 documents and 8,000 generated inputs. Matching a previous release preserves its limitations. It does not establish how much sensitive information the rules can find.
+- The wheel is 56,808 bytes, up from 54,274 bytes. The standalone command is 49,921 bytes. Neither requires additional dependencies compared with RC4. Timing excludes installation, model inference, first import and network latency. Small differences can be noise.
+
+### Repeat the comparison
+
+Use two trusted wheel files and a Python 3.12 environment with `numpy`, `pyarrow`, `psutil`, `google-re2` and `ahocorasick-rs`. The script imports code from each wheel. See the [individual trials, dependency versions and package digests](candidate-0.3.0rc5.json). Choose an available CPU or omit `--cpu` on platforms without processor affinity. The first run needs the pinned datasets described below.
+
+```sh
+python benchmarks/variants.py --cpu 4 --wheels dist/rc4-verification/veilspan-0.3.0rc4-py3-none-any.whl dist/veilspan-0.3.0rc5-py3-none-any.whl
+python benchmarks/variants.py --cpu 4 --portable --wheels dist/rc4-verification/veilspan-0.3.0rc4-py3-none-any.whl dist/veilspan-0.3.0rc5-py3-none-any.whl
+```
 
 ## Asyncio
 

@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from collections.abc import Iterator
 
+from ._patterns import field_matches
 from ._spans import Span
 from .models import Label
 
@@ -63,12 +64,6 @@ _INTRO = re.compile(
     r"(?:[ \t]{0,3}[:,=|][ \t]{0,8}|[ \t]{1,8})(?:\r?\n[ \t]{0,8})?",
     re.IGNORECASE,
 )
-try:
-    from re2 import compile as _compile
-except ImportError:
-    _ASCII_INTRO = None
-else:
-    _ASCII_INTRO = _compile(b"(?i)" + _INTRO.pattern.encode("ascii"))
 _NON_NAME = frozenset(
     [
         "account",
@@ -161,21 +156,16 @@ def _person(
         yield Span(start, end, label)
 
 
-def introduced_names(text: str) -> Iterator[Span]:
-    # Only ASCII has identical byte and Python character coordinates.
-    cues = (
-        _ASCII_INTRO.finditer(text.encode("ascii"))
-        if _ASCII_INTRO is not None and text.isascii()
-        else _INTRO.finditer(text)
-    )
-    for cue in cues:
+def introduced_names(text: str, lower: str) -> Iterator[Span]:
+    for cue in field_matches(_INTRO, text, lower):
         yield from _person(text, cue.end(), Label.PERSON, contextual=True)
 
 
-def name_spans(text: str, labels: frozenset[Label]) -> Iterator[Span]:
-    for key in _KEY.finditer(text):
-        assert key.lastgroup
-        label = _LABELS[key.lastgroup]
+def name_spans(text: str, labels: frozenset[Label], lower: str) -> Iterator[Span]:
+    for key in field_matches(_KEY, text, lower):
+        group = key.lastgroup
+        assert group
+        label = _LABELS[group]
         if label not in labels:
             continue
         start = key.end()
@@ -185,7 +175,7 @@ def name_spans(text: str, labels: frozenset[Label]) -> Iterator[Span]:
                 yield Span(*user.span(), label)
             continue
         # A "file name" or "company name" is not a personal name.
-        if key["full"]:
+        if group == "full":
             prefix = text[max(0, key.start() - 36) : key.start()]
             if prefix.rstrip(" \t*")[-1:].isalpha() and not _PERSON_CUE.search(prefix):
                 continue
