@@ -173,7 +173,7 @@ def measure():
 
 
 if __name__ == "__main__":
-    (HERE / "parallel-v0.2.0.json").write_text(
+    (HERE / "parallel-v0.3.0.json").write_text(
         json.dumps(measure(), indent=2, allow_nan=False) + "\n",
         encoding="utf-8",
         newline="\n",

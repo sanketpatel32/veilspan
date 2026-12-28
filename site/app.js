@@ -1,4 +1,10 @@
 const $ = (id) => document.getElementById(id)
+const archiveVersion = new URL(location.href).searchParams.get("version") === "0.2.0"
+const release = archiveVersion ? "0.2.0" : "0.3.0"
+const otherRelease = archiveVersion ? "0.3.0" : "0.2.0"
+const wheelDigest = archiveVersion
+  ? "135027eba7121e106e42543eb74387bc9ae148caf14dda34646874434d57f1e0"
+  : "ebe31139a61966973944ba8f9748740598dcf6dca1102a2e65759168a23ba326"
 const metrics = {
   full_recall:
     "A value counts only when every character is masked, including spaces. Multiple matches can cover one value.",
@@ -29,9 +35,9 @@ const metrics = {
 }
 const systems = {
   stable: ["Veilspan", "v0.1.0"],
-  balanced: ["Veilspan Balanced", "v0.2.0"],
-  high_recall: ["Veilspan High Recall", "v0.2.0"],
-  structured: ["Veilspan Structured", "v0.2.0"],
+  balanced: ["Veilspan Balanced", "v" + release],
+  high_recall: ["Veilspan High Recall", "v" + release],
+  structured: ["Veilspan Structured", "v" + release],
   presidio: ["Microsoft Presidio", "2.2.366 · spaCy small"],
   scrubadub: ["scrubadub", "2.0.1 · Default"],
 }
@@ -85,9 +91,9 @@ const studyNames = {
 }
 const reports = {}
 function studyPath(sample) {
-  if (sample === "short") return "short-text.json"
-  if (sample === "expanded" || sample === "retest") return "results-" + sample + "-v0.2.0.json"
-  return "results-v0.2.0.json"
+  if (sample === "retest") return "results-retest-v0.2.0.json"
+  if (sample === "short") return archiveVersion ? "short-text.json" : "short-text-v0.3.0.json"
+  return (sample === "expanded" ? "results-expanded-v" : "results-v") + release + ".json"
 }
 function chooseValue(input, value) {
   if ([...input.options].some((o) => o.value === value)) input.value = value
@@ -104,6 +110,7 @@ function datasetOptions(field, sample, selected) {
 function shareLink(settings, anchor) {
   const url = new URL(location.href)
   url.search = new URLSearchParams({ sample: split.value, dataset: dataset(), ...settings })
+  if (split.value !== "retest") url.searchParams.set("version", release)
   if (split.value === "retest" && releasedOnly.checked) url.searchParams.set("released", "1")
   url.hash = anchor
   return url.href
@@ -113,7 +120,8 @@ function csvLink(link, lines, filename) {
   if (link.href) URL.revokeObjectURL(link.href)
   const content = lines.map((row) => row.join(",")).join("\r\n") + "\r\n"
   link.href = URL.createObjectURL(new Blob([content], { type: "text/csv;charset=utf-8" }))
-  link.download = ["veilspan", ...filename].filter(Boolean).join("-") + ".csv"
+  const version = split.value === "retest" ? "preview" : release
+  link.download = ["veilspan", version, ...filename].filter(Boolean).join("-") + ".csv"
   link.hidden = false
 }
 
@@ -497,7 +505,7 @@ function setup(requested) {
     panel = selectedPanel(data, split.value, dataset())
     $("dataset").parentElement.hidden = short
     releasedOnly.parentElement.hidden = !archived
-    $("study-version").textContent = archived ? "Preview archive" : "Veilspan 0.2.0"
+    $("study-version").textContent = archived ? "Preview archive" : "Veilspan " + release
     $("study-context").textContent =
       number(panel.documents) +
       (short ? " messages" : " documents") +
@@ -505,6 +513,11 @@ function setup(requested) {
       number(panel.gold ?? panel.labels) +
       " labeled values · " +
       (archived ? "Historical data" : data.passes + " runs")
+    if (!archived) {
+      const link = node("a", "View " + otherRelease)
+      link.id = "other-release"
+      $("study-context").append(" · ", link)
+    }
     $("timing-method").hidden = archived
     category.replaceChildren(
       new Option("All categories", ""),
@@ -570,12 +583,21 @@ function showModeSpeeds(panel) {
 }
 
 async function readStudy(sample) {
-  const response = await fetch(studyPath(sample) + "?v=release-020")
+  const response = await fetch(studyPath(sample))
   if (!response.ok) throw Error("Study unavailable")
   const data = await response.json()
   const archive = sample === "retest"
-  if (!archive && (!data.release_wheel_sha256 || data.passes !== (sample === "expanded" ? 6 : 3)))
-    throw Error("Outdated results")
+  if (!archive) {
+    if (
+      data.release_wheel_sha256 !== wheelDigest ||
+      data.passes !== (sample === "expanded" ? 6 : 3)
+    )
+      throw Error("Outdated results")
+    const systems = sample === "short" ? data.results : data.systems
+    for (const id of modes) {
+      if (systems[id].versions.veilspan !== release) throw Error("Unexpected release")
+    }
+  }
   const samples = sample === "heldout" ? ["heldout", "original"] : [sample]
   for (const study of samples) {
     const keys = study === "short" ? [] : Object.keys(data.datasets)
@@ -623,6 +645,13 @@ function fallbackLink() {
   return link
 }
 async function loadReports() {
+  if (archiveVersion) {
+    $("full-csv").href = "results-expanded-v0.2.0.csv"
+    // This tag predates the post-release benchmark refresh and preserves the 0.2.0 study.
+    const report = "https://github.com/sanketpatel32/veilspan/tree/v0.3.0/benchmarks"
+    $("method").href = report + "#leaderboard"
+    $("reproduce").href = report + "#reproduce"
+  }
   const params = new URL(location.href).searchParams
   const sample = params.get("sample") || (params.get("dataset") === "both" ? "heldout" : "expanded")
   const requested = Object.hasOwn(studyNames, sample) ? sample : "expanded"

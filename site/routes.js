@@ -13,7 +13,7 @@
     "dataset-summary",
   ])
   const guide = new Set(["install", "guide", "python-only", "preview", "modes-code"])
-  const filters = ["sample", "dataset", "metric", "type", "sort", "reverse", "released"]
+  const filters = ["sample", "version", "dataset", "metric", "type", "sort", "reverse", "released"]
   function follow() {
     const key = location.hash.slice(1)
     const query = new URLSearchParams(location.search)
@@ -27,7 +27,12 @@
       if (key && key !== "benchmarks") next.hash = key
       for (const name of filters) {
         const value = query.get(name)
-        if (value && /^[a-z0-9_]+$/.test(value)) next.searchParams.set(name, value)
+        if (
+          name === "version"
+            ? ["0.2.0", "0.3.0"].includes(value)
+            : value && /^[a-z0-9_]+$/.test(value)
+        )
+          next.searchParams.set(name, value)
       }
       location.replace(next)
     }

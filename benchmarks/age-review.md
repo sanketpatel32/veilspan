@@ -1,8 +1,8 @@
-# Age detection in Veilspan 0.2.0
+# Age detection in Veilspan 0.3.0
 
-[Try the example](https://sanketpatel32.github.io/veilspan/benchmarks/#ages) · [Results CSV](age-review-v0.2.0.csv) · [Counts and selection](age-review-v0.2.0.json) · [Full comparison](README.md#leaderboard)
+[Try the example](https://sanketpatel32.github.io/veilspan/benchmarks/#ages) · [Results CSV](age-review-v0.3.0.csv) · [Counts and selection](age-review-v0.3.0.json) · [Full comparison](README.md#leaderboard)
 
-Balanced fully masked **468 of 491** labeled ages with the published [0.2.0 wheel](https://pypi.org/project/veilspan/0.2.0/). With `include_age_statistics=True`, it masked 474. We ran both options on every one of the same 5,000 English Nemotron documents. This is a regression check on data used while tuning the rules, separate from the main six-dataset study.
+Balanced fully masked **468 of 491** labeled ages with the published [0.3.0 wheel](https://pypi.org/project/veilspan/0.3.0/). With `include_age_statistics=True`, it masked 474. We ran both options on every one of the same 5,000 English Nemotron documents. This is a regression check on data used while tuning the rules, separate from the main six-dataset study.
 
 ## Release results
 
@@ -10,8 +10,10 @@ Balanced fully masked **468 of 491** labeled ages with the published [0.2.0 whee
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Balanced · default | 468 | 23 | 460 | 548 | 83.94% | 93.69% | 88.55% |
 | Balanced · group averages | 474 | 17 | 466 | 554 | 84.12% | 94.91% | 89.19% |
-| Structured · default | 466 | 25 | 458 | 549 | 83.42% | 93.28% | 88.08% |
-| Structured · group averages | 472 | 19 | 464 | 555 | 83.60% | 94.50% | 88.72% |
+| Structured · default | 466 | 25 | 458 | 546 | 83.88% | 93.28% | 88.33% |
+| Structured · group averages | 472 | 19 | 464 | 552 | 84.06% | 94.50% | 88.97% |
+
+The [0.2.0 results](age-review-v0.2.0.csv) cover the same rows.
 
 We checked the row-selection digest against the original age review. The [runner](age_check.py) verifies restoration and records aggregate counts only. A fully hidden value can sit inside a longer mask. An exact AGE match also requires the right label and boundaries.
 
@@ -44,7 +46,7 @@ The manual review did not change the source annotations. All 23 remaining misses
 
 ## Including group statistics
 
-Personal ages are enabled by default in 0.2.0. Set `include_age_statistics=True` to include explicitly labeled averages, means and medians. An explicit label filter must allow `Label.AGE`.
+Personal ages are enabled by default in 0.3.0. Set `include_age_statistics=True` to include explicitly labeled averages, means and medians. An explicit label filter must allow `Label.AGE`.
 
 ```python
 from veilspan import RedactionOptions, redact_structured
@@ -62,6 +64,6 @@ Before publication we checked the 23 outstanding annotations in 18 documents wit
 
 ## Scope and selection
 
-The [Nemotron PII](https://huggingface.co/datasets/nvidia/Nemotron-PII) source revision, row-selection digest and build hashes are in the [JSON](age-review-v0.2.0.json). We used the existing [benchmark loader](corpus.py) UID ordering after excluding the first 1,000 source records. The selected positions were 7,000 through 11,999 in zero-based hash order. Previously used texts and duplicates were excluded. Detection results did not determine which documents were selected.
+The [Nemotron PII](https://huggingface.co/datasets/nvidia/Nemotron-PII) source revision, row-selection digest and build hashes are in the [JSON](age-review-v0.3.0.json). We used the existing [benchmark loader](corpus.py) UID ordering after excluding the first 1,000 source records. The selected positions were 7,000 through 11,999 in zero-based hash order. Previously used texts and duplicates were excluded. Detection results did not determine which documents were selected.
 
 The before build is the one used in the [preview retest](README.md#preview-retest). The after build includes the personal-age fixes. The statistics option was checked in a third build. Every scored output was checked for valid character offsets and exact restoration. High Recall was checked on the 44 affected documents and has no updated full-sample score here.

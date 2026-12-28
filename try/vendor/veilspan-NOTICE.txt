@@ -14,3 +14,7 @@ Optional English analysis uses Microsoft Presidio Analyzer
 (https://github.com/microsoft/presidio), spaCy (https://spacy.io) and
 en_core_web_sm (https://spacy.io/models/en). Their tested distributions
 use the MIT license. None of those packages or models is bundled here.
+
+Native acceleration uses google-re2 (https://github.com/google/re2)
+and ahocorasick-rs (https://github.com/G-Research/ahocorasick_rs). They
+are installed separately and retain their own licenses and notices.

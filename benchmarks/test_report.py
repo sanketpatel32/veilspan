@@ -42,7 +42,7 @@ def test_candidate_scores_and_timings(engine):
 
 
 def test_repeated_records_compare_the_same_number_of_inputs():
-    results = read("batch-v0.2.0.json")
+    results = read("batch-v0.3.0.json")
     assert [row["unique"] for row in results] == [100, 50, 25]
     for row in results:
         assert row["release_wheel_sha256"] == RELEASE_SHA256
@@ -97,11 +97,11 @@ def test_scrubadub_clean_and_untimed_offset_call(monkeypatch):
 
 
 @pytest.mark.parametrize(
-    "name", ["results-v0.2.0.json", "results-expanded-v0.2.0.json"]
+    "name", ["results-v0.3.0.json", "results-expanded-v0.3.0.json"]
 )
 def test_same_release_and_timed_boundary(name):
     report = read(name)
-    short = read("short-text.json")
+    short = read("short-text-v0.3.0.json")
     assert (
         report["scope"]
         == short["scope"]
@@ -119,9 +119,9 @@ def test_same_release_and_timed_boundary(name):
 
 def test_stable_comparability():
     old = read("results.json")["results"]
-    report = read("results-v0.2.0.json")
+    report = read("results-v0.3.0.json")
     assert report["systems"]["stable"]["versions"]["veilspan"] == "0.1.0"
-    assert report["systems"]["balanced"]["versions"]["veilspan"] == "0.2.0"
+    assert report["systems"]["balanced"]["versions"]["veilspan"] == "0.3.0"
     for corpus, original in old.items():
         current = report["sets"][f"{corpus}_original"]["results"]["stable"]
         for key in ("gold", "predicted", "exact", "fully_covered", "extra_chars"):
@@ -129,7 +129,7 @@ def test_stable_comparability():
 
 
 def test_report_accounting():
-    report = read("results-v0.2.0.json")
+    report = read("results-v0.3.0.json")
     assert sum(panel["documents"] for panel in report["sets"].values()) == 3000
     assert len(report["systems"]) == 6
     assert report["passes"] == 3

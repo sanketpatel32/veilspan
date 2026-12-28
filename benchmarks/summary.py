@@ -4,12 +4,12 @@ import csv
 import json
 from pathlib import Path
 
-SOURCE = Path(__file__).with_name("results-expanded-v0.2.0.json")
+SOURCE = Path(__file__).with_name("results-expanded-v0.3.0.json")
 NAMES = {
     "stable": "Veilspan 0.1.0",
-    "balanced": "Veilspan Balanced 0.2.0",
-    "high_recall": "Veilspan High Recall 0.2.0",
-    "structured": "Veilspan Structured 0.2.0",
+    "balanced": "Veilspan Balanced 0.3.0",
+    "high_recall": "Veilspan High Recall 0.3.0",
+    "structured": "Veilspan Structured 0.3.0",
     "presidio": "Presidio + spaCy small",
     "scrubadub": "scrubadub",
 }

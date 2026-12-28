@@ -167,12 +167,14 @@ def compare(baseline):
 def write_report(report, path):
     from summary import NAMES
 
-    path.with_suffix(".json").write_text(
+    path.with_name(path.name + ".json").write_text(
         json.dumps(report, indent=2, allow_nan=False) + "\n",
         encoding="utf8",
         newline="\n",
     )
-    with path.with_suffix(".csv").open("w", encoding="utf8", newline="") as stream:
+    with path.with_name(path.name + ".csv").open(
+        "w", encoding="utf8", newline=""
+    ) as stream:
         fields = [
             "system",
             "configuration",
@@ -224,7 +226,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--worker", help=argparse.SUPPRESS)
     parser.add_argument("--baseline", type=Path, help="Interpreter with Veilspan 0.1.0")
-    parser.add_argument("--output", type=Path, default=Path("short-text"))
+    parser.add_argument("--output", type=Path, default=Path("short-text-v0.3.0"))
     args = parser.parse_args()
     if args.worker:
         worker(args.worker)

@@ -10,7 +10,7 @@ from metrics import ratio, score
 
 from veilspan import Label, Redact, RedactionOptions, redact_structured
 
-REPORT = Path(__file__).with_name("age-review-v0.2.0.json")
+REPORT = Path(__file__).with_name("age-review-v0.3.0.json")
 
 
 def evaluate(rows, redact, options):
@@ -42,7 +42,8 @@ def evaluate(rows, redact, options):
 
 
 def main():
-    data = json.loads(REPORT.read_text(encoding="utf8"))
+    previous = REPORT.with_name("age-review-v0.2.0.json")
+    data = json.loads(previous.read_text(encoding="utf8"))
     sample = data["sample"]
     groups, selection = load("nemotron", fresh=sample["count"], fresh_start=7000)
     if selection["row_index_sha256"] != sample["row_index_sha256"]:

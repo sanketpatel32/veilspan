@@ -30,11 +30,12 @@ def test_coding_references_match_the_installed_release():
 
 
 def test_async_tables_match_the_recorded_trials():
-    data = json.loads(_read("benchmarks/async-0.3.0rc4.json"))
+    data = json.loads(_read("benchmarks/async-0.3.0.json"))
     report = _read("benchmarks/README.md").split("## Asyncio\n")[1].split("\n## ")[0]
     readme = (
         _read("README.md").split("## How much does async cost?")[1].split("\n## ")[0]
     )
+    assert data["version"] == veilspan.__version__
     assert set(data["results"]) == {"inline", "async_1", "async_32", "async_100"}
     for mode, result in data["results"].items():
         assert len(result["trials"]) == data["rounds"]
@@ -48,6 +49,33 @@ def test_async_tables_match_the_recorded_trials():
             f"| {rate} | {gap:.2f} ms | {values['cpu_ms']:.0f} ms | "
             f"{result['peak_wset_mib']:.2f} MiB |"
         ) in report
+
+
+def test_http_results_match_the_published_release():
+    data = json.loads(_read("benchmarks/web-0.3.0.json"))
+    assert data["versions"]["veilspan"] == veilspan.__version__
+    results = data["results"]
+    assert set(results) == {
+        "fastapi",
+        "django_asgi",
+        "django_wsgi",
+        "flask",
+        "starlette",
+    }
+    assert data["rounds"] * data["requests"] * len(results) == 50_000
+    table = (
+        _read("benchmarks/README.md").split("## HTTP endpoints\n")[1].split("\n## ")[0]
+    )
+    for result in results.values():
+        assert len(result["trials"]) == data["rounds"]
+        stats = result["medians"]
+        for key, value in stats.items():
+            assert value == median(trial[key] for trial in result["trials"])
+        assert (
+            f"| {stats['requests_s']:,.0f} | {stats['p50_ms']:.2f} ms | "
+            f"{stats['p95_ms']:.2f} ms | {stats['cpu_ms_request']:.2f} | "
+            f"{result['peak_wset_mib']:.2f} MiB |"
+        ) in table
 
 
 def _examples():

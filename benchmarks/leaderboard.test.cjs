@@ -3,12 +3,36 @@ const assert = require("node:assert/strict")
 const { readFileSync } = require("node:fs")
 const path = require("node:path")
 const { poolResults, rankedRows, selectedPanel, speedScale } = require("../site/leaderboard.js")
-const previous = require("./results-v0.2.0.json")
-const expanded = require("./results-expanded-v0.2.0.json")
+const previous = require("./results-v0.3.0.json")
+const expanded = require("./results-expanded-v0.3.0.json")
+const archived = require("./results-expanded-v0.2.0.json")
 const retest = require("./results-retest-v0.2.0.json")
-const ageReview = require("./age-review-v0.2.0.json")
-const short = require("./short-text.json")
-const clients = require("./parallel-v0.2.0.json")
+const ageReview = require("./age-review-v0.3.0.json")
+const short = require("./short-text-v0.3.0.json")
+const clients = require("./parallel-v0.3.0.json")
+
+test("both release views use their own wheel and the same records", () => {
+  const app = readFileSync(path.join(__dirname, "../site/app.js"), "utf8")
+  const oldShort = require("./short-text.json")
+  const oldPair = require("./results-v0.2.0.json")
+  assert.deepEqual(short.sources, oldShort.sources)
+  assert.deepEqual(previous.datasets, oldPair.datasets)
+  assert.deepEqual(expanded.datasets, archived.datasets)
+  assert.notEqual(short.release_wheel_sha256, oldShort.release_wheel_sha256)
+  for (const [version, messages, full, pair] of [
+    ["0.3.0", short, expanded, previous],
+    ["0.2.0", oldShort, archived, oldPair],
+  ]) {
+    assert.ok(app.includes(messages.release_wheel_sha256))
+    for (const report of [messages, full, pair]) {
+      assert.equal(report.release_wheel_sha256, messages.release_wheel_sha256)
+      const systems = report.systems ?? report.results
+      for (const id of ["balanced", "high_recall", "structured"]) {
+        assert.equal(systems[id].versions.veilspan, version)
+      }
+    }
+  }
+})
 
 function median(values) {
   const sorted = values.toSorted((a, b) => a - b)
@@ -26,7 +50,7 @@ test("released short messages include complete masks, exact scores and run range
     assert.equal(scores.fully_covered + scores.partial + scores.missed, short.labels)
     assert.ok(!("resident_mib" in scores))
     if (scores.versions.veilspan) {
-      assert.equal(scores.versions.veilspan, id === "stable" ? "0.1.0" : "0.2.0")
+      assert.equal(scores.versions.veilspan, id === "stable" ? "0.1.0" : "0.3.0")
     }
   }
 })
@@ -54,11 +78,18 @@ test("speed axis includes even the slowest pass, with equal steps for factors of
 test("homepage and README figures agree with the short-message measurements", () => {
   const read = (file) => readFileSync(path.join(__dirname, "..", file), "utf8")
   const home = read("index.html")
-  const table = home.split('id="speed-title"')[1].split("</table>")[0]
+  const table = home.split('id="speed-title"')[1].split("</section>")[0]
   const rows = [...table.matchAll(/<tr data-tool="(\w+)">([\s\S]+?)<\/tr>/g)]
   const readme = read("README.md").split("## How fast is redaction?")[1].split("\n##")[0]
-  const ratio = (short.results.structured.docs_s / short.results.scrubadub.docs_s).toFixed(2)
-  assert.ok(table.includes(ratio + "×"))
+  const { structured, balanced } = short.results
+  assert.ok(table.includes(balanced.exact - structured.exact + " more exact matches"))
+  for (const measure of [Math.min, Math.max]) {
+    assert.ok(
+      table.includes(
+        measure(...structured.docs_s_by_run).toLocaleString("en-US", { maximumFractionDigits: 0 }),
+      ),
+    )
+  }
   assert.deepEqual(
     rows.map(([, id]) => id),
     Object.keys(short.results).sort((a, b) => short.results[b].docs_s - short.results[a].docs_s),
@@ -241,7 +272,7 @@ test("retest scores are pooled by character and span counts on the same document
     }
     for (const [key, value] of Object.entries(expected)) assert.equal(scores[key], value)
     if (ds === "all") continue
-    const old = expanded.sets[ds + "_expanded"].results[id]
+    const old = archived.sets[ds + "_expanded"].results[id]
     const current = panels[0].results[id]
     for (const field of ["gold", "positive_docs", "sensitive_chars", "other_chars"]) {
       assert.equal(current[field], old[field])
@@ -261,7 +292,7 @@ test("the age follow-up stays separate from the full-sample scores", () => {
   const { runs, original_miss_review: initial, targeted_check: followUp } = ageReview
   const read = (name) => readFileSync(path.join(__dirname, name), "utf8")
   const html = read("index.html")
-  const csv = read("age-review-v0.2.0.csv").trim().split(/\r?\n/).slice(1)
+  const csv = read("age-review-v0.3.0.csv").trim().split(/\r?\n/).slice(1)
   assert.equal(csv.length, 8)
   assert.equal(ageReview.wheel_sha256.release, short.release_wheel_sha256)
   assert.equal(ageReview.wheel_sha256.before, retest.preview_wheel_sha256)
@@ -290,8 +321,9 @@ test("the age follow-up stays separate from the full-sample scores", () => {
       followUp.other_measurements_and_counts +
       followUp.unclear,
   )
-  assert.ok(html.includes(updated.fully_hidden + " of " + updated.age_annotations))
-  assert.ok(html.includes((updated.age_f1 * 100).toFixed(2) + "%"))
+  const { release } = runs.balanced
+  assert.ok(html.includes(release.fully_hidden + " of " + release.age_annotations))
+  assert.ok(html.includes((release.age_f1 * 100).toFixed(2) + "%"))
   assert.ok(html.includes("What about the " + updated.missed + " misses?"))
 })
 
@@ -318,9 +350,9 @@ test("mode speed labels match the full evaluation before JavaScript loads", () =
 test("the assistant guides stay in sync", () => {
   const read = (file) => readFileSync(path.join(__dirname, "..", file), "utf8")
   assert.equal(read("llms.txt"), read("llm.txt"))
-  assert.ok(read("llms.txt").includes("results-expanded-v0.2.0.json"))
+  assert.ok(read("llms.txt").includes("results-expanded-v0.3.0.json"))
   assert.ok(read("llms.txt").includes("results-retest-v0.2.0.json"))
-  assert.ok(read("llms.txt").includes("age-review-v0.2.0.json"))
+  assert.ok(read("llms.txt").includes("age-review-v0.3.0.json"))
 })
 
 test("the overview renders accuracy, coverage and speed without switching tabs", () => {

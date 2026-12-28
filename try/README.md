@@ -2,7 +2,7 @@
 
 [Open the live playground](https://sanketpatel32.github.io/veilspan/) to edit a fictional [support ticket](https://sanketpatel32.github.io/veilspan/#support), [bug report](https://sanketpatel32.github.io/veilspan/#bug), [intake form](https://sanketpatel32.github.io/veilspan/#intake) or [meeting note](https://sanketpatel32.github.io/veilspan/#notes). Review the output, select **Restore a reply**, edit the draft, then select **Restore details**. No AI service is connected.
 
-The playground loads the published [Veilspan 0.2.0 wheel from PyPI](https://pypi.org/project/veilspan/0.2.0/), verified against the same SHA-256 digest as the benchmarks. [Run the same rules in Python](https://sanketpatel32.github.io/veilspan/guide/).
+The playground runs the pure Python rules from the published [Veilspan 0.3.0 wheel from PyPI](https://pypi.org/project/veilspan/0.3.0/), verified against the same SHA-256 digest as the benchmarks. [Run the same rules in Python](https://sanketpatel32.github.io/veilspan/guide/).
 
 ## Data handling and limits
 
@@ -18,7 +18,7 @@ The homepage starts with [verified sample output](../site/samples.js). On the fi
 
 | Component | Version and source | Notices |
 | --- | --- | --- |
-| Veilspan | The 0.2.0 wheel in `vendor/` includes its Python source. The worker verifies the wheel digest before import. | [Apache-2.0](../LICENSE) and [release notice](vendor/veilspan-NOTICE.txt) |
+| Veilspan | The 0.3.0 wheel in `vendor/` includes its Python source. Only older cached workers request 0.2.0. The worker verifies the wheel digest before import. | [Apache-2.0](../LICENSE) and [release notice](vendor/veilspan-NOTICE.txt) |
 | Pyodide | [314.0.8 package](https://www.npmjs.com/package/pyodide/v/314.0.8) and [corresponding source](https://github.com/pyodide/pyodide/tree/314.0.8) | [MPL-2.0](vendor/pyodide-314.0.8/Pyodide-LICENSE.txt) and [StackFrame and ErrorStackParser](vendor/pyodide-314.0.8/Stackframe-LICENSE.txt) |
 | Python | [CPython 3.14.2](https://github.com/python/cpython/tree/v3.14.2) as compiled by Pyodide | [PSF and historical licenses](vendor/pyodide-314.0.8/CPython-LICENSE.txt) and [third-party notices](vendor/pyodide-314.0.8/CPython-third-party-LICENSE.txt) |
 | Emscripten | [5.0.3 source](https://github.com/emscripten-core/emscripten/tree/5.0.3) | [Emscripten](vendor/pyodide-314.0.8/Emscripten-LICENSE.txt), [musl](vendor/pyodide-314.0.8/musl-LICENSE.txt), [compiler-rt](vendor/pyodide-314.0.8/compiler-rt-LICENSE.txt), [libc++](vendor/pyodide-314.0.8/libcxx-LICENSE.txt) and [libc++abi](vendor/pyodide-314.0.8/libcxxabi-LICENSE.txt) |

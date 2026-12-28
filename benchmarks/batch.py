@@ -56,7 +56,7 @@ def measure():
 
 if __name__ == "__main__":
     result = measure()
-    Path(__file__).with_name("batch-v0.2.0.json").write_text(
+    Path(__file__).with_name("batch-v0.3.0.json").write_text(
         json.dumps(result, indent=2, allow_nan=False) + "\n",
         encoding="utf-8",
         newline="\n",

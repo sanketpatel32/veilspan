@@ -20,17 +20,17 @@ HERE = Path(__file__).resolve().parent
 SYSTEMS = ["stable", "balanced", "presidio", "high_recall", "scrubadub", "structured"]
 # In the full study, every system occupies each place in the order once.
 RUN_OFFSETS = (0, 2, 4, 1, 3, 5)
-RELEASE_SHA256 = "135027eba7121e106e42543eb74387bc9ae148caf14dda34646874434d57f1e0"
+RELEASE_SHA256 = "ebe31139a61966973944ba8f9748740598dcf6dca1102a2e65759168a23ba326"
 
 
 def release_digest():
     """Check the installed code and metadata against the published PyPI wheel."""
     import veilspan
 
-    wheel = HERE.parent / "try/vendor/veilspan-0.2.0-py3-none-any.whl"
+    wheel = HERE.parent / "try/vendor/veilspan-0.3.0-py3-none-any.whl"
     digest = hashlib.sha256(wheel.read_bytes()).hexdigest()
     if digest != RELEASE_SHA256:
-        raise ValueError("Expected the published Veilspan 0.2.0 wheel")
+        raise ValueError("Expected the published Veilspan 0.3.0 wheel")
     base = Path(veilspan.__file__).resolve().parent.parent
     with ZipFile(wheel) as archive:
         for name in archive.namelist():
@@ -38,7 +38,7 @@ def release_digest():
                 not (base / name).is_file()
                 or archive.read(name) != (base / name).read_bytes()
             ):
-                raise ValueError("Install veilspan==0.2.0 from PyPI before timing")
+                raise ValueError("Install veilspan==0.3.0 from PyPI before timing")
     return digest
 
 
@@ -192,7 +192,7 @@ if __name__ == "__main__":
     results = compare(args.baseline_python, args.smoke, args.expanded)
     if not args.smoke:
         output = HERE / (
-            "results-expanded-v0.2.0.json" if args.expanded else "results-v0.2.0.json"
+            "results-expanded-v0.3.0.json" if args.expanded else "results-v0.3.0.json"
         )
         output.write_text(
             json.dumps(results, indent=2, allow_nan=False) + "\n",

@@ -57,8 +57,11 @@ def load_redactor(system, stack, metadata):
     from veilspan import Redact, RedactionOptions
 
     metadata["veilspan"] = version("veilspan")
-    if metadata["veilspan"] != ("0.1.0" if system == "stable" else "0.2.0"):
+    if metadata["veilspan"] != ("0.1.0" if system == "stable" else "0.3.0"):
         raise RuntimeError("Incorrect Veilspan version for this benchmark")
+    if system != "stable":
+        for dist in ("google-re2", "ahocorasick-rs"):
+            metadata[dist] = version(dist)
     if system == "structured":
         from veilspan import redact_structured
 

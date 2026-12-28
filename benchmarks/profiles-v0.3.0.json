@@ -1,0 +1,206 @@
+{
+  "gretel": {
+    "healthcare": {
+      "documents": 420,
+      "general": {
+        "fields": {
+          "health_plan_beneficiary_number": {
+            "gold": 6,
+            "covered": 1,
+            "partial": 0
+          },
+          "medical_record_number": {
+            "gold": 499,
+            "covered": 412,
+            "partial": 0
+          }
+        },
+        "extra_chars": 1033,
+        "other_chars": 76225
+      },
+      "healthcare": {
+        "fields": {
+          "health_plan_beneficiary_number": {
+            "gold": 6,
+            "covered": 4,
+            "partial": 0
+          },
+          "medical_record_number": {
+            "gold": 499,
+            "covered": 412,
+            "partial": 0
+          }
+        },
+        "extra_chars": 1036,
+        "other_chars": 76225
+      }
+    },
+    "finance": {
+      "documents": 71,
+      "general": {
+        "fields": {
+          "account_number": {
+            "gold": 31,
+            "covered": 29,
+            "partial": 2
+          },
+          "bank_routing_number": {
+            "gold": 52,
+            "covered": 34,
+            "partial": 0
+          },
+          "swift_bic": {
+            "gold": 2,
+            "covered": 1,
+            "partial": 0
+          },
+          "tax_id": {
+            "gold": 4,
+            "covered": 4,
+            "partial": 0
+          }
+        },
+        "extra_chars": 238,
+        "other_chars": 11006
+      },
+      "finance": {
+        "fields": {
+          "account_number": {
+            "gold": 31,
+            "covered": 30,
+            "partial": 1
+          },
+          "bank_routing_number": {
+            "gold": 52,
+            "covered": 41,
+            "partial": 0
+          },
+          "swift_bic": {
+            "gold": 2,
+            "covered": 2,
+            "partial": 0
+          },
+          "tax_id": {
+            "gold": 4,
+            "covered": 4,
+            "partial": 0
+          }
+        },
+        "extra_chars": 238,
+        "other_chars": 11006
+      }
+    }
+  },
+  "nemotron": {
+    "healthcare": {
+      "documents": 158,
+      "general": {
+        "fields": {
+          "health_plan_beneficiary_number": {
+            "gold": 92,
+            "covered": 26,
+            "partial": 1
+          },
+          "medical_record_number": {
+            "gold": 141,
+            "covered": 127,
+            "partial": 0
+          }
+        },
+        "extra_chars": 394,
+        "other_chars": 114074
+      },
+      "healthcare": {
+        "fields": {
+          "health_plan_beneficiary_number": {
+            "gold": 92,
+            "covered": 79,
+            "partial": 1
+          },
+          "medical_record_number": {
+            "gold": 141,
+            "covered": 128,
+            "partial": 0
+          }
+        },
+        "extra_chars": 399,
+        "other_chars": 114074
+      }
+    },
+    "finance": {
+      "documents": 309,
+      "general": {
+        "fields": {
+          "account_number": {
+            "gold": 207,
+            "covered": 188,
+            "partial": 1
+          },
+          "bank_routing_number": {
+            "gold": 87,
+            "covered": 71,
+            "partial": 0
+          },
+          "cvv": {
+            "gold": 50,
+            "covered": 5,
+            "partial": 0
+          },
+          "pin": {
+            "gold": 52,
+            "covered": 30,
+            "partial": 0
+          },
+          "swift_bic": {
+            "gold": 65,
+            "covered": 38,
+            "partial": 0
+          },
+          "tax_id": {
+            "gold": 9,
+            "covered": 9,
+            "partial": 0
+          }
+        },
+        "extra_chars": 778,
+        "other_chars": 250927
+      },
+      "finance": {
+        "fields": {
+          "account_number": {
+            "gold": 207,
+            "covered": 195,
+            "partial": 1
+          },
+          "bank_routing_number": {
+            "gold": 87,
+            "covered": 75,
+            "partial": 0
+          },
+          "cvv": {
+            "gold": 50,
+            "covered": 29,
+            "partial": 0
+          },
+          "pin": {
+            "gold": 52,
+            "covered": 45,
+            "partial": 0
+          },
+          "swift_bic": {
+            "gold": 65,
+            "covered": 46,
+            "partial": 0
+          },
+          "tax_id": {
+            "gold": 9,
+            "covered": 9,
+            "partial": 0
+          }
+        },
+        "extra_chars": 796,
+        "other_chars": 250927
+      }
+    }
+  }
+}

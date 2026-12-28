@@ -256,6 +256,12 @@ function createRanking() {
           "."
         : "")
     $("rank-share").href = shareLink({ sort: key, ...(reverse && { reverse: "1" }) }, "benchmarks")
+    const other = $("other-release")
+    if (other) {
+      const url = new URL($("rank-share").href)
+      url.searchParams.set("version", otherRelease)
+      other.href = url.href
+    }
     csvLink($("rank-csv"), matrix, ["leaderboard", dataset(), split.value, key])
     $("rank-json").href = studyPath(split.value)
   }

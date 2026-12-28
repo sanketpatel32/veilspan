@@ -60,7 +60,7 @@ def main():
                     }
                 output[name][profile] = report
                 print(name, profile, len(rows), flush=True)
-    Path(__file__).with_name("profiles-v0.2.0.json").write_text(
+    Path(__file__).with_name("profiles-v0.3.0.json").write_text(
         json.dumps(output, indent=2) + "\n", encoding="utf-8"
     )
 

@@ -1,0 +1,121 @@
+{
+  "measured_utc": "2026-12-28T06:00:20+00:00",
+  "release_wheel_sha256": "ebe31139a61966973944ba8f9748740598dcf6dca1102a2e65759168a23ba326",
+  "documents": 120,
+  "sources": {
+    "gretel": {
+      "revision": "e06eb1499ca8d54470f085021cd8e54f9efac7fd",
+      "row_index_sha256": "fc9cd0be2ea35b842da98d75f7176f2d6ae03a107fcd79315efae0b284ebc12c",
+      "labels": 97
+    },
+    "nemotron": {
+      "revision": "b70ffaf5ff39e079776134c5bf4381f00a9fd1ed",
+      "row_index_sha256": "788f4f7291ebcffa1a082e356bf425fa6303342d8ba269a77f4e1d45994aeb0d",
+      "labels": 117
+    },
+    "finance": {
+      "revision": "7b844d16738527a04264f50214cb426a4cea0897",
+      "row_index_sha256": "d261059d32b40735fa88a528867c252979aac5d77817ea45f272a9b8fed77b21",
+      "labels": 46
+    },
+    "ylemis": {
+      "revision": "dafb239bab71cd336549de70d3328afc5a1cb652",
+      "row_index_sha256": "17ee99d00315d96133ca63102321fe3f5b08b2594260a8f791cd616bb0d02efe",
+      "labels": 63
+    },
+    "mozilla": {
+      "revision": "13c869fa4e7cdfdb97fb89953d58952240472096",
+      "row_index_sha256": "c88d391edaadd4ee5ed9ac6ff9e9ebb4cdd3cab13773451f98fab49bdd796ea7",
+      "labels": 5
+    },
+    "tamarillo": {
+      "revision": "6aff3d2484475f14b6cbb633308b083153d1a5e4",
+      "row_index_sha256": "18df2a4634504d9b4b6e2fed202459c9e8c6ef2485893f2464aadb1ff1f8a470",
+      "labels": 103
+    }
+  },
+  "warmup_documents": 12,
+  "separate_wait_probe": {
+    "cli": "1.4.0",
+    "elapsed_ms": 2081.3229,
+    "blocked_ms": 2006.5687
+  },
+  "csv_elapsed": {
+    "per_row_ms": [
+      9852.6689,
+      9588.8369,
+      9356.342
+    ],
+    "per_file_ms": [
+      1863.6594,
+      1671.2628,
+      1681.9619
+    ]
+  },
+  "fields": {
+    "values": 431,
+    "unique": 399,
+    "model_calls": {
+      "balanced": 399,
+      "whole_field": 244
+    },
+    "elapsed_ms": {
+      "balanced": [
+        4322.165,
+        3521.7716,
+        3326.3701,
+        3858.8186
+      ],
+      "whole_field": [
+        2060.1335,
+        1961.0209,
+        2398.7468,
+        2556.9567
+      ]
+    }
+  },
+  "results_by_client_count": {
+    "1": {
+      "elapsed_ms": [
+        1899.0018,
+        1680.5778,
+        1823.3266
+      ],
+      "model_rss_mib": [
+        56.8828125,
+        56.890625,
+        56.8671875
+      ],
+      "docs_s": 65.8137713780954,
+      "speedup": 1.0
+    },
+    "2": {
+      "elapsed_ms": [
+        2179.6113,
+        2280.3302,
+        2255.0323
+      ],
+      "model_rss_mib": [
+        111.98046875,
+        112.03125,
+        111.78515625
+      ],
+      "docs_s": 53.21431537809902,
+      "speedup": 0.8085589727473084
+    },
+    "4": {
+      "elapsed_ms": [
+        3007.977,
+        3000.447,
+        3542.9928
+      ],
+      "model_rss_mib": [
+        216.765625,
+        216.2890625,
+        216.6640625
+      ],
+      "docs_s": 39.89392206123917,
+      "speedup": 0.6061637439382017
+    }
+  }
+}

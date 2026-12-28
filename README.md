@@ -139,37 +139,37 @@ Supported CPython installations use C++ RE2 to skip irrelevant rules and Rust fo
 
 ## How much does async cost?
 
-On a stream of 5,000 short synthetic records, a batch size of 100 kept 96% of synchronous throughput while letting other tasks run. Smaller batches gave the event loop more frequent opportunities to run.
+On 5,000 synthetic records, async batches of 100 kept the longest gap between event-loop checks near 3 ms. The synchronous loop blocked those checks for 138 ms. Throughput varied enough between runs to reverse their order.
 
 | Method | Records/s | Longest gap between event-loop checks |
 | --- | ---: | ---: |
-| Synchronous loop | 32,299 | 154.8 ms |
-| Async, one record | 7,427 | 2.3 ms |
-| Async, batches of 32 | 27,345 | 3.0 ms |
-| Async, batches of 100 | 31,115 | 4.8 ms |
+| Synchronous loop | 36,109 | 138.5 ms |
+| Async, one record | 7,345 | 2.4 ms |
+| Async, batches of 32 | 35,320 | 3.0 ms |
+| Async, batches of 100 | 41,590 | 3.0 ms |
 
-Medians of five RC4 runs on Windows and Python 3.14 with local rules. The timer requested a callback every 2 ms. The gap measures responsiveness during the full stream. [CPU, memory and reproducible benchmarks](https://github.com/sanketpatel32/veilspan/tree/main/benchmarks#asyncio).
+Medians of five 0.3.0 runs on Windows and Python 3.14 with local rules. The timer requested a callback every 2 ms. The gap measures responsiveness during the full stream. [CPU, memory and reproducible benchmarks](https://github.com/sanketpatel32/veilspan/tree/main/benchmarks#asyncio).
 
 ## How fast is redaction?
 
-On 754 mixed documents, the [last 0.3 release candidate](https://github.com/sanketpatel32/veilspan/tree/main/benchmarks#rc5-performance) processed 51% more documents per second than RC4 and used 31% less CPU time. Peak memory increased by up to 0.61 MiB across the native workloads. Veilspan 0.3.0 uses the same redaction code as RC5.
+On [15,752 English documents](https://sanketpatel32.github.io/veilspan/benchmarks/), Veilspan 0.3.0 Structured processed a median **6,928 documents/s** across six warm runs. Rates ranged from 2,835 to 7,685 documents/s. Balanced had the highest exact F1 at 64.93%. High Recall found the most labeled values, with more extra masking.
 
-The [published short-message comparison](https://sanketpatel32.github.io/veilspan/benchmarks/?sample=short) used the **0.2.0 release** on 120 English messages with 431 labeled values. Structured had the highest throughput. High Recall found the most labeled values but masked more unrelated text. The inputs, versions and timing differ from the RC4 stream above.
+The [0.3.0 short-message comparison](https://sanketpatel32.github.io/veilspan/benchmarks/?sample=short) used 120 English messages with 431 labeled values. Structured matched 257 values exactly, up from 219 on the [same messages with 0.2.0](https://sanketpatel32.github.io/veilspan/benchmarks/?sample=short&version=0.2.0). High Recall found the most values and masked more unrelated text. Speed varied across three warm runs on one Windows PC.
 
 | Tool | Messages/s | Median | p95 | Recall | Exact F1 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Veilspan Structured 0.2.0 | 5,960 | 0.133 ms | 0.412 ms | 50.81% | 59.35% |
-| scrubadub 2.0.1 | 2,881.8 | 0.203 ms | 1.368 ms | 10.90% | 18.91% |
-| Presidio 2.2.366 + spaCy small | 101.1 | 8.631 ms | 20.588 ms | 48.49% | 38.60% |
-| Veilspan 0.1.0 | 73.8 | 12.458 ms | 21.703 ms | 31.55% | 34.92% |
-| Veilspan Balanced 0.2.0 | 73.4 | 12.097 ms | 22.198 ms | 62.65% | 59.73% |
-| Veilspan High Recall 0.2.0 | 49.8 | 18.260 ms | 39.205 ms | 71.93% | 53.73% |
+| Veilspan Structured 0.3.0 | 12,851.7 | 0.081 ms | 0.385 ms | 59.63% | 65.06% |
+| scrubadub 2.0.1 | 684.6 | 0.421 ms | 5.712 ms | 10.90% | 18.91% |
+| Veilspan Balanced 0.3.0 | 58.6 | 16.063 ms | 29.008 ms | 68.21% | 64.97% |
+| Veilspan 0.1.0 | 50.4 | 18.333 ms | 35.463 ms | 31.55% | 34.92% |
+| Presidio 2.2.366 + spaCy small | 47.9 | 17.165 ms | 46.850 ms | 48.49% | 38.60% |
+| Veilspan High Recall 0.3.0 | 41 | 20.766 ms | 46.396 ms | 73.09% | 54.55% |
 
-For the [CSV example](https://github.com/sanketpatel32/veilspan/blob/main/examples/batch_csv.py), keeping one Balanced client open for 120 messages took 1.82 seconds. Reopening it per row took 9.06 seconds. In a separate test of 431 standalone fields, using a single complete rule match to skip inference saved 146 model calls and increased throughput by 1.67×. Keep prose intact so the model can use context.
+For the [CSV example](https://github.com/sanketpatel32/veilspan/blob/main/examples/batch_csv.py), keeping one Balanced client open for 120 messages took 1.68 seconds. Reopening it per row took 9.59 seconds. In a separate test of 431 standalone fields, using a single complete rule match to skip inference saved 155 model calls and increased throughput by 1.66×. Keep prose intact so the model can use context.
 
 ## Accuracy and privacy
 
-On 15,752 English development documents, the RC3 local rules matched 38,772 of 81,100 labeled spans exactly. Free-form names, addresses and unfamiliar formats can remain visible. [See the methodology and performance measurements](https://github.com/sanketpatel32/veilspan/tree/main/benchmarks) before choosing a mode.
+On those 15,752 development documents, Structured matched 38,772 of 81,100 labeled spans exactly, up from 31,308 in 0.2.0. It also masked 1.04% of characters outside the labels, up from 0.90%. Free-form names, addresses and unfamiliar formats can remain visible. [See the methodology and performance measurements](https://github.com/sanketpatel32/veilspan/tree/main/benchmarks) before choosing a mode.
 
 - Check output on representative examples. A successful call or an empty summary does not guarantee anonymity.
 - Keep input, custom terms, result objects and `to_dict()` output private. A draft can invent placeholders. Restore only after checking both the draft and its recipient.

@@ -1,0 +1,2286 @@
+{
+  "measured_utc": "2026-12-28T05:57:38+00:00",
+  "platform": "Windows AMD64",
+  "processor": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+  "scope": "single document to masked string, warm Python clients",
+  "release_wheel_sha256": "ebe31139a61966973944ba8f9748740598dcf6dca1102a2e65759168a23ba326",
+  "sources": {
+    "gretel": {
+      "revision": "e06eb1499ca8d54470f085021cd8e54f9efac7fd",
+      "row_index_sha256": "fc9cd0be2ea35b842da98d75f7176f2d6ae03a107fcd79315efae0b284ebc12c",
+      "labels": 97
+    },
+    "nemotron": {
+      "revision": "b70ffaf5ff39e079776134c5bf4381f00a9fd1ed",
+      "row_index_sha256": "788f4f7291ebcffa1a082e356bf425fa6303342d8ba269a77f4e1d45994aeb0d",
+      "labels": 117
+    },
+    "finance": {
+      "revision": "7b844d16738527a04264f50214cb426a4cea0897",
+      "row_index_sha256": "d261059d32b40735fa88a528867c252979aac5d77817ea45f272a9b8fed77b21",
+      "labels": 46
+    },
+    "ylemis": {
+      "revision": "dafb239bab71cd336549de70d3328afc5a1cb652",
+      "row_index_sha256": "17ee99d00315d96133ca63102321fe3f5b08b2594260a8f791cd616bb0d02efe",
+      "labels": 63
+    },
+    "mozilla": {
+      "revision": "13c869fa4e7cdfdb97fb89953d58952240472096",
+      "row_index_sha256": "c88d391edaadd4ee5ed9ac6ff9e9ebb4cdd3cab13773451f98fab49bdd796ea7",
+      "labels": 5
+    },
+    "tamarillo": {
+      "revision": "6aff3d2484475f14b6cbb633308b083153d1a5e4",
+      "row_index_sha256": "18df2a4634504d9b4b6e2fed202459c9e8c6ef2485893f2464aadb1ff1f8a470",
+      "labels": 103
+    }
+  },
+  "documents_per_source": 20,
+  "documents": 120,
+  "labels": 431,
+  "characters": 33026,
+  "length_bounds": [
+    40,
+    600
+  ],
+  "passes": 3,
+  "warmup_documents": 12,
+  "results": {
+    "stable": {
+      "versions": {
+        "python": "3.12.10",
+        "veilspan": "0.1.0",
+        "cli": "1.4.0"
+      },
+      "gold": 431,
+      "predicted": 348,
+      "exact": 136,
+      "raw_predicted": 348,
+      "raw_exact": 136,
+      "extra_chars": 346,
+      "other_chars": 25448,
+      "sensitive_chars": 7578,
+      "exposed_chars": 4400,
+      "positive_docs": 95,
+      "leak_docs": 94,
+      "direct_gold": 256,
+      "direct_covered": 90,
+      "partial": 84,
+      "fully_covered": 136,
+      "precision": 0.39080459770114945,
+      "recall": 0.31554524361948955,
+      "f1": 0.3491655969191271,
+      "raw_f1": 0.3491655969191271,
+      "full_recall": 0.31554524361948955,
+      "missed": 211,
+      "direct_recall": 0.3515625,
+      "leak_rate": 0.9894736842105263,
+      "exposed_rate": 0.5806281340723146,
+      "extra_rate": 0.013596353348003772,
+      "by_type": {
+        "aadhaar": {
+          "gold": 3,
+          "covered": 2,
+          "partial": 1
+        },
+        "account_id": {
+          "gold": 4,
+          "covered": 0,
+          "partial": 0
+        },
+        "account_number": {
+          "gold": 5,
+          "covered": 4,
+          "partial": 0
+        },
+        "address": {
+          "gold": 12,
+          "covered": 0,
+          "partial": 10
+        },
+        "api_key": {
+          "gold": 5,
+          "covered": 0,
+          "partial": 0
+        },
+        "auth_token": {
+          "gold": 4,
+          "covered": 0,
+          "partial": 0
+        },
+        "bank_routing_number": {
+          "gold": 4,
+          "covered": 0,
+          "partial": 0
+        },
+        "bban": {
+          "gold": 1,
+          "covered": 0,
+          "partial": 0
+        },
+        "biometric_identifier": {
+          "gold": 4,
+          "covered": 0,
+          "partial": 0
+        },
+        "blood_type": {
+          "gold": 2,
+          "covered": 0,
+          "partial": 0
+        },
+        "certificate_license_number": {
+          "gold": 1,
+          "covered": 0,
+          "partial": 0
+        },
+        "city": {
+          "gold": 3,
+          "covered": 3,
+          "partial": 0
+        },
+        "company": {
+          "gold": 7,
+          "covered": 0,
+          "partial": 0
+        },
+        "company_name": {
+          "gold": 2,
+          "covered": 1,
+          "partial": 0
+        },
+        "country": {
+          "gold": 4,
+          "covered": 0,
+          "partial": 0
+        },
+        "county": {
+          "gold": 2,
+          "covered": 0,
+          "partial": 1
+        },
+        "credit_card_number": {
+          "gold": 4,
+          "covered": 4,
+          "partial": 0
+        },
+        "credit_card_security_code": {
+          "gold": 2,
+          "covered": 0,
+          "partial": 0
+        },
+        "credit_debit_card": {
+          "gold": 2,
+          "covered": 2,
+          "partial": 0
+        },
+        "customer_id": {
+          "gold": 10,
+          "covered": 1,
+          "partial": 0
+        },
+        "database_uri": {
+          "gold": 5,
+          "covered": 0,
+          "partial": 5
+        },
+        "date": {
+          "gold": 17,
+          "covered": 0,
+          "partial": 0
+        },
+        "date_of_birth": {
+          "gold": 24,
+          "covered": 0,
+          "partial": 0
+        },
+        "date_time": {
+          "gold": 2,
+          "covered": 0,
+          "partial": 0
+        },
+        "education_level": {
+          "gold": 1,
+          "covered": 0,
+          "partial": 0
+        },
+        "email": {
+          "gold": 15,
+          "covered": 15,
+          "partial": 0
+        },
+        "employee_id": {
+          "gold": 4,
+          "covered": 0,
+          "partial": 0
+        },
+        "employment_status": {
+          "gold": 3,
+          "covered": 0,
+          "partial": 0
+        },
+        "first_name": {
+          "gold": 18,
+          "covered": 16,
+          "partial": 0
+        },
+        "gstin": {
+          "gold": 1,
+          "covered": 0,
+          "partial": 0
+        },
+        "health_plan_beneficiary_number": {
+          "gold": 3,
+          "covered": 0,
+          "partial": 1
+        },
+        "http_cookie": {
+          "gold": 2,
+          "covered": 1,
+          "partial": 0
+        },
+        "iban": {
+          "gold": 1,
+          "covered": 1,
+          "partial": 0
+        },
+        "id_in_context": {
+          "gold": 1,
+          "covered": 1,
+          "partial": 0
+        },
+        "ifsc": {
+          "gold": 3,
+          "covered": 0,
+          "partial": 0
+        },
+        "indian_passport": {
+          "gold": 2,
+          "covered": 2,
+          "partial": 0
+        },
+        "ip_address": {
+          "gold": 8,
+          "covered": 8,
+          "partial": 0
+        },
+        "ipv4": {
+          "gold": 6,
+          "covered": 6,
+          "partial": 0
+        },
+        "last_name": {
+          "gold": 12,
+          "covered": 11,
+          "partial": 0
+        },
+        "license_plate": {
+          "gold": 2,
+          "covered": 2,
+          "partial": 0
+        },
+        "location": {
+          "gold": 4,
+          "covered": 2,
+          "partial": 0
+        },
+        "mac_address": {
+          "gold": 1,
+          "covered": 1,
+          "partial": 0
+        },
+        "medical_record_number": {
+          "gold": 20,
+          "covered": 0,
+          "partial": 0
+        },
+        "name": {
+          "gold": 61,
+          "covered": 3,
+          "partial": 42
+        },
+        "occupation": {
+          "gold": 3,
+          "covered": 0,
+          "partial": 0
+        },
+        "organization": {
+          "gold": 5,
+          "covered": 0,
+          "partial": 0
+        },
+        "pan": {
+          "gold": 5,
+          "covered": 4,
+          "partial": 0
+        },
+        "passport_number": {
+          "gold": 1,
+          "covered": 0,
+          "partial": 0
+        },
+        "password": {
+          "gold": 9,
+          "covered": 0,
+          "partial": 0
+        },
+        "phone_number": {
+          "gold": 14,
+          "covered": 14,
+          "partial": 0
+        },
+        "pin": {
+          "gold": 2,
+          "covered": 1,
+          "partial": 0
+        },
+        "postcode": {
+          "gold": 2,
+          "covered": 2,
+          "partial": 0
+        },
+        "private_key": {
+          "gold": 7,
+          "covered": 0,
+          "partial": 0
+        },
+        "race_ethnicity": {
+          "gold": 5,
+          "covered": 0,
+          "partial": 0
+        },
+        "religious_belief": {
+          "gold": 1,
+          "covered": 0,
+          "partial": 0
+        },
+        "ssn": {
+          "gold": 20,
+          "covered": 20,
+          "partial": 0
+        },
+        "state": {
+          "gold": 4,
+          "covered": 2,
+          "partial": 0
+        },
+        "street_address": {
+          "gold": 31,
+          "covered": 0,
+          "partial": 24
+        },
+        "time": {
+          "gold": 3,
+          "covered": 0,
+          "partial": 0
+        },
+        "upi_id": {
+          "gold": 2,
+          "covered": 1,
+          "partial": 0
+        },
+        "url": {
+          "gold": 3,
+          "covered": 3,
+          "partial": 0
+        },
+        "user_name": {
+          "gold": 5,
+          "covered": 2,
+          "partial": 0
+        },
+        "username": {
+          "gold": 9,
+          "covered": 0,
+          "partial": 0
+        },
+        "vehicle_identifier": {
+          "gold": 2,
+          "covered": 1,
+          "partial": 0
+        },
+        "vehicle_registration": {
+          "gold": 1,
+          "covered": 0,
+          "partial": 0
+        }
+      },
+      "median_ms": 18.33335,
+      "p95_ms": 35.4628,
+      "p99_ms": 57.6128,
+      "docs_s": 50.39699603665424,
+      "chars_s": 13870.09325922119,
+      "docs_s_by_run": [
+        50.39699603665424,
+        43.74006098239302,
+        53.071260373441234
+      ],
+      "changed_documents": 96,
+      "unlabeled_changed": 7
+    },
+    "balanced": {
+      "versions": {
+        "python": "3.12.10",
+        "veilspan": "0.3.0",
+        "google-re2": "1.1.20261208",
+        "ahocorasick-rs": "1.0.4",
+        "cli": "1.4.0"
+      },
+      "gold": 431,
+      "predicted": 474,
+      "exact": 294,
+      "raw_predicted": 474,
+      "raw_exact": 294,
+      "extra_chars": 1273,
+      "other_chars": 25448,
+      "sensitive_chars": 7578,
+      "exposed_chars": 1398,
+      "positive_docs": 95,
+      "leak_docs": 63,
+      "direct_gold": 256,
+      "direct_covered": 197,
+      "partial": 35,
+      "fully_covered": 307,
+      "precision": 0.620253164556962,
+      "recall": 0.6821345707656613,
+      "f1": 0.6497237569060773,
+      "raw_f1": 0.6497237569060773,
+      "full_recall": 0.7122969837587007,
+      "missed": 89,
+      "direct_recall": 0.76953125,
+      "leak_rate": 0.6631578947368421,
+      "exposed_rate": 0.18448139350752177,
+      "extra_rate": 0.05002357749135492,
+      "by_type": {
+        "aadhaar": {
+          "gold": 3,
+          "covered": 3,
+          "partial": 0
+        },
+        "account_id": {
+          "gold": 4,
+          "covered": 4,
+          "partial": 0
+        },
+        "account_number": {
+          "gold": 5,
+          "covered": 5,
+          "partial": 0
+        },
+        "address": {
+          "gold": 12,
+          "covered": 10,
+          "partial": 1
+        },
+        "api_key": {
+          "gold": 5,
+          "covered": 4,
+          "partial": 0
+        },
+        "auth_token": {
+          "gold": 4,
+          "covered": 4,
+          "partial": 0
+        },
+        "bank_routing_number": {
+          "gold": 4,
+          "covered": 1,
+          "partial": 0
+        },
+        "bban": {
+          "gold": 1,
+          "covered": 0,
+          "partial": 0
+        },
+        "biometric_identifier": {
+          "gold": 4,
+          "covered": 0,
+          "partial": 0
+        },
+        "blood_type": {
+          "gold": 2,
+          "covered": 0,
+          "partial": 0
+        },
+        "certificate_license_number": {
+          "gold": 1,
+          "covered": 0,
+          "partial": 0
+        },
+        "city": {
+          "gold": 3,
+          "covered": 3,
+          "partial": 0
+        },
+        "company": {
+          "gold": 7,
+          "covered": 0,
+          "partial": 0
+        },
+        "company_name": {
+          "gold": 2,
+          "covered": 1,
+          "partial": 0
+        },
+        "country": {
+          "gold": 4,
+          "covered": 1,
+          "partial": 0
+        },
+        "county": {
+          "gold": 2,
+          "covered": 1,
+          "partial": 0
+        },
+        "credit_card_number": {
+          "gold": 4,
+          "covered": 4,
+          "partial": 0
+        },
+        "credit_card_security_code": {
+          "gold": 2,
+          "covered": 0,
+          "partial": 0
+        },
+        "credit_debit_card": {
+          "gold": 2,
+          "covered": 2,
+          "partial": 0
+        },
+        "customer_id": {
+          "gold": 10,
+          "covered": 7,
+          "partial": 0
+        },
+        "database_uri": {
+          "gold": 5,
+          "covered": 5,
+          "partial": 0
+        },
+        "date": {
+          "gold": 17,
+          "covered": 14,
+          "partial": 1
+        },
+        "date_of_birth": {
+          "gold": 24,
+          "covered": 24,
+          "partial": 0
+        },
+        "date_time": {
+          "gold": 2,
+          "covered": 0,
+          "partial": 2
+        },
+        "education_level": {
+          "gold": 1,
+          "covered": 0,
+          "partial": 0
+        },
+        "email": {
+          "gold": 15,
+          "covered": 15,
+          "partial": 0
+        },
+        "employee_id": {
+          "gold": 4,
+          "covered": 1,
+          "partial": 0
+        },
+        "employment_status": {
+          "gold": 3,
+          "covered": 0,
+          "partial": 0
+        },
+        "first_name": {
+          "gold": 18,
+          "covered": 16,
+          "partial": 0
+        },
+        "gstin": {
+          "gold": 1,
+          "covered": 1,
+          "partial": 0
+        },
+        "health_plan_beneficiary_number": {
+          "gold": 3,
+          "covered": 0,
+          "partial": 1
+        },
+        "http_cookie": {
+          "gold": 2,
+          "covered": 1,
+          "partial": 1
+        },
+        "iban": {
+          "gold": 1,
+          "covered": 1,
+          "partial": 0
+        },
+        "id_in_context": {
+          "gold": 1,
+          "covered": 1,
+          "partial": 0
+        },
+        "ifsc": {
+          "gold": 3,
+          "covered": 3,
+          "partial": 0
+        },
+        "indian_passport": {
+          "gold": 2,
+          "covered": 2,
+          "partial": 0
+        },
+        "ip_address": {
+          "gold": 8,
+          "covered": 8,
+          "partial": 0
+        },
+        "ipv4": {
+          "gold": 6,
+          "covered": 6,
+          "partial": 0
+        },
+        "last_name": {
+          "gold": 12,
+          "covered": 11,
+          "partial": 0
+        },
+        "license_plate": {
+          "gold": 2,
+          "covered": 2,
+          "partial": 0
+        },
+        "location": {
+          "gold": 4,
+          "covered": 2,
+          "partial": 0
+        },
+        "mac_address": {
+          "gold": 1,
+          "covered": 1,
+          "partial": 0
+        },
+        "medical_record_number": {
+          "gold": 20,
+          "covered": 19,
+          "partial": 0
+        },
+        "name": {
+          "gold": 61,
+          "covered": 25,
+          "partial": 25
+        },
+        "occupation": {
+          "gold": 3,
+          "covered": 0,
+          "partial": 0
+        },
+        "organization": {
+          "gold": 5,
+          "covered": 0,
+          "partial": 0
+        },
+        "pan": {
+          "gold": 5,
+          "covered": 5,
+          "partial": 0
+        },
+        "passport_number": {
+          "gold": 1,
+          "covered": 0,
+          "partial": 0
+        },
+        "password": {
+          "gold": 9,
+          "covered": 8,
+          "partial": 0
+        },
+        "phone_number": {
+          "gold": 14,
+          "covered": 14,
+          "partial": 0
+        },
+        "pin": {
+          "gold": 2,
+          "covered": 1,
+          "partial": 0
+        },
+        "postcode": {
+          "gold": 2,
+          "covered": 2,
+          "partial": 0
+        },
+        "private_key": {
+          "gold": 7,
+          "covered": 7,
+          "partial": 0
+        },
+        "race_ethnicity": {
+          "gold": 5,
+          "covered": 0,
+          "partial": 0
+        },
+        "religious_belief": {
+          "gold": 1,
+          "covered": 0,
+          "partial": 0
+        },
+        "ssn": {
+          "gold": 20,
+          "covered": 20,
+          "partial": 0
+        },
+        "state": {
+          "gold": 4,
+          "covered": 2,
+          "partial": 0
+        },
+        "street_address": {
+          "gold": 31,
+          "covered": 23,
+          "partial": 4
+        },
+        "time": {
+          "gold": 3,
+          "covered": 2,
+          "partial": 0
+        },
+        "upi_id": {
+          "gold": 2,
+          "covered": 2,
+          "partial": 0
+        },
+        "url": {
+          "gold": 3,
+          "covered": 3,
+          "partial": 0
+        },
+        "user_name": {
+          "gold": 5,
+          "covered": 2,
+          "partial": 0
+        },
+        "username": {
+          "gold": 9,
+          "covered": 6,
+          "partial": 0
+        },
+        "vehicle_identifier": {
+          "gold": 2,
+          "covered": 1,
+          "partial": 0
+        },
+        "vehicle_registration": {
+          "gold": 1,
+          "covered": 1,
+          "partial": 0
+        }
+      },
+      "median_ms": 16.06315,
+      "p95_ms": 29.0076,
+      "p99_ms": 36.102,
+      "docs_s": 58.568295097916675,
+      "chars_s": 16118.9709491983,
+      "docs_s_by_run": [
+        66.76485551417618,
+        58.568295097916675,
+        51.24981208402236
+      ],
+      "changed_documents": 104,
+      "unlabeled_changed": 11
+    },
+    "presidio": {
+      "versions": {
+        "python": "3.12.10",
+        "presidio-analyzer": "2.2.366",
+        "spacy": "3.8.21",
+        "en-core-web-sm": "3.8.0",
+        "presidio-anonymizer": "2.2.366"
+      },
+      "gold": 431,
+      "predicted": 652,
+      "exact": 209,
+      "raw_predicted": 726,
+      "raw_exact": 211,
+      "extra_chars": 4086,
+      "other_chars": 25448,
+      "sensitive_chars": 7578,
+      "exposed_chars": 3333,
+      "positive_docs": 95,
+      "leak_docs": 84,
+      "direct_gold": 256,
+      "direct_covered": 157,
+      "partial": 79,
+      "fully_covered": 247,
+      "precision": 0.3205521472392638,
+      "recall": 0.48491879350348027,
+      "f1": 0.38596491228070173,
+      "raw_f1": 0.3647363872082973,
+      "full_recall": 0.5730858468677494,
+      "missed": 105,
+      "direct_recall": 0.61328125,
+      "leak_rate": 0.8842105263157894,
+      "exposed_rate": 0.4398258115597783,
+      "extra_rate": 0.1605627161270041,
+      "by_type": {
+        "aadhaar": {
+          "gold": 3,
+          "covered": 3,
+          "partial": 0
+        },
+        "account_id": {
+          "gold": 4,
+          "covered": 0,
+          "partial": 1
+        },
+        "account_number": {
+          "gold": 5,
+          "covered": 5,
+          "partial": 0
+        },
+        "address": {
+          "gold": 12,
+          "covered": 0,
+          "partial": 12
+        },
+        "api_key": {
+          "gold": 5,
+          "covered": 0,
+          "partial": 1
+        },
+        "auth_token": {
+          "gold": 4,
+          "covered": 2,
+          "partial": 0
+        },
+        "bank_routing_number": {
+          "gold": 4,
+          "covered": 4,
+          "partial": 0
+        },
+        "bban": {
+          "gold": 1,
+          "covered": 0,
+          "partial": 0
+        },
+        "biometric_identifier": {
+          "gold": 4,
+          "covered": 3,
+          "partial": 1
+        },
+        "blood_type": {
+          "gold": 2,
+          "covered": 0,
+          "partial": 0
+        },
+        "certificate_license_number": {
+          "gold": 1,
+          "covered": 1,
+          "partial": 0
+        },
+        "city": {
+          "gold": 3,
+          "covered": 3,
+          "partial": 0
+        },
+        "company": {
+          "gold": 7,
+          "covered": 5,
+          "partial": 2
+        },
+        "company_name": {
+          "gold": 2,
+          "covered": 1,
+          "partial": 0
+        },
+        "country": {
+          "gold": 4,
+          "covered": 4,
+          "partial": 0
+        },
+        "county": {
+          "gold": 2,
+          "covered": 2,
+          "partial": 0
+        },
+        "credit_card_number": {
+          "gold": 4,
+          "covered": 3,
+          "partial": 0
+        },
+        "credit_card_security_code": {
+          "gold": 2,
+          "covered": 1,
+          "partial": 0
+        },
+        "credit_debit_card": {
+          "gold": 2,
+          "covered": 2,
+          "partial": 0
+        },
+        "customer_id": {
+          "gold": 10,
+          "covered": 2,
+          "partial": 4
+        },
+        "database_uri": {
+          "gold": 5,
+          "covered": 0,
+          "partial": 5
+        },
+        "date": {
+          "gold": 17,
+          "covered": 17,
+          "partial": 0
+        },
+        "date_of_birth": {
+          "gold": 24,
+          "covered": 22,
+          "partial": 2
+        },
+        "date_time": {
+          "gold": 2,
+          "covered": 1,
+          "partial": 1
+        },
+        "education_level": {
+          "gold": 1,
+          "covered": 0,
+          "partial": 0
+        },
+        "email": {
+          "gold": 15,
+          "covered": 15,
+          "partial": 0
+        },
+        "employee_id": {
+          "gold": 4,
+          "covered": 4,
+          "partial": 0
+        },
+        "employment_status": {
+          "gold": 3,
+          "covered": 0,
+          "partial": 0
+        },
+        "first_name": {
+          "gold": 18,
+          "covered": 14,
+          "partial": 0
+        },
+        "gstin": {
+          "gold": 1,
+          "covered": 0,
+          "partial": 0
+        },
+        "health_plan_beneficiary_number": {
+          "gold": 3,
+          "covered": 0,
+          "partial": 2
+        },
+        "http_cookie": {
+          "gold": 2,
+          "covered": 0,
+          "partial": 1
+        },
+        "iban": {
+          "gold": 1,
+          "covered": 1,
+          "partial": 0
+        },
+        "id_in_context": {
+          "gold": 1,
+          "covered": 1,
+          "partial": 0
+        },
+        "ifsc": {
+          "gold": 3,
+          "covered": 0,
+          "partial": 0
+        },
+        "indian_passport": {
+          "gold": 2,
+          "covered": 2,
+          "partial": 0
+        },
+        "ip_address": {
+          "gold": 8,
+          "covered": 8,
+          "partial": 0
+        },
+        "ipv4": {
+          "gold": 6,
+          "covered": 6,
+          "partial": 0
+        },
+        "last_name": {
+          "gold": 12,
+          "covered": 9,
+          "partial": 0
+        },
+        "license_plate": {
+          "gold": 2,
+          "covered": 2,
+          "partial": 0
+        },
+        "location": {
+          "gold": 4,
+          "covered": 3,
+          "partial": 0
+        },
+        "mac_address": {
+          "gold": 1,
+          "covered": 1,
+          "partial": 0
+        },
+        "medical_record_number": {
+          "gold": 20,
+          "covered": 4,
+          "partial": 10
+        },
+        "name": {
+          "gold": 61,
+          "covered": 41,
+          "partial": 10
+        },
+        "occupation": {
+          "gold": 3,
+          "covered": 0,
+          "partial": 1
+        },
+        "organization": {
+          "gold": 5,
+          "covered": 5,
+          "partial": 0
+        },
+        "pan": {
+          "gold": 5,
+          "covered": 1,
+          "partial": 0
+        },
+        "passport_number": {
+          "gold": 1,
+          "covered": 1,
+          "partial": 0
+        },
+        "password": {
+          "gold": 9,
+          "covered": 1,
+          "partial": 0
+        },
+        "phone_number": {
+          "gold": 14,
+          "covered": 12,
+          "partial": 0
+        },
+        "pin": {
+          "gold": 2,
+          "covered": 2,
+          "partial": 0
+        },
+        "postcode": {
+          "gold": 2,
+          "covered": 1,
+          "partial": 0
+        },
+        "private_key": {
+          "gold": 7,
+          "covered": 0,
+          "partial": 3
+        },
+        "race_ethnicity": {
+          "gold": 5,
+          "covered": 1,
+          "partial": 0
+        },
+        "religious_belief": {
+          "gold": 1,
+          "covered": 0,
+          "partial": 0
+        },
+        "ssn": {
+          "gold": 20,
+          "covered": 20,
+          "partial": 0
+        },
+        "state": {
+          "gold": 4,
+          "covered": 3,
+          "partial": 0
+        },
+        "street_address": {
+          "gold": 31,
+          "covered": 0,
+          "partial": 23
+        },
+        "time": {
+          "gold": 3,
+          "covered": 1,
+          "partial": 0
+        },
+        "upi_id": {
+          "gold": 2,
+          "covered": 0,
+          "partial": 0
+        },
+        "url": {
+          "gold": 3,
+          "covered": 3,
+          "partial": 0
+        },
+        "user_name": {
+          "gold": 5,
+          "covered": 2,
+          "partial": 0
+        },
+        "username": {
+          "gold": 9,
+          "covered": 1,
+          "partial": 0
+        },
+        "vehicle_identifier": {
+          "gold": 2,
+          "covered": 0,
+          "partial": 0
+        },
+        "vehicle_registration": {
+          "gold": 1,
+          "covered": 1,
+          "partial": 0
+        }
+      },
+      "median_ms": 17.164900000000003,
+      "p95_ms": 46.8505,
+      "p99_ms": 84.3328,
+      "docs_s": 47.929461253284316,
+      "chars_s": 13190.986561258065,
+      "docs_s_by_run": [
+        45.24034100811841,
+        47.929461253284316,
+        51.5989348947859
+      ],
+      "changed_documents": 115,
+      "unlabeled_changed": 20
+    },
+    "high_recall": {
+      "versions": {
+        "python": "3.12.10",
+        "presidio-analyzer": "2.2.366",
+        "spacy": "3.8.21",
+        "en-core-web-sm": "3.8.0",
+        "veilspan": "0.3.0",
+        "google-re2": "1.1.20261208",
+        "ahocorasick-rs": "1.0.4",
+        "cli": "1.4.0"
+      },
+      "gold": 431,
+      "predicted": 724,
+      "exact": 315,
+      "raw_predicted": 724,
+      "raw_exact": 315,
+      "extra_chars": 4403,
+      "other_chars": 25448,
+      "sensitive_chars": 7578,
+      "exposed_chars": 613,
+      "positive_docs": 95,
+      "leak_docs": 38,
+      "direct_gold": 256,
+      "direct_covered": 227,
+      "partial": 30,
+      "fully_covered": 367,
+      "precision": 0.4350828729281768,
+      "recall": 0.7308584686774942,
+      "f1": 0.5454545454545454,
+      "raw_f1": 0.5454545454545454,
+      "full_recall": 0.851508120649652,
+      "missed": 34,
+      "direct_recall": 0.88671875,
+      "leak_rate": 0.4,
+      "exposed_rate": 0.08089205595143838,
+      "extra_rate": 0.17301949072618672,
+      "by_type": {
+        "aadhaar": {
+          "gold": 3,
+          "covered": 3,
+          "partial": 0
+        },
+        "account_id": {
+          "gold": 4,
+          "covered": 4,
+          "partial": 0
+        },
+        "account_number": {
+          "gold": 5,
+          "covered": 5,
+          "partial": 0
+        },
+        "address": {
+          "gold": 12,
+          "covered": 10,
+          "partial": 2
+        },
+        "api_key": {
+          "gold": 5,
+          "covered": 4,
+          "partial": 1
+        },
+        "auth_token": {
+          "gold": 4,
+          "covered": 4,
+          "partial": 0
+        },
+        "bank_routing_number": {
+          "gold": 4,
+          "covered": 4,
+          "partial": 0
+        },
+        "bban": {
+          "gold": 1,
+          "covered": 0,
+          "partial": 0
+        },
+        "biometric_identifier": {
+          "gold": 4,
+          "covered": 3,
+          "partial": 1
+        },
+        "blood_type": {
+          "gold": 2,
+          "covered": 0,
+          "partial": 0
+        },
+        "certificate_license_number": {
+          "gold": 1,
+          "covered": 1,
+          "partial": 0
+        },
+        "city": {
+          "gold": 3,
+          "covered": 3,
+          "partial": 0
+        },
+        "company": {
+          "gold": 7,
+          "covered": 5,
+          "partial": 2
+        },
+        "company_name": {
+          "gold": 2,
+          "covered": 1,
+          "partial": 0
+        },
+        "country": {
+          "gold": 4,
+          "covered": 4,
+          "partial": 0
+        },
+        "county": {
+          "gold": 2,
+          "covered": 2,
+          "partial": 0
+        },
+        "credit_card_number": {
+          "gold": 4,
+          "covered": 4,
+          "partial": 0
+        },
+        "credit_card_security_code": {
+          "gold": 2,
+          "covered": 1,
+          "partial": 0
+        },
+        "credit_debit_card": {
+          "gold": 2,
+          "covered": 2,
+          "partial": 0
+        },
+        "customer_id": {
+          "gold": 10,
+          "covered": 8,
+          "partial": 0
+        },
+        "database_uri": {
+          "gold": 5,
+          "covered": 5,
+          "partial": 0
+        },
+        "date": {
+          "gold": 17,
+          "covered": 17,
+          "partial": 0
+        },
+        "date_of_birth": {
+          "gold": 24,
+          "covered": 24,
+          "partial": 0
+        },
+        "date_time": {
+          "gold": 2,
+          "covered": 1,
+          "partial": 1
+        },
+        "education_level": {
+          "gold": 1,
+          "covered": 0,
+          "partial": 0
+        },
+        "email": {
+          "gold": 15,
+          "covered": 15,
+          "partial": 0
+        },
+        "employee_id": {
+          "gold": 4,
+          "covered": 4,
+          "partial": 0
+        },
+        "employment_status": {
+          "gold": 3,
+          "covered": 0,
+          "partial": 0
+        },
+        "first_name": {
+          "gold": 18,
+          "covered": 17,
+          "partial": 0
+        },
+        "gstin": {
+          "gold": 1,
+          "covered": 1,
+          "partial": 0
+        },
+        "health_plan_beneficiary_number": {
+          "gold": 3,
+          "covered": 0,
+          "partial": 2
+        },
+        "http_cookie": {
+          "gold": 2,
+          "covered": 1,
+          "partial": 1
+        },
+        "iban": {
+          "gold": 1,
+          "covered": 1,
+          "partial": 0
+        },
+        "id_in_context": {
+          "gold": 1,
+          "covered": 1,
+          "partial": 0
+        },
+        "ifsc": {
+          "gold": 3,
+          "covered": 3,
+          "partial": 0
+        },
+        "indian_passport": {
+          "gold": 2,
+          "covered": 2,
+          "partial": 0
+        },
+        "ip_address": {
+          "gold": 8,
+          "covered": 8,
+          "partial": 0
+        },
+        "ipv4": {
+          "gold": 6,
+          "covered": 6,
+          "partial": 0
+        },
+        "last_name": {
+          "gold": 12,
+          "covered": 11,
+          "partial": 0
+        },
+        "license_plate": {
+          "gold": 2,
+          "covered": 2,
+          "partial": 0
+        },
+        "location": {
+          "gold": 4,
+          "covered": 3,
+          "partial": 0
+        },
+        "mac_address": {
+          "gold": 1,
+          "covered": 1,
+          "partial": 0
+        },
+        "medical_record_number": {
+          "gold": 20,
+          "covered": 19,
+          "partial": 0
+        },
+        "name": {
+          "gold": 61,
+          "covered": 47,
+          "partial": 11
+        },
+        "occupation": {
+          "gold": 3,
+          "covered": 0,
+          "partial": 1
+        },
+        "organization": {
+          "gold": 5,
+          "covered": 5,
+          "partial": 0
+        },
+        "pan": {
+          "gold": 5,
+          "covered": 5,
+          "partial": 0
+        },
+        "passport_number": {
+          "gold": 1,
+          "covered": 1,
+          "partial": 0
+        },
+        "password": {
+          "gold": 9,
+          "covered": 8,
+          "partial": 0
+        },
+        "phone_number": {
+          "gold": 14,
+          "covered": 14,
+          "partial": 0
+        },
+        "pin": {
+          "gold": 2,
+          "covered": 2,
+          "partial": 0
+        },
+        "postcode": {
+          "gold": 2,
+          "covered": 2,
+          "partial": 0
+        },
+        "private_key": {
+          "gold": 7,
+          "covered": 7,
+          "partial": 0
+        },
+        "race_ethnicity": {
+          "gold": 5,
+          "covered": 1,
+          "partial": 0
+        },
+        "religious_belief": {
+          "gold": 1,
+          "covered": 0,
+          "partial": 0
+        },
+        "ssn": {
+          "gold": 20,
+          "covered": 20,
+          "partial": 0
+        },
+        "state": {
+          "gold": 4,
+          "covered": 4,
+          "partial": 0
+        },
+        "street_address": {
+          "gold": 31,
+          "covered": 23,
+          "partial": 8
+        },
+        "time": {
+          "gold": 3,
+          "covered": 3,
+          "partial": 0
+        },
+        "upi_id": {
+          "gold": 2,
+          "covered": 2,
+          "partial": 0
+        },
+        "url": {
+          "gold": 3,
+          "covered": 3,
+          "partial": 0
+        },
+        "user_name": {
+          "gold": 5,
+          "covered": 2,
+          "partial": 0
+        },
+        "username": {
+          "gold": 9,
+          "covered": 6,
+          "partial": 0
+        },
+        "vehicle_identifier": {
+          "gold": 2,
+          "covered": 1,
+          "partial": 0
+        },
+        "vehicle_registration": {
+          "gold": 1,
+          "covered": 1,
+          "partial": 0
+        }
+      },
+      "median_ms": 20.76645,
+      "p95_ms": 46.3961,
+      "p99_ms": 56.8497,
+      "docs_s": 40.97847165257878,
+      "chars_s": 11277.958373317224,
+      "docs_s_by_run": [
+        40.97847165257878,
+        45.68023001518487,
+        40.79204416445843
+      ],
+      "changed_documents": 115,
+      "unlabeled_changed": 20
+    },
+    "scrubadub": {
+      "versions": {
+        "python": "3.12.10",
+        "scrubadub": "2.0.1"
+      },
+      "gold": 431,
+      "predicted": 66,
+      "exact": 47,
+      "raw_predicted": 66,
+      "raw_exact": 47,
+      "extra_chars": 107,
+      "other_chars": 25448,
+      "sensitive_chars": 7578,
+      "exposed_chars": 6489,
+      "positive_docs": 95,
+      "leak_docs": 94,
+      "direct_gold": 256,
+      "direct_covered": 44,
+      "fully_covered": 50,
+      "partial": 9,
+      "precision": 0.7121212121212122,
+      "recall": 0.10904872389791183,
+      "f1": 0.1891348088531187,
+      "raw_f1": 0.1891348088531187,
+      "full_recall": 0.11600928074245939,
+      "missed": 372,
+      "direct_recall": 0.171875,
+      "leak_rate": 0.9894736842105263,
+      "exposed_rate": 0.8562945368171021,
+      "extra_rate": 0.004204652624960704,
+      "by_type": {
+        "aadhaar": {
+          "gold": 3,
+          "covered": 0,
+          "partial": 0
+        },
+        "account_id": {
+          "gold": 4,
+          "covered": 0,
+          "partial": 1
+        },
+        "account_number": {
+          "gold": 5,
+          "covered": 0,
+          "partial": 0
+        },
+        "address": {
+          "gold": 12,
+          "covered": 0,
+          "partial": 0
+        },
+        "api_key": {
+          "gold": 5,
+          "covered": 0,
+          "partial": 0
+        },
+        "auth_token": {
+          "gold": 4,
+          "covered": 0,
+          "partial": 0
+        },
+        "bank_routing_number": {
+          "gold": 4,
+          "covered": 0,
+          "partial": 0
+        },
+        "bban": {
+          "gold": 1,
+          "covered": 0,
+          "partial": 0
+        },
+        "biometric_identifier": {
+          "gold": 4,
+          "covered": 0,
+          "partial": 2
+        },
+        "blood_type": {
+          "gold": 2,
+          "covered": 0,
+          "partial": 0
+        },
+        "certificate_license_number": {
+          "gold": 1,
+          "covered": 0,
+          "partial": 0
+        },
+        "city": {
+          "gold": 3,
+          "covered": 0,
+          "partial": 0
+        },
+        "company": {
+          "gold": 7,
+          "covered": 0,
+          "partial": 0
+        },
+        "company_name": {
+          "gold": 2,
+          "covered": 0,
+          "partial": 0
+        },
+        "country": {
+          "gold": 4,
+          "covered": 0,
+          "partial": 0
+        },
+        "county": {
+          "gold": 2,
+          "covered": 0,
+          "partial": 0
+        },
+        "credit_card_number": {
+          "gold": 4,
+          "covered": 0,
+          "partial": 0
+        },
+        "credit_card_security_code": {
+          "gold": 2,
+          "covered": 0,
+          "partial": 0
+        },
+        "credit_debit_card": {
+          "gold": 2,
+          "covered": 0,
+          "partial": 0
+        },
+        "customer_id": {
+          "gold": 10,
+          "covered": 0,
+          "partial": 0
+        },
+        "database_uri": {
+          "gold": 5,
+          "covered": 0,
+          "partial": 5
+        },
+        "date": {
+          "gold": 17,
+          "covered": 0,
+          "partial": 0
+        },
+        "date_of_birth": {
+          "gold": 24,
+          "covered": 0,
+          "partial": 0
+        },
+        "date_time": {
+          "gold": 2,
+          "covered": 0,
+          "partial": 0
+        },
+        "education_level": {
+          "gold": 1,
+          "covered": 0,
+          "partial": 0
+        },
+        "email": {
+          "gold": 15,
+          "covered": 15,
+          "partial": 0
+        },
+        "employee_id": {
+          "gold": 4,
+          "covered": 0,
+          "partial": 0
+        },
+        "employment_status": {
+          "gold": 3,
+          "covered": 0,
+          "partial": 0
+        },
+        "first_name": {
+          "gold": 18,
+          "covered": 0,
+          "partial": 0
+        },
+        "gstin": {
+          "gold": 1,
+          "covered": 0,
+          "partial": 0
+        },
+        "health_plan_beneficiary_number": {
+          "gold": 3,
+          "covered": 0,
+          "partial": 0
+        },
+        "http_cookie": {
+          "gold": 2,
+          "covered": 0,
+          "partial": 0
+        },
+        "iban": {
+          "gold": 1,
+          "covered": 0,
+          "partial": 0
+        },
+        "id_in_context": {
+          "gold": 1,
+          "covered": 1,
+          "partial": 0
+        },
+        "ifsc": {
+          "gold": 3,
+          "covered": 0,
+          "partial": 0
+        },
+        "indian_passport": {
+          "gold": 2,
+          "covered": 0,
+          "partial": 0
+        },
+        "ip_address": {
+          "gold": 8,
+          "covered": 1,
+          "partial": 0
+        },
+        "ipv4": {
+          "gold": 6,
+          "covered": 0,
+          "partial": 0
+        },
+        "last_name": {
+          "gold": 12,
+          "covered": 0,
+          "partial": 0
+        },
+        "license_plate": {
+          "gold": 2,
+          "covered": 0,
+          "partial": 0
+        },
+        "location": {
+          "gold": 4,
+          "covered": 0,
+          "partial": 0
+        },
+        "mac_address": {
+          "gold": 1,
+          "covered": 0,
+          "partial": 0
+        },
+        "medical_record_number": {
+          "gold": 20,
+          "covered": 0,
+          "partial": 1
+        },
+        "name": {
+          "gold": 61,
+          "covered": 0,
+          "partial": 0
+        },
+        "occupation": {
+          "gold": 3,
+          "covered": 0,
+          "partial": 0
+        },
+        "organization": {
+          "gold": 5,
+          "covered": 0,
+          "partial": 0
+        },
+        "pan": {
+          "gold": 5,
+          "covered": 0,
+          "partial": 0
+        },
+        "passport_number": {
+          "gold": 1,
+          "covered": 0,
+          "partial": 0
+        },
+        "password": {
+          "gold": 9,
+          "covered": 1,
+          "partial": 0
+        },
+        "phone_number": {
+          "gold": 14,
+          "covered": 11,
+          "partial": 0
+        },
+        "pin": {
+          "gold": 2,
+          "covered": 0,
+          "partial": 0
+        },
+        "postcode": {
+          "gold": 2,
+          "covered": 0,
+          "partial": 0
+        },
+        "private_key": {
+          "gold": 7,
+          "covered": 0,
+          "partial": 0
+        },
+        "race_ethnicity": {
+          "gold": 5,
+          "covered": 0,
+          "partial": 0
+        },
+        "religious_belief": {
+          "gold": 1,
+          "covered": 0,
+          "partial": 0
+        },
+        "ssn": {
+          "gold": 20,
+          "covered": 18,
+          "partial": 0
+        },
+        "state": {
+          "gold": 4,
+          "covered": 0,
+          "partial": 0
+        },
+        "street_address": {
+          "gold": 31,
+          "covered": 0,
+          "partial": 0
+        },
+        "time": {
+          "gold": 3,
+          "covered": 0,
+          "partial": 0
+        },
+        "upi_id": {
+          "gold": 2,
+          "covered": 0,
+          "partial": 0
+        },
+        "url": {
+          "gold": 3,
+          "covered": 3,
+          "partial": 0
+        },
+        "user_name": {
+          "gold": 5,
+          "covered": 0,
+          "partial": 0
+        },
+        "username": {
+          "gold": 9,
+          "covered": 0,
+          "partial": 0
+        },
+        "vehicle_identifier": {
+          "gold": 2,
+          "covered": 0,
+          "partial": 0
+        },
+        "vehicle_registration": {
+          "gold": 1,
+          "covered": 0,
+          "partial": 0
+        }
+      },
+      "median_ms": 0.42125,
+      "p95_ms": 5.7119,
+      "p99_ms": 17.0107,
+      "docs_s": 684.6173331416405,
+      "chars_s": 188418.10036946516,
+      "docs_s_by_run": [
+        1121.6221647494717,
+        597.4536525329048,
+        684.6173331416405
+      ],
+      "changed_documents": 43,
+      "unlabeled_changed": 1
+    },
+    "structured": {
+      "versions": {
+        "python": "3.12.10",
+        "veilspan": "0.3.0",
+        "google-re2": "1.1.20261208",
+        "ahocorasick-rs": "1.0.4"
+      },
+      "gold": 431,
+      "predicted": 359,
+      "exact": 257,
+      "raw_predicted": 359,
+      "raw_exact": 257,
+      "extra_chars": 1045,
+      "other_chars": 25448,
+      "sensitive_chars": 7578,
+      "exposed_chars": 2158,
+      "positive_docs": 95,
+      "leak_docs": 69,
+      "direct_gold": 256,
+      "direct_covered": 173,
+      "fully_covered": 270,
+      "partial": 6,
+      "precision": 0.7158774373259053,
+      "recall": 0.5962877030162413,
+      "f1": 0.6506329113924051,
+      "raw_f1": 0.6506329113924051,
+      "full_recall": 0.6264501160092807,
+      "missed": 155,
+      "direct_recall": 0.67578125,
+      "leak_rate": 0.7263157894736842,
+      "exposed_rate": 0.28477170757455794,
+      "extra_rate": 0.04106413077648538,
+      "by_type": {
+        "aadhaar": {
+          "gold": 3,
+          "covered": 3,
+          "partial": 0
+        },
+        "account_id": {
+          "gold": 4,
+          "covered": 4,
+          "partial": 0
+        },
+        "account_number": {
+          "gold": 5,
+          "covered": 3,
+          "partial": 0
+        },
+        "address": {
+          "gold": 12,
+          "covered": 10,
+          "partial": 0
+        },
+        "api_key": {
+          "gold": 5,
+          "covered": 4,
+          "partial": 0
+        },
+        "auth_token": {
+          "gold": 4,
+          "covered": 4,
+          "partial": 0
+        },
+        "bank_routing_number": {
+          "gold": 4,
+          "covered": 1,
+          "partial": 0
+        },
+        "bban": {
+          "gold": 1,
+          "covered": 0,
+          "partial": 0
+        },
+        "biometric_identifier": {
+          "gold": 4,
+          "covered": 0,
+          "partial": 0
+        },
+        "blood_type": {
+          "gold": 2,
+          "covered": 0,
+          "partial": 0
+        },
+        "certificate_license_number": {
+          "gold": 1,
+          "covered": 0,
+          "partial": 0
+        },
+        "city": {
+          "gold": 3,
+          "covered": 2,
+          "partial": 0
+        },
+        "company": {
+          "gold": 7,
+          "covered": 0,
+          "partial": 0
+        },
+        "company_name": {
+          "gold": 2,
+          "covered": 0,
+          "partial": 0
+        },
+        "country": {
+          "gold": 4,
+          "covered": 1,
+          "partial": 0
+        },
+        "county": {
+          "gold": 2,
+          "covered": 1,
+          "partial": 0
+        },
+        "credit_card_number": {
+          "gold": 4,
+          "covered": 2,
+          "partial": 0
+        },
+        "credit_card_security_code": {
+          "gold": 2,
+          "covered": 0,
+          "partial": 0
+        },
+        "credit_debit_card": {
+          "gold": 2,
+          "covered": 2,
+          "partial": 0
+        },
+        "customer_id": {
+          "gold": 10,
+          "covered": 7,
+          "partial": 0
+        },
+        "database_uri": {
+          "gold": 5,
+          "covered": 5,
+          "partial": 0
+        },
+        "date": {
+          "gold": 17,
+          "covered": 14,
+          "partial": 1
+        },
+        "date_of_birth": {
+          "gold": 24,
+          "covered": 24,
+          "partial": 0
+        },
+        "date_time": {
+          "gold": 2,
+          "covered": 0,
+          "partial": 2
+        },
+        "education_level": {
+          "gold": 1,
+          "covered": 0,
+          "partial": 0
+        },
+        "email": {
+          "gold": 15,
+          "covered": 15,
+          "partial": 0
+        },
+        "employee_id": {
+          "gold": 4,
+          "covered": 1,
+          "partial": 0
+        },
+        "employment_status": {
+          "gold": 3,
+          "covered": 0,
+          "partial": 0
+        },
+        "first_name": {
+          "gold": 18,
+          "covered": 8,
+          "partial": 0
+        },
+        "gstin": {
+          "gold": 1,
+          "covered": 1,
+          "partial": 0
+        },
+        "health_plan_beneficiary_number": {
+          "gold": 3,
+          "covered": 0,
+          "partial": 0
+        },
+        "http_cookie": {
+          "gold": 2,
+          "covered": 0,
+          "partial": 1
+        },
+        "iban": {
+          "gold": 1,
+          "covered": 1,
+          "partial": 0
+        },
+        "id_in_context": {
+          "gold": 1,
+          "covered": 1,
+          "partial": 0
+        },
+        "ifsc": {
+          "gold": 3,
+          "covered": 3,
+          "partial": 0
+        },
+        "indian_passport": {
+          "gold": 2,
+          "covered": 2,
+          "partial": 0
+        },
+        "ip_address": {
+          "gold": 8,
+          "covered": 8,
+          "partial": 0
+        },
+        "ipv4": {
+          "gold": 6,
+          "covered": 6,
+          "partial": 0
+        },
+        "last_name": {
+          "gold": 12,
+          "covered": 6,
+          "partial": 0
+        },
+        "license_plate": {
+          "gold": 2,
+          "covered": 0,
+          "partial": 0
+        },
+        "location": {
+          "gold": 4,
+          "covered": 0,
+          "partial": 0
+        },
+        "mac_address": {
+          "gold": 1,
+          "covered": 0,
+          "partial": 0
+        },
+        "medical_record_number": {
+          "gold": 20,
+          "covered": 19,
+          "partial": 0
+        },
+        "name": {
+          "gold": 61,
+          "covered": 24,
+          "partial": 0
+        },
+        "occupation": {
+          "gold": 3,
+          "covered": 0,
+          "partial": 0
+        },
+        "organization": {
+          "gold": 5,
+          "covered": 0,
+          "partial": 0
+        },
+        "pan": {
+          "gold": 5,
+          "covered": 5,
+          "partial": 0
+        },
+        "passport_number": {
+          "gold": 1,
+          "covered": 0,
+          "partial": 0
+        },
+        "password": {
+          "gold": 9,
+          "covered": 8,
+          "partial": 0
+        },
+        "phone_number": {
+          "gold": 14,
+          "covered": 11,
+          "partial": 0
+        },
+        "pin": {
+          "gold": 2,
+          "covered": 0,
+          "partial": 0
+        },
+        "postcode": {
+          "gold": 2,
+          "covered": 2,
+          "partial": 0
+        },
+        "private_key": {
+          "gold": 7,
+          "covered": 7,
+          "partial": 0
+        },
+        "race_ethnicity": {
+          "gold": 5,
+          "covered": 0,
+          "partial": 0
+        },
+        "religious_belief": {
+          "gold": 1,
+          "covered": 0,
+          "partial": 0
+        },
+        "ssn": {
+          "gold": 20,
+          "covered": 17,
+          "partial": 0
+        },
+        "state": {
+          "gold": 4,
+          "covered": 1,
+          "partial": 0
+        },
+        "street_address": {
+          "gold": 31,
+          "covered": 23,
+          "partial": 2
+        },
+        "time": {
+          "gold": 3,
+          "covered": 2,
+          "partial": 0
+        },
+        "upi_id": {
+          "gold": 2,
+          "covered": 2,
+          "partial": 0
+        },
+        "url": {
+          "gold": 3,
+          "covered": 2,
+          "partial": 0
+        },
+        "user_name": {
+          "gold": 5,
+          "covered": 1,
+          "partial": 0
+        },
+        "username": {
+          "gold": 9,
+          "covered": 6,
+          "partial": 0
+        },
+        "vehicle_identifier": {
+          "gold": 2,
+          "covered": 0,
+          "partial": 0
+        },
+        "vehicle_registration": {
+          "gold": 1,
+          "covered": 1,
+          "partial": 0
+        }
+      },
+      "median_ms": 0.0809,
+      "p95_ms": 0.385,
+      "p99_ms": 0.9116,
+      "docs_s": 12851.680892763432,
+      "chars_s": 3536996.776370043,
+      "docs_s_by_run": [
+        3958.305845098298,
+        13102.868436281842,
+        12851.680892763432
+      ],
+      "changed_documents": 91,
+      "unlabeled_changed": 6
+    }
+  }
+}

@@ -42,11 +42,11 @@ def test_reject_changes_between_passes():
 
 
 def test_short_text_report_matches_pinned_wheel_and_sources(tmp_path):
-    report = json.loads((HERE / "short-text.json").read_text(encoding="utf8"))
+    report = json.loads((HERE / "short-text-v0.3.0.json").read_text(encoding="utf8"))
     earlier = json.loads(
-        (HERE / "results-expanded-v0.2.0.json").read_text(encoding="utf8")
+        (HERE / "results-expanded-v0.3.0.json").read_text(encoding="utf8")
     )
-    wheel = HERE.parent / "try/vendor/veilspan-0.2.0-py3-none-any.whl"
+    wheel = HERE.parent / "try/vendor/veilspan-0.3.0-py3-none-any.whl"
     assert (
         report["release_wheel_sha256"]
         == RELEASE_SHA256
@@ -68,7 +68,7 @@ def test_short_text_report_matches_pinned_wheel_and_sources(tmp_path):
     assert set(report["results"]) == set(SYSTEMS)
     for system, row in report["results"].items():
         if system in {"balanced", "high_recall", "structured"}:
-            assert row["versions"]["veilspan"] == "0.2.0"
+            assert row["versions"]["veilspan"] == "0.3.0"
         assert row["gold"] == report["labels"]
         assert row["fully_covered"] + row["partial"] + row["missed"] == row["gold"]
         assert sum(x["gold"] for x in row["by_type"].values()) == row["gold"]
@@ -87,9 +87,9 @@ def test_short_text_report_matches_pinned_wheel_and_sources(tmp_path):
         assert not {"texts", "spans", "outputs", "predictions"}.intersection(row)
     versions = report["results"]["presidio"]["versions"]
     assert versions["presidio-analyzer"] == versions["presidio-anonymizer"]
-    short_text.write_report(report, tmp_path / "short-text")
-    source = (HERE / "short-text.csv").read_text(encoding="utf8")
-    assert (tmp_path / "short-text.csv").read_text(encoding="utf8") == source
+    short_text.write_report(report, tmp_path / "short-text-v0.3.0")
+    source = (HERE / "short-text-v0.3.0.csv").read_text(encoding="utf8")
+    assert (tmp_path / "short-text-v0.3.0.csv").read_text(encoding="utf8") == source
     rows = list(csv.DictReader(source.splitlines()))
     assert [r["system"] for r in rows] == sorted(
         SYSTEMS, key=lambda k: -report["results"][k]["docs_s"]
@@ -98,8 +98,8 @@ def test_short_text_report_matches_pinned_wheel_and_sources(tmp_path):
 
 
 def test_parallel_results_compare_distinct_messages_against_one_client():
-    report = json.loads((HERE / "parallel-v0.2.0.json").read_text(encoding="utf8"))
-    short = json.loads((HERE / "short-text.json").read_text(encoding="utf8"))
+    report = json.loads((HERE / "parallel-v0.3.0.json").read_text(encoding="utf8"))
+    short = json.loads((HERE / "short-text-v0.3.0.json").read_text(encoding="utf8"))
     for key in ("release_wheel_sha256", "documents", "sources", "warmup_documents"):
         assert report[key] == short[key]
     wait = report["separate_wait_probe"]

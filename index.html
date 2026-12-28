@@ -14,10 +14,10 @@
   <script src="./site/theme.js?v=2"></script>
   <link rel="stylesheet" href="./site/style.css?v=10">
   <script src="./site/controls.js?v=2" defer></script>
-  <script src="site/routes.js?v=1"></script>
+  <script src="site/routes.js?v=2"></script>
   <link rel="stylesheet" href="try/playground.css?v=4">
-  <script src="site/samples.js?v=3" defer></script>
-  <script src="try/playground.js?v=3" defer></script>
+  <script src="site/samples.js?v=4" defer></script>
+  <script src="try/playground.js?v=4" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -107,7 +107,7 @@
       <h2 id="speed-title">Redaction speed</h2>
       <a class="quiet" href="benchmarks/?sample=short">Compare tools <svg class="icon" aria-hidden="true"><use href="./site/icons.svg#arrow"/></svg></a>
     </div>
-    <p>Structured processed 2.07× as many short messages per second as scrubadub. Balanced found 51 more exact matches than Structured.</p>
+    <p>Structured masked 12,851.7 short messages per second. Balanced found 37 more exact matches across the same 120 messages.</p>
     <table>
       <caption class="sr-only">Warm Python throughput, median time per message and exact detection recall on the same 431 labeled values</caption>
       <thead>
@@ -120,50 +120,50 @@
       </thead>
       <tbody>
         <tr data-tool="structured">
-          <th scope="row">Veilspan Structured <small>0.2.0</small></th>
-          <td>5,960</td>
-          <td class="latency">0.133 ms</td>
-          <td><div><meter min="0" max="100" value="50.81" aria-hidden="true"></meter>50.81%</div></td>
+          <th scope="row">Veilspan Structured <small>0.3.0</small></th>
+          <td>12,851.7</td>
+          <td class="latency">0.081 ms</td>
+          <td><div><meter min="0" max="100" value="59.63" aria-hidden="true"></meter>59.63%</div></td>
         </tr>
         <tr data-tool="scrubadub">
           <th scope="row">scrubadub <small>2.0.1</small></th>
-          <td>2,881.8</td>
-          <td class="latency">0.203 ms</td>
+          <td>684.6</td>
+          <td class="latency">0.421 ms</td>
           <td><div><meter min="0" max="100" value="10.90" aria-hidden="true"></meter>10.90%</div></td>
         </tr>
-        <tr data-tool="presidio">
-          <th scope="row">Microsoft Presidio <small>2.2.366</small></th>
-          <td>101.1</td>
-          <td class="latency">8.631 ms</td>
-          <td><div><meter min="0" max="100" value="48.49" aria-hidden="true"></meter>48.49%</div></td>
+        <tr data-tool="balanced">
+          <th scope="row">Veilspan Balanced <small>0.3.0</small></th>
+          <td>58.6</td>
+          <td class="latency">16.063 ms</td>
+          <td><div><meter min="0" max="100" value="68.21" aria-hidden="true"></meter>68.21%</div></td>
         </tr>
         <tr data-tool="stable">
           <th scope="row">Veilspan <small>0.1.0</small></th>
-          <td>73.8</td>
-          <td class="latency">12.458 ms</td>
+          <td>50.4</td>
+          <td class="latency">18.333 ms</td>
           <td><div><meter min="0" max="100" value="31.55" aria-hidden="true"></meter>31.55%</div></td>
         </tr>
-        <tr data-tool="balanced">
-          <th scope="row">Veilspan Balanced <small>0.2.0</small></th>
-          <td>73.4</td>
-          <td class="latency">12.097 ms</td>
-          <td><div><meter min="0" max="100" value="62.65" aria-hidden="true"></meter>62.65%</div></td>
+        <tr data-tool="presidio">
+          <th scope="row">Microsoft Presidio <small>2.2.366</small></th>
+          <td>47.9</td>
+          <td class="latency">17.165 ms</td>
+          <td><div><meter min="0" max="100" value="48.49" aria-hidden="true"></meter>48.49%</div></td>
         </tr>
         <tr data-tool="high_recall">
-          <th scope="row">Veilspan High Recall <small>0.2.0</small></th>
-          <td>49.8</td>
-          <td class="latency">18.260 ms</td>
-          <td><div><meter min="0" max="100" value="71.93" aria-hidden="true"></meter>71.93%</div></td>
+          <th scope="row">Veilspan High Recall <small>0.3.0</small></th>
+          <td>41</td>
+          <td class="latency">20.766 ms</td>
+          <td><div><meter min="0" max="100" value="73.09" aria-hidden="true"></meter>73.09%</div></td>
         </tr>
       </tbody>
     </table>
-    <p>We timed three warm runs on one PC with the released Python packages. Recall is the share of 431 labeled values matched exactly across 120 messages. Browser speed varies.</p>
+    <p>Median of three warm runs on one Windows PC. Structured ranged from 3,958 to 13,103 messages per second. Recall counts exact matches among 431 labeled values. The playground runs Python in your browser without the native helpers.</p>
   </section>
   <section class="more help" aria-label="Playground information">
     <details>
       <summary>What happens to my text? <svg aria-hidden="true" class="icon"><use href="./site/icons.svg#fold"/></svg></summary>
       <p>Veilspan downloads its Python rules when you edit a message or restore a reply. Your text stays in this tab. The playground doesn’t send it to an AI service or store it on a server.</p>
-      <p>Clear removes the text and its private mapping. It can’t erase your clipboard. The rules can miss names in sentences and unfamiliar IDs. The playground runs the same Structured rules as <a href="https://pypi.org/project/veilspan/0.2.0/">Veilspan 0.2.0 for Python</a>. The <a href="benchmarks/#modes">mode comparison</a> explains what they can miss.</p>
+      <p>Clear removes the text and its private mapping. It can’t erase your clipboard. The rules can miss names in sentences and unfamiliar IDs. The playground runs the pure Python Structured rules from <a href="https://pypi.org/project/veilspan/0.3.0/">Veilspan 0.3.0 for Python</a>. The <a href="benchmarks/#modes">mode comparison</a> explains what they can miss.</p>
       <p><a href="https://github.com/sanketpatel32/veilspan/tree/main/try#runtime-and-licenses">Runtime and license details</a></p>
     </details>
     <details id="python">

@@ -149,7 +149,7 @@
   function start() {
     status("Loading Python in your browser…")
     try {
-      const instance = new Worker("try/worker.js?v=2", { type: "module" })
+      const instance = new Worker("try/worker.js?v=3", { type: "module" })
       worker = instance
       instance.onmessage = (event) => {
         if (worker === instance) receive(event)

@@ -14,8 +14,8 @@
   <link rel="stylesheet" href="../site/style.css?v=10">
   <script src="../site/controls.js?v=2" defer></script>
   <link rel="stylesheet" href="report.css?v=3">
-  <script src="../site/leaderboard.js?v=12" defer></script>
-  <script src="../site/app.js?v=12" defer></script>
+  <script src="../site/leaderboard.js?v=13" defer></script>
+  <script src="../site/app.js?v=13" defer></script>
   <script src="../site/age.js?v=1" defer></script>
 </head>
 <body>
@@ -39,13 +39,13 @@
     <div class="wrap">
       <div class="section-head report-head">
         <div>
-          <h1>Benchmarks <span id="study-version">Veilspan 0.2.0</span></h1>
+          <h1>Benchmarks <span id="study-version">Veilspan 0.3.0</span></h1>
           <p id="study-context"></p>
         </div>
-        <a class="quiet" href="https://github.com/sanketpatel32/veilspan/tree/main/benchmarks">Method <svg class="icon" aria-hidden="true"><use href="../site/icons.svg?v=2#external"/></svg></a>
+        <a class="quiet" id="method" href="https://github.com/sanketpatel32/veilspan/tree/main/benchmarks">Method <svg class="icon" aria-hidden="true"><use href="../site/icons.svg?v=2#external"/></svg></a>
       </div>
       <p id="study-warning" role="status"></p>
-      <noscript><p>Read the <a href="https://github.com/sanketpatel32/veilspan/tree/main/benchmarks#leaderboard">full comparison on GitHub</a> or <a href="results-expanded-v0.2.0.csv" download>download the results</a>.</p></noscript>
+      <noscript><p>Read the <a href="https://github.com/sanketpatel32/veilspan/tree/main/benchmarks#leaderboard">full comparison on GitHub</a> or <a id="full-csv" href="results-expanded-v0.3.0.csv" download>download the results</a>.</p></noscript>
       <div id="comparison" hidden>
         <div class="explorer" id="overview">
           <div class="toolbar">
@@ -131,7 +131,7 @@
               <span id="hint"></span>
               <a id="share" data-share hidden><svg class="icon" aria-hidden="true" width="20" height="20"><use href="../site/icons.svg?v=2#link"/></svg>Copy link</a>
               <a id="csv" hidden><svg class="icon" aria-hidden="true" width="20" height="20"><use href="../site/icons.svg?v=2#download"/></svg>CSV</a>
-              <a id="chart-json" download href="results-expanded-v0.2.0.json"><svg class="icon" aria-hidden="true" width="20" height="20"><use href="../site/icons.svg?v=2#download"/></svg>JSON</a>
+              <a id="chart-json" download href="results-expanded-v0.3.0.json"><svg class="icon" aria-hidden="true" width="20" height="20"><use href="../site/icons.svg?v=2#download"/></svg>JSON</a>
             </div>
             <details id="gaps" hidden>
               <summary>Which fields did Veilspan Balanced miss most often? <svg class="icon" aria-hidden="true" width="20" height="20"><use href="../site/icons.svg?v=2#fold"/></svg></summary>
@@ -154,10 +154,11 @@
           <details class="how-scored" id="rank-method">
             <summary>How to read the results <svg class="icon" aria-hidden="true"><use href="../site/icons.svg?v=2#fold"/></svg></summary>
             <p id="definition"></p>
+            <p>We used these English datasets during development. Check your own inputs before relying on a score. Use the version link above the table to compare releases on the same records.</p>
             <p>Precision is the share of detections that matched a labeled value exactly. Recall is the share of labeled values detected exactly. F1 combines the two. A mask can cover an entire value without matching its exact boundaries.</p>
             <p>Exposed is the share of sensitive characters left visible. Extra masking counts the share of other characters hidden. Lower is better for both, and for latency. Annotations can be incomplete. Always review the output.</p>
             <p id="timing-method">We timed each call until the tool returned masked text. Setup and downloads are excluded. Each dot shows the median speed across warm runs on one Windows PC. The line behind it spans the slowest to fastest run. Median and P95 show how long 50% and 95% of calls took or less.</p>
-            <p><a href="https://github.com/sanketpatel32/veilspan/tree/main/benchmarks#reproduce">Reproduce the measurements</a> or <a href="results-expanded-v0.2.0.csv" download>download all 42 full-study rows</a>.</p>
+            <p><a id="reproduce" href="https://github.com/sanketpatel32/veilspan/tree/main/benchmarks#reproduce">Reproduce the measurements</a> or <a id="full-csv" href="results-expanded-v0.3.0.csv" download>download all 42 full-study rows</a>.</p>
           </details>
         </div>
       </div>
@@ -171,14 +172,14 @@
         <div class="section-head">
           <div>
             <h3>Which mode should I use?</h3>
-            <p>The playground uses Structured. Balanced and High Recall require local models. All three are available in <a href="../guide/#modes">Veilspan 0.2.0</a>. The speeds below use the published wheel.</p>
+            <p>The playground uses the pure Python Structured rules. Balanced and High Recall require local models. All three are available in <a href="../guide/#modes">Veilspan 0.3.0</a>. The speeds follow the selected benchmark release and dataset.</p>
           </div>
           <a class="quiet" href="#benchmarks">Change dataset</a>
         </div>
         <div class="mode-comparison">
           <p class="mode-input"><span>Sample input</span> Maya Chen from Acme Corp sent an email to maya@example.org.</p>
           <table class="modes">
-            <caption class="sr-only">Veilspan 0.2.0 modes on the same synthetic sentence, with benchmark speeds after warm-up</caption>
+            <caption class="sr-only">Veilspan 0.3.0 modes on the same synthetic sentence, with benchmark speeds after warm-up</caption>
             <thead><tr>
               <th scope="col">Veilspan mode</th>
               <th scope="col">When to use it</th>
@@ -190,19 +191,19 @@
                 <th scope="row">Balanced<small>Default</small></th>
                 <td><strong>Support tickets and email</strong>Start here for mixed text. The Desert Ant model finds names and addresses. Local rules add dates and IDs.</td>
                 <td class="tokens"><mark>[GIVEN_NAME_1]</mark> <mark>[SURNAME_1]</mark> from Acme Corp sent an email to <mark>[EMAIL_1]</mark>.</td>
-                <td class="mode-speed"><strong>18.3 docs/s</strong><small>Median 29.995 ms</small><small>P95 175.573 ms</small></td>
+                <td class="mode-speed"><strong>33.1 docs/s</strong><small>Median 20.052 ms</small><small>P95 82.472 ms</small></td>
               </tr>
               <tr id="mode-high_recall">
                 <th scope="row">High Recall<small>Extra detection</small></th>
                 <td><strong>English text for human review</strong>Use when a miss costs more than an extra mask. Adds Microsoft Presidio to Balanced. It can hide useful context.</td>
                 <td class="tokens"><mark>[PERSON_1]</mark> from <mark>[ORG_1]</mark> sent an email to <mark>[EMAIL_1]</mark>.</td>
-                <td class="mode-speed"><strong>14.4 docs/s</strong><small>Median 41.695 ms</small><small>P95 211.694 ms</small></td>
+                <td class="mode-speed"><strong>24.6 docs/s</strong><small>Median 27.491 ms</small><small>P95 110.683 ms</small></td>
               </tr>
               <tr id="mode-structured">
                 <th scope="row">Structured<small>Rules only</small></th>
                 <td><strong>Logs and predictable fields</strong>Use for emails, IPs and labeled IDs without loading a model. Names and credentials can stay visible.</td>
                 <td class="tokens">Maya Chen from Acme Corp sent an email to <mark>[EMAIL_1]</mark>.</td>
-                <td class="mode-speed"><strong>1,596.2 docs/s</strong><small>Median 0.334 ms</small><small>P95 1.972 ms</small></td>
+                <td class="mode-speed"><strong>6,928.0 docs/s</strong><small>Median 0.104 ms</small><small>P95 0.569 ms</small></td>
               </tr>
             </tbody>
           </table>
@@ -220,7 +221,7 @@
           </div>
           <div class="report-links">
             <a class="quiet" href="https://github.com/sanketpatel32/veilspan/blob/main/benchmarks/age-review.md">Read the age review <svg class="icon" aria-hidden="true"><use href="../site/icons.svg?v=2#external"/></svg></a>
-            <a class="quiet" download href="age-review-v0.2.0.csv"><svg class="icon" aria-hidden="true"><use href="../site/icons.svg?v=2#download"/></svg>Age results CSV</a>
+            <a class="quiet" download href="age-review-v0.3.0.csv"><svg class="icon" aria-hidden="true"><use href="../site/icons.svg?v=2#download"/></svg>Age results CSV</a>
           </div>
         </div>
         <div class="age-grid">
@@ -239,7 +240,7 @@
           </div>
           <div class="age-results">
             <h4>Balanced on 5,000 Nemotron documents</h4>
-            <p>The published 0.2.0 wheel hid <strong>468 of 491</strong> labeled ages by default. Including group averages hid 6 more.</p>
+            <p>The published 0.3.0 wheel hid <strong>468 of 491</strong> labeled ages by default. Including group averages hid 6 more.</p>
             <table>
               <caption class="sr-only">Balanced with and without group statistics on the same documents</caption>
               <thead><tr><th scope="col">Measure</th><th scope="col">Default</th><th scope="col">With averages</th></tr></thead>
@@ -254,9 +255,9 @@
         <p class="limitation"><strong>What about the 23 misses?</strong> Our earlier review found six averages, 16 values such as amounts and deadlines, and one unclear number. We kept all of the original labels and ran both settings on every document.</p>
         <details class="mode-setup" id="age-python">
           <summary>Use age detection in Python <svg class="icon" aria-hidden="true"><use href="../site/icons.svg?v=2#fold"/></svg></summary>
-          <p>The checkbox changes both the code and the sample output. Run this example with <a href="../guide/#install">Veilspan 0.2.0</a> and Python alone.</p>
+          <p>The checkbox changes both the code and the sample output. Run this example with <a href="../guide/#install">Veilspan 0.3.0</a> and Python alone.</p>
           <div class="codebox">
-            <div class="code-header"><span>ages.py · v0.2.0</span>
+            <div class="code-header"><span>ages.py · v0.3.0</span>
               <button class="copy quiet" data-copy="age-code" aria-label="Copy age detection example" type="button" hidden><svg class="icon" aria-hidden="true"><use href="../site/icons.svg?v=2#copy"/></svg><svg class="icon" aria-hidden="true"><use href="../site/icons.svg?v=2#check"/></svg><span>Copy</span></button>
             </div>
             <pre role="group" tabindex="0" aria-label="Age detection in Python"><code id="age-code"><b>from</b> veilspan <b>import</b> RedactionOptions, redact_structured

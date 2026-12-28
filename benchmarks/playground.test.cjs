@@ -8,7 +8,7 @@ const { test, before, after } = require("node:test")
 
 const root = path.resolve(__dirname, "../try")
 const read = (file) => readFileSync(path.join(root, file), "utf8")
-const wheel = readFileSync(path.join(root, "vendor/veilspan-0.2.0-py3-none-any.whl"))
+const wheel = readFileSync(path.join(root, "vendor/veilspan-0.3.0-py3-none-any.whl"))
 const { samples, code, original } = vm.runInNewContext(
   read("../site/samples.js") +
     "\n;({ samples: playgroundSamples, code: sampleCode, original: originalSample })",
@@ -45,6 +45,8 @@ test("the runtime files match the recorded checksums", () => {
 })
 
 test("the worker pins the wheel and the homepage offers every verified example", () => {
+  assert.equal(py.runPython("__import__('veilspan').__version__"), "0.3.0")
+  assert.ok(read("worker.js").includes("veilspan-0.3.0-py3-none-any.whl"))
   const digest = createHash("sha256").update(wheel).digest("base64")
   assert.ok(read("worker.js").includes("sha256-" + digest))
   const keys = Array.from(
@@ -98,6 +100,8 @@ test("published installation and study links preserve destinations and filters",
     assert.equal(follow("#" + id), "benchmarks/#" + id)
     assert.ok(read("../benchmarks/index.html").includes('id="' + id + '"'))
   }
+  assert.equal(follow("?version=0.2.0&sample=short"), "benchmarks/?sample=short&version=0.2.0")
+  assert.equal(follow("?sample=short&version=untrusted"), "benchmarks/?sample=short")
   const filters = "?sample=expanded&dataset=tamarillo&sort=docs_s&reverse=1&released=1"
   assert.equal(follow(filters + "&text=abc#benchmarks"), "benchmarks/" + filters)
   assert.equal(
@@ -154,6 +158,13 @@ test("literal tokens, repeated values, Unicode and markup remain data", () => {
   assert.deepEqual(result.counts, { EMAIL: 2 })
   assert.equal(restore(masked(result)), text)
   assert.equal(restore("[EMAIL_2] [EMAIL_1] [PHONE_1]"), "a@example.org [EMAIL_1] [PHONE_1]")
+})
+
+test("the shipped wheel masks labeled routing numbers and restores them", () => {
+  const message = "Routing number: 021000021."
+  const output = masked(run(message))
+  assert.equal(output, "Routing number: [ROUTING_NUMBER_1].")
+  assert.equal(restore(output), message)
 })
 
 test("editing, clearing and invalid inputs cannot reuse a previous mapping", () => {

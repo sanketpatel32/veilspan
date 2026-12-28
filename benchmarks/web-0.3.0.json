@@ -1,0 +1,228 @@
+{
+  "python": "3.14.3",
+  "platform": "Windows",
+  "versions": {
+    "fastapi": "0.169.0",
+    "django": "6.1.4",
+    "flask": "3.1.3",
+    "starlette": "1.11.2",
+    "veilspan": "0.3.0",
+    "uvicorn": "0.58.0",
+    "waitress": "3.0.2"
+  },
+  "clients": 8,
+  "requests": 2000,
+  "rounds": 5,
+  "results": {
+    "fastapi": {
+      "server": "uvicorn",
+      "peak_wset_mib": 60.05,
+      "medians": {
+        "requests_s": 2095.7,
+        "p50_ms": 3.804,
+        "p95_ms": 4.31,
+        "cpu_ms_request": 0.5156
+      },
+      "trials": [
+        {
+          "requests_s": 2101.0,
+          "p50_ms": 3.776,
+          "p95_ms": 4.31,
+          "cpu_ms_request": 0.5156
+        },
+        {
+          "requests_s": 2088.2,
+          "p50_ms": 3.816,
+          "p95_ms": 4.341,
+          "cpu_ms_request": 0.5156
+        },
+        {
+          "requests_s": 2095.7,
+          "p50_ms": 3.811,
+          "p95_ms": 4.357,
+          "cpu_ms_request": 0.5312
+        },
+        {
+          "requests_s": 2095.4,
+          "p50_ms": 3.804,
+          "p95_ms": 4.301,
+          "cpu_ms_request": 0.5625
+        },
+        {
+          "requests_s": 2102.1,
+          "p50_ms": 3.777,
+          "p95_ms": 4.266,
+          "cpu_ms_request": 0.5078
+        }
+      ]
+    },
+    "django_asgi": {
+      "server": "uvicorn",
+      "peak_wset_mib": 58.75,
+      "medians": {
+        "requests_s": 946.7,
+        "p50_ms": 8.19,
+        "p95_ms": 10.68,
+        "cpu_ms_request": 1.2812
+      },
+      "trials": [
+        {
+          "requests_s": 965.9,
+          "p50_ms": 8.19,
+          "p95_ms": 9.549,
+          "cpu_ms_request": 1.2812
+        },
+        {
+          "requests_s": 922.0,
+          "p50_ms": 8.162,
+          "p95_ms": 11.408,
+          "cpu_ms_request": 1.3047
+        },
+        {
+          "requests_s": 956.5,
+          "p50_ms": 8.222,
+          "p95_ms": 9.681,
+          "cpu_ms_request": 1.2734
+        },
+        {
+          "requests_s": 946.7,
+          "p50_ms": 7.97,
+          "p95_ms": 10.68,
+          "cpu_ms_request": 1.2812
+        },
+        {
+          "requests_s": 875.7,
+          "p50_ms": 8.976,
+          "p95_ms": 10.932,
+          "cpu_ms_request": 1.3906
+        }
+      ]
+    },
+    "django_wsgi": {
+      "server": "waitress",
+      "peak_wset_mib": 54.06,
+      "medians": {
+        "requests_s": 1894.9,
+        "p50_ms": 2.45,
+        "p95_ms": 16.231,
+        "cpu_ms_request": 0.5781
+      },
+      "trials": [
+        {
+          "requests_s": 1859.3,
+          "p50_ms": 2.037,
+          "p95_ms": 19.829,
+          "cpu_ms_request": 0.5781
+        },
+        {
+          "requests_s": 1546.2,
+          "p50_ms": 2.635,
+          "p95_ms": 20.316,
+          "cpu_ms_request": 0.6875
+        },
+        {
+          "requests_s": 2081.3,
+          "p50_ms": 2.291,
+          "p95_ms": 16.231,
+          "cpu_ms_request": 0.5312
+        },
+        {
+          "requests_s": 1894.9,
+          "p50_ms": 2.509,
+          "p95_ms": 15.275,
+          "cpu_ms_request": 0.6172
+        },
+        {
+          "requests_s": 2062.2,
+          "p50_ms": 2.45,
+          "p95_ms": 15.666,
+          "cpu_ms_request": 0.5703
+        }
+      ]
+    },
+    "flask": {
+      "server": "waitress",
+      "peak_wset_mib": 49.84,
+      "medians": {
+        "requests_s": 2641.2,
+        "p50_ms": 2.837,
+        "p95_ms": 4.218,
+        "cpu_ms_request": 0.4844
+      },
+      "trials": [
+        {
+          "requests_s": 3174.1,
+          "p50_ms": 2.314,
+          "p95_ms": 3.564,
+          "cpu_ms_request": 0.4297
+        },
+        {
+          "requests_s": 2708.7,
+          "p50_ms": 2.702,
+          "p95_ms": 4.086,
+          "cpu_ms_request": 0.5156
+        },
+        {
+          "requests_s": 2251.7,
+          "p50_ms": 3.395,
+          "p95_ms": 5.426,
+          "cpu_ms_request": 0.5312
+        },
+        {
+          "requests_s": 2641.2,
+          "p50_ms": 2.837,
+          "p95_ms": 4.218,
+          "cpu_ms_request": 0.4844
+        },
+        {
+          "requests_s": 2544.8,
+          "p50_ms": 3.005,
+          "p95_ms": 4.696,
+          "cpu_ms_request": 0.4688
+        }
+      ]
+    },
+    "starlette": {
+      "server": "uvicorn",
+      "peak_wset_mib": 46.97,
+      "medians": {
+        "requests_s": 2249.9,
+        "p50_ms": 3.529,
+        "p95_ms": 4.501,
+        "cpu_ms_request": 0.5312
+      },
+      "trials": [
+        {
+          "requests_s": 2100.1,
+          "p50_ms": 3.775,
+          "p95_ms": 4.501,
+          "cpu_ms_request": 0.5547
+        },
+        {
+          "requests_s": 2066.3,
+          "p50_ms": 3.673,
+          "p95_ms": 5.31,
+          "cpu_ms_request": 0.6016
+        },
+        {
+          "requests_s": 2262.2,
+          "p50_ms": 3.529,
+          "p95_ms": 4.099,
+          "cpu_ms_request": 0.5312
+        },
+        {
+          "requests_s": 2249.9,
+          "p50_ms": 3.341,
+          "p95_ms": 5.251,
+          "cpu_ms_request": 0.4844
+        },
+        {
+          "requests_s": 2310.3,
+          "p50_ms": 3.444,
+          "p95_ms": 3.941,
+          "cpu_ms_request": 0.4766
+        }
+      ]
+    }
+  }
+}

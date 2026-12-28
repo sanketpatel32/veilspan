@@ -46,7 +46,7 @@ function originalSample(sample) {
 
 function sampleCode(sample) {
   return [
-    "# Veilspan 0.2.0 · Structured",
+    "# Veilspan 0.3.0 · Structured",
     "from veilspan import RedactionOptions, redact_structured",
     "",
     "message = " + JSON.stringify(originalSample(sample)),

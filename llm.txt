@@ -115,8 +115,9 @@ Next: [EMAIL_1]
 - [0.3.0 API, profiles, installation and deployment](https://github.com/sanketpatel32/veilspan/blob/v0.3.0/index.md)
 - [Runnable Python and HTTP examples](https://github.com/sanketpatel32/veilspan/tree/main/examples)
 - [Benchmarks, raw aggregate results and limitations](https://github.com/sanketpatel32/veilspan/tree/main/benchmarks)
-- [RC4 asyncio measurements](https://github.com/sanketpatel32/veilspan/blob/main/benchmarks/async-0.3.0rc4.json) and [RC3 HTTP measurements](https://github.com/sanketpatel32/veilspan/blob/main/benchmarks/web-0.3.0rc3.json). Keep event-loop timer gaps separate from HTTP latency.
-- [Published 0.2.0 short-message comparison](https://sanketpatel32.github.io/veilspan/benchmarks/?sample=short), [six-dataset results](https://sanketpatel32.github.io/veilspan/benchmarks/results-expanded-v0.2.0.json), [archived retest](https://sanketpatel32.github.io/veilspan/benchmarks/results-retest-v0.2.0.json) and [age analysis](https://sanketpatel32.github.io/veilspan/benchmarks/age-review-v0.2.0.json).
+- [0.3.0 short messages](https://sanketpatel32.github.io/veilspan/benchmarks/?sample=short), [six-dataset results](https://sanketpatel32.github.io/veilspan/benchmarks/results-expanded-v0.3.0.json) and [age analysis](https://sanketpatel32.github.io/veilspan/benchmarks/age-review-v0.3.0.json). Keep exact matches separate from full coverage. These are regression checks on known data.
+- [0.3.0 asyncio measurements](https://sanketpatel32.github.io/veilspan/benchmarks/async-0.3.0.json) and [HTTP measurements](https://sanketpatel32.github.io/veilspan/benchmarks/web-0.3.0.json). Event-loop timer gaps and loopback HTTP latency measure different things.
+- [0.2.0 archive](https://sanketpatel32.github.io/veilspan/benchmarks/?version=0.2.0) and [preview retest](https://sanketpatel32.github.io/veilspan/benchmarks/results-retest-v0.2.0.json). Always identify the wheel and workload when quoting numbers.
 - [Security reporting](https://github.com/sanketpatel32/veilspan/blob/main/SECURITY.md)
 - [Apache 2.0 license](https://github.com/sanketpatel32/veilspan/blob/main/LICENSE) and [third-party notices](https://github.com/sanketpatel32/veilspan/blob/main/NOTICE)
 - [Desert Ant terms](https://license.desertant.com/terms) and [attribution](https://license.desertant.com/attribution)

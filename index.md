@@ -222,7 +222,7 @@ Balanced uses the official Desert Ant model plus rules. High Recall also runs En
 
 ## Evaluation
 
-The 0.3.0 release uses the same redaction code as RC5. See the [candidate benchmarks](https://github.com/sanketpatel32/veilspan/tree/main/benchmarks). The [full comparison](https://sanketpatel32.github.io/veilspan/benchmarks/) and [short-message test](https://sanketpatel32.github.io/veilspan/benchmarks/?sample=short) use the 0.2.0 PyPI wheel. All six configurations return masked text inside the timer. Accuracy uses detector positions. The [age review](https://sanketpatel32.github.io/veilspan/benchmarks/#ages) covers separate records. Development and evaluation data overlap, so check your own workload.
+The [full comparison](https://sanketpatel32.github.io/veilspan/benchmarks/) and [short-message test](https://sanketpatel32.github.io/veilspan/benchmarks/?sample=short) use the published 0.3.0 wheel. See the [0.2.0 archive](https://sanketpatel32.github.io/veilspan/benchmarks/?version=0.2.0) for the previous results. All six configurations return masked text inside the timer. Accuracy uses detector positions. The [age review](https://sanketpatel32.github.io/veilspan/benchmarks/#ages) covers separate records. Development and evaluation data overlap, so check your own workload.
 
 ## License and deployment
 

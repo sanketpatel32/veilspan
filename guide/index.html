@@ -287,7 +287,7 @@ options = RedactionOptions(high_recall=<b>True</b>)
       <h2>Setup and troubleshooting</h2>
     <details id="fast-batches">
       <summary>How can I speed up Balanced? <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#fold"/></svg></summary>
-      <p><strong>Open the model once.</strong> On a CSV of 120 different messages, starting a client for every row took 9.06 seconds. Reusing one client for the file took 1.82 seconds on the same PC.</p>
+      <p><strong>Open the model once.</strong> On a CSV of 120 different messages, starting a client for every row took 9.59 seconds. Reusing one client for the file took 1.68 seconds on the same PC.</p>
       <p>Run <code>python -m veilspan setup</code> once to prepare the model. Open <code>Redact()</code> outside the loop. Within each batch, <code>redact_many</code> processes each distinct message once.</p>
       <div class="codebox">
         <div class="code-header"><span>batch_support.py</span>
@@ -309,8 +309,8 @@ batches = [
         <code id="balanced-csv">python examples/batch_csv.py --balanced examples/tickets.csv</code>
         <button type="button" class="copy quiet" data-copy="balanced-csv" aria-label="Copy Balanced CSV command" hidden><svg aria-hidden="true" class="icon"><use href="../site/icons.svg#copy"/></svg> <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#check"/></svg><span>Copy</span></button>
       </div>
-      <p>For a standalone field like <code>maya@example.org</code>, the example skips the model when one rule covers the entire value. That saved 146 model calls across 431 fields with identical results. For <code>Email Maya at maya@example.org</code>, Balanced still reads the full sentence to catch names. Use the regular batch call above for prose.</p>
-      <p>In a separate test, Balanced spent 97.4% of the batch waiting for the local model process, including communication. Running extra clients slowed this PC down and used more memory. <a href="https://github.com/sanketpatel32/veilspan/tree/main/benchmarks#balanced-batches">See the timings and method</a>.</p>
+      <p>For a standalone field like <code>maya@example.org</code>, the example skips the model when one rule covers the entire value. That saved 155 model calls across 431 fields with identical results. For <code>Email Maya at maya@example.org</code>, Balanced still reads the full sentence to catch names. Use the regular batch call above for prose.</p>
+      <p>In a separate test, Balanced spent 96.4% of the batch waiting for the local model process, including communication. Running extra clients slowed this PC down and used more memory. <a href="https://github.com/sanketpatel32/veilspan/tree/main/benchmarks#balanced-batches">See the timings and method</a>.</p>
     </details>
     <details id="preview">
       <summary>What changed since 0.2.0? <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#fold"/></svg></summary>
@@ -340,8 +340,8 @@ batches = [
     </details>
     <details id="speed">
       <summary>How fast is it? <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#fold"/></svg></summary>
-      <p>On 120 short messages, Structured returned 5,960 masked messages per second, Balanced 73.4 and High Recall 49.8. We timed three warm runs with Veilspan 0.2.0 from PyPI on one PC.</p>
-      <p>Structured checks patterns. Balanced runs the same rules alongside a local model for names and other details in context. That model costs time, but Balanced matched 270 of 431 labels exactly, compared with 219 for Structured. High Recall matched 310.</p>
+      <p>On 120 short messages, Structured returned 12,851.7 masked messages per second, Balanced 58.6 and High Recall 41. These are medians of three warm runs on one Windows PC with Veilspan 0.3.0 from PyPI.</p>
+      <p>Structured checks patterns. Balanced adds a local model for names and other details in context. Balanced matched 294 of 431 labels exactly, compared with 257 for Structured. High Recall matched 315.</p>
       <p>Reuse one client for multiple messages. <code>redact_many</code> handles exact repeats once per batch. <a href="../benchmarks/?sample=short">Compare speed, accuracy and misses</a> or <a href="../benchmarks/">see all 15,752 documents</a>.</p>
     </details>
     </section>

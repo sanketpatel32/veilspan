@@ -80,7 +80,7 @@ def test_pooled_quantile_uses_all_latencies():
 
 def test_expanded_report():
     report = json.loads(
-        Path(__file__).with_name("results-expanded-v0.2.0.json").read_text()
+        Path(__file__).with_name("results-expanded-v0.3.0.json").read_text()
     )
     assert sorted(RUN_OFFSETS) == list(range(len(SYSTEMS)))
     assert report["passes"] == len(RUN_OFFSETS) == 6
