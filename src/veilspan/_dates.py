@@ -6,14 +6,20 @@ import re
 from collections.abc import Iterator
 from datetime import date
 
+from ._patterns import field_matches
 from ._spans import Span
 from .models import Label
 
 # Accept both month-first and day-first forms. A four-digit year and an actual
 # calendar date prevent version strings and impossible dates from matching.
-_NUMERIC_HINT = re.compile(r"[-/][0-9]{1,2}[-/]")
+_NUMERIC_HINT = re.compile(
+    r"(?:19|20)[0-9]{2}[-/.][0-9]{1,2}[-/.]|[-/.][0-9]{1,2}[-/.](?:19|20)[0-9]{2}"
+)
+_VERSION_PREFIX = re.compile(
+    r"\b(?:version|build|release|v)[ :#=]{1,4}$", re.IGNORECASE
+)
 _NUMERIC_DATE = re.compile(
-    r"\b((?:19|20)[0-9]{2}|[0-9]{1,2})([-/])([0-9]{1,2})\2"
+    r"\b((?:19|20)[0-9]{2}|[0-9]{1,2})([-/.])([0-9]{1,2})\2"
     r"((?:19|20)[0-9]{2}|[0-9]{1,2})(?:\b|(?=T[0-9]{2}:))"
 )
 _MONTHS = [
@@ -33,14 +39,18 @@ _MONTHS = [
 _MONTH = r"(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)"
 _LONG_DATE = re.compile(
     rf"\b(?:({_MONTH})\.? +([0-9]{{1,2}})(?:st|nd|rd|th)?|"
-    rf"([0-9]{{1,2}})(?:st|nd|rd|th)? +({_MONTH})\.?),? +((?:19|20)[0-9]{{2}})\b",
+    rf"([0-9]{{1,2}})(?:st|nd|rd|th)? +(?:(?:day +)?of +)?({_MONTH})\.?),? +((?:19|20)[0-9]{{2}})\b",
     re.IGNORECASE | re.ASCII,
 )
 # A birthday may omit a year or use a short one. Restrict ambiguous formats
 # to birth fields so dates like "3/4" do not absorb ratios in ordinary text.
+_BIRTH_CUES = ("birth", "born", "dob", "d.o", "do.b", "yob", "bday")
+_BIRTH_KEY = (
+    r"\b(?:d\.?o\.?b\.?|date[ _-]?of[ _-]?birth|birth[ _-]?(?:date|day|year)|"
+    r"year[ _-]of[ _-]birth|yob|bday|born)"
+)
 _BIRTH_FIELD = re.compile(
-    r"""\b(?:d\.?o\.?b\.?|date[ _-]?of[ _-]?birth|birth[ _-]?(?:date|day|year)|"""
-    r"""year[ _-]of[ _-]birth|yob|bday|born)(?!\w)["'*]{0,3}[ \t]{0,64}"""
+    _BIRTH_KEY + r"""(?!\w)["'*]{0,3}[ \t]{0,64}"""
     r"""(?:[:=|][ \t*]{0,64})?(?:(?:is|was)[ \t]+)?(?:(?:on|in)[ \t]+)?["']?""",
     re.IGNORECASE,
 )
@@ -106,6 +116,12 @@ def _birth_dates(text: str) -> Iterator[Span]:
 
 def _numeric_dates(text: str) -> Iterator[Span]:
     for m in _NUMERIC_DATE.finditer(text):
+        if m[2] == "." and (
+            (m.start() and text[m.start() - 1] == ".")
+            or re.match(r"\.\d", text[m.end() : m.end() + 2])
+            or _VERSION_PREFIX.search(text[max(0, m.start() - 16) : m.start()])
+        ):
+            continue
         if len(m[1]) == 4 and len(m[4]) <= 2:
             y, a, b = m[1], m[3], m[4]
         elif len(m[4]) == 4 and len(m[1]) <= 2:
@@ -119,15 +135,17 @@ def _numeric_dates(text: str) -> Iterator[Span]:
 
 
 def date_spans(text: str, lower: str) -> Iterator[Span]:
-    if any(
-        cue in lower for cue in ("birth", "born", "dob", "d.o", "do.b", "yob", "bday")
-    ):
+    if any(cue in lower for cue in _BIRTH_CUES):
         yield from _birth_dates(text)
+    # Both ordinary date formats require a four-digit year in 1900–2099.
+    if "19" not in text and "20" not in text:
+        return
     if _NUMERIC_HINT.search(text):
         yield from _numeric_dates(text)
     if not any(month in lower for month in _MONTHS):
         return
-    for m in _LONG_DATE.finditer(text):
-        month = _MONTHS.index((m[1] or m[4])[:3].lower()) + 1
+    for m in field_matches(_LONG_DATE, text):
+        pos = m.start(1) if m[1] else m.start(4)
+        month = _MONTHS.index(text[pos : pos + 3].lower()) + 1
         if _valid_date(int(m[5]), month, int(m[2] or m[3])):
-            yield Span(*m.span(), Label.DATE)
+            yield Span(m.start(), m.end(), Label.DATE)

@@ -1,0 +1,25 @@
+name: Feature request
+description: Suggest a new input format, integration or workflow.
+body:
+  - type: markdown
+    attributes:
+      value: Use only fictional values. Never paste real documents, credentials or private logs.
+  - type: textarea
+    id: use-case
+    attributes:
+      label: What are you trying to do?
+      description: Include the current workaround, if any, and where it falls short.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: How should it work?
+      description: For a detector, include one example to mask and one similar example that should stay visible.
+    validations:
+      required: true
+  - type: textarea
+    id: constraints
+    attributes:
+      label: Are there compatibility or resource constraints?
+      description: Mention required platforms, offline use, expected record sizes or memory limits.

@@ -1,4 +1,4 @@
-"""Process independent Balanced messages concurrently with Veilspan 0.2.0."""
+"""Process independent Balanced messages concurrently with Veilspan."""
 
 from collections.abc import Callable, Iterable, Iterator
 from concurrent.futures import ThreadPoolExecutor

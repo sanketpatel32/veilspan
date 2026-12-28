@@ -22,7 +22,7 @@ def redact_fields(client: Redact, texts: Iterable[str]) -> list[RedactionResult]
     pending = []
     for text in texts:
         result = redact_structured(text, options)
-        # In 0.2.0 a single rule spanning the whole field wins every overlap.
+        # A single rule spanning the whole field wins every overlap.
         # A union of smaller masks can still change when the model adds a span.
         if not (
             len(result.items) == 1

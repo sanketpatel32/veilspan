@@ -5,6 +5,8 @@ from __future__ import annotations
 import re
 from collections.abc import Iterator
 
+from ._patterns import compile_rule
+
 _DASH = r"\-‐‑‒–—"
 _ONE = r"(?:one|two|three|four|five|six|seven|eight|nine)"
 _TEEN = r"(?:ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen)"
@@ -49,37 +51,37 @@ _SEPARATOR = (
 )
 
 
-def _field(key: str, value: str) -> re.Pattern[str]:
-    return re.compile(
+def _field(key: str, value: str) -> str:
+    return (
         rf"\b(?<!-){key}(?!\w){_SEPARATOR}{value}(?:{_END}|(?=(?:yo|{_UNIT}|[mf])\b))"
-        rf"(?:[ \t]+{_UNIT}{_PART})?",
-        re.IGNORECASE,
+        rf"(?:[ \t]+{_UNIT}{_PART})?"
     )
 
 
 _FIELD = _field(rf"(?:{_AGE_KEY}|how old are you)", _VALUE)
 _STAT_FIELD = _field(_STAT_KEY, _STAT_VALUE)
-_LIST_ITEM = re.compile(
-    rf"(?:,[ \t]{{0,8}}(?:and[ \t]+)?|[ \t]+and[ \t]+)({_NUMBER}){_END}",
-    re.IGNORECASE,
-)
-_OLD = re.compile(
+_LIST_ITEM = rf"(?:,[ \t]{{0,8}}(?:and[ \t]+)?|[ \t]+and[ \t]+)({_NUMBER}){_END}"
+_OLD = (
     rf"(?<![\w./{_DASH}]){_VALUE}\*{{0,2}}"
     rf"(?:{_JOIN}?(?:y/?o|y\.o\.?)\b|{_JOIN}?{_UNIT}"
     rf"{_PART}?"
     rf"{_JOIN}(?:olds?|young|of age)\b|(?:st|nd|rd|th)[ \t]+birthday\b|"
-    rf"{_JOIN}(?P<band>age{_JOIN}(?:group|bracket|range))\b)",
-    re.IGNORECASE,
+    rf"{_JOIN}(?P<band>age{_JOIN}(?:group|bracket|range))\b)"
 )
-_PERSON = re.compile(
-    r"\b(?:(?:i(?: am| was|['’]m)|(?:he|she|who)(?: is| was|['’]s)|"
+_PERSON_LEAD = (
+    r"(?:i(?: am| was|['’]m)|(?:he|she|who)(?: is| was|['’]s)|"
     r"(?:you|they|who)(?: are|['’]re)|(?:i|he|she|they|you)(?:['’](?:ve|d|s)| (?:had|has|have))? "
     r"(?:just )?(?:turned|turns?|turning)|(?:my|our) (?:son|daughter|child|baby) is)"
-    rf"[ \t]+(?:now |almost |only |just |turning )?(?P<age>{_NUMBER})"
-    r"(?=[ \t]*(?:[.,!?;](?!\d)|$|\n|(?:and|when|today|tomorrow|yesterday|now|last|next)\b))|"
+    r"[ \t]+(?:now |almost |only |just |turning )?"
+)
+_DECADE_LEAD = (
     rf"(?:his|her|their|my|our|age:?) (?:early{_JOIN}|mid{_JOIN}|late{_JOIN})?"
-    r"(?P<decade>[1-9]0['’]?s|teens|twenties|thirties|forties|fifties|sixties|seventies|eighties|nineties)\b)",
-    re.IGNORECASE,
+)
+_DECADE = r"[1-9]0['’]?s|teens|twenties|thirties|forties|fifties|sixties|seventies|eighties|nineties"
+_PERSON = (
+    rf"\b(?:{_PERSON_LEAD}(?P<age>{_NUMBER})"
+    r"(?=[ \t]*(?:[.,!?;](?!\d)|$|\n|(?:and|when|today|tomorrow|yesterday|now|last|next)\b))|"
+    rf"{_DECADE_LEAD}(?P<decade>{_DECADE})\b)"
 )
 _CLINICAL = re.compile(
     r"(?<![\w./-])(?P<age>\d{1,3})[ \t]?/?[ \t]?(?:[mf]\b|(?:male|female)\b)",
@@ -113,6 +115,7 @@ _AFTER = re.compile(
 )
 _YEAR_ABBR = re.compile(r"yo\b")
 _AGE_WORD = re.compile("age")
+_DESCRIPTOR_CUE = re.compile(r"an?[ \t]+\d| of \d")
 _OLD_HINTS = ("old", "young", "birthday", "y/o", "y.o", "of age")
 _PERSON_HINTS = (
     "i am",
@@ -146,9 +149,7 @@ _PERSON_HINTS = (
     "nineties",
     "teens",
 )
-_CLINICAL_HINT = re.compile(
-    r"\d[ \t]?/?[ \t]?(?:[mf]\b|male|female|man|woman)", re.IGNORECASE
-)
+_CLINICAL_HINT = re.compile(r"\d[ \t]?/?[ \t]?(?:[mf]\b|male|female|man|woman)")
 _AGE_UNITS = re.compile(
     rf"{_JOIN}?(?:(?:y/?o|y\.o\.?)|{_UNIT}(?:{_JOIN}(?:olds?|young|of age))?)",
     re.IGNORECASE,
@@ -199,11 +200,9 @@ def age_after_name(text: str, end: int) -> tuple[int, int] | None:
     return m.span(1)
 
 
-_COLUMN = re.compile(
-    rf"""[\s*"'_]*(?:{_AGE_KEY}|(?P<stat>{_STAT_KEY}))[\s*"'_]*""", re.IGNORECASE
-)
-_CELL = re.compile(rf"""[\s*"'_]*{_VALUE}[\s*"'_]*""", re.IGNORECASE)
-_STAT_CELL = re.compile(rf"""[\s*"'_]*{_STAT_VALUE}[\s*"'_]*""", re.IGNORECASE)
+_COLUMN = rf"""[\s*"'_]*(?:{_AGE_KEY}|(?P<stat>{_STAT_KEY}))[\s*"'_]*"""
+_CELL = rf"""[\s*"'_]*{_VALUE}[\s*"'_]*"""
+_STAT_CELL = rf"""[\s*"'_]*{_STAT_VALUE}[\s*"'_]*"""
 _CSV_PART = re.compile(r'"(?:[^"\r\n]|"")*"|,')
 
 
@@ -240,9 +239,9 @@ def _table_ages(text: str, include_age_statistics: bool) -> Iterator[tuple[int, 
                 header = _cells(line, sep)
                 columns.clear()
                 for i, name in enumerate(header):
-                    key = _COLUMN.fullmatch(name)
+                    key = compile_rule(_COLUMN).fullmatch(name)
                     if key and (include_age_statistics or not key["stat"]):
-                        columns[i] = _STAT_CELL if key["stat"] else _CELL
+                        columns[i] = compile_rule(_STAT_CELL if key["stat"] else _CELL)
                 if not columns:
                     sep = None
                 else:
@@ -270,6 +269,7 @@ def age_spans(
     healthcare: bool,
     lower: str | None = None,
     include_age_statistics: bool = False,
+    check_person: bool = True,
 ) -> Iterator[tuple[int, int]]:
     """Match age values, leaving units, labels and surrounding prose intact."""
     if lower is None:
@@ -295,14 +295,14 @@ def age_spans(
         (_FIELD, has_field or "how old are you" in lower),
         (
             _OLD,
-            has_field
+            (has_field and ("group" in lower or "bracket" in lower or "range" in lower))
             or any(cue in lower for cue in _OLD_HINTS)
             or _YEAR_ABBR.search(lower),
         ),
     ):
         if not enabled:
             continue
-        for m in pattern.finditer(text):
+        for m in compile_rule(pattern).finditer(text):
             if pattern is _STAT_FIELD:
                 statistics.add(m.start("value"))
                 if not include_age_statistics:
@@ -340,21 +340,23 @@ def age_spans(
                 yield m.span("value")
             if pattern is _FIELD and m[0].lower().startswith("ages"):
                 end = m.end()
-                while (item := _LIST_ITEM.match(text, end)) and _valid(item[1]):
+                while (item := compile_rule(_LIST_ITEM).match(text, end)) and _valid(
+                    item[1]
+                ):
                     yield item.span(1)
                     end = item.end()
-    if any(cue in lower for cue in _PERSON_HINTS):
-        for m in _PERSON.finditer(text):
+    if check_person and any(cue in lower for cue in _PERSON_HINTS):
+        for m in compile_rule(_PERSON).finditer(text):
             if m["decade"]:
                 yield m.span("decade")
             elif _valid(m["age"]):
                 yield m.span("age")
-    clinical = ("m" in lower or "f" in lower) and _CLINICAL_HINT.search(text)
+    clinical = ("m" in lower or "f" in lower) and _CLINICAL_HINT.search(lower)
     if (
         has_field
         or clinical
         or (" of " in lower and ("year" in lower or "month" in lower))
-    ):
+    ) and _DESCRIPTOR_CUE.search(lower):
         for m in _DESCRIPTOR.finditer(text):
             if (
                 m.lastindex

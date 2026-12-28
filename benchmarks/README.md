@@ -1,6 +1,166 @@
 # Redaction benchmarks
 
-[Compare all six tools](https://sanketpatel32.github.io/veilspan/benchmarks/) · [Short messages](#short-message-speed) · [Faster Balanced batches](#balanced-batches) · [Age check](age-review.md) · [CSV](results-expanded-v0.2.0.csv) · [JSON](results-expanded-v0.2.0.json)
+[RC5 performance](#rc5-performance) · [Asyncio](#asyncio) · [Accuracy](#rc3-compared-with-rc2) · [HTTP endpoints](#http-endpoints) · [Native engines](#engine-comparison) · [Published comparison](https://sanketpatel32.github.io/veilspan/benchmarks/) · [Age check](age-review.md)
+
+## RC5 performance
+
+RC5 processed the 754-document sample **51% faster** than RC4 and used 31% less CPU time on the same input. The largest gains came from restoring and summarizing prepared results. With the native helpers disabled, the 1,000-term lookup improved 3.57×. Peak memory varied by workload, rising by up to 0.61 MiB in native runs.
+
+Times are median wall milliseconds per complete pass. A speedup of 2× means twice the throughput. CPU and peak working-set changes are RC5 minus RC4 for native installs. The last column compares the same wheels with both accelerators disabled.
+
+| Workload | RC4 ms | RC5 ms | Speedup | CPU time | RAM Δ MiB | Portable speedup |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Short messages | 12.411 | 9.457 | 1.31× | -18.5% | +0.61 | 1.21× |
+| 500-line log | 10.093 | 9.337 | 1.08× | -7.9% | +0.14 | 1.22× |
+| 1,000 terms | 0.598 | 0.525 | 1.14× | -18.4% | +0.38 | 3.57× |
+| Dense overlaps | 23.748 | 11.692 | 2.03× | -54.0% | +0.14 | 1.34× |
+| Six panels | 162.580 | 107.484 | 1.51× | -31.4% | +0.43 | 1.23× |
+| Plain messages | 0.774 | 0.700 | 1.10× | -11.8% | +0.05 | 1.19× |
+| Unicode | 14.976 | 7.354 | 2.04× | -48.2% | +0.01 | 1.13× |
+| Credentials | 7.499 | 6.647 | 1.13× | -11.8% | +0.07 | 1.23× |
+| Healthcare | 19.485 | 15.464 | 1.26× | -20.0% | +0.39 | 1.31× |
+| Finance | 10.877 | 7.283 | 1.49× | -32.2% | +0.25 | 1.32× |
+| Email list | 6.463 | 4.326 | 1.49× | -28.5% | -0.27 | 1.53× |
+| Email list, text only | 5.649 | 2.830 | 2.00× | -49.6% | -0.11 | 1.49× |
+| Restore and summarize | 0.954 | 0.279 | 3.41× | -71.9% | +0.04 | 3.46× |
+
+The default install’s weighted resource score went from 78.11 to 99.81 out of 100. The portable score went from 79.78 to 99.81. We scored each metric as 100 times the better median divided by that candidate’s median, weighted by elapsed time (40%), CPU time (30%) and peak process memory (30%). The final score averages the 13 workloads equally. It depends on this comparison and workload mix. Accuracy is checked separately.
+
+### What the test covers
+
+- One Windows 11 x64 machine running CPython 3.12.10. We pinned each worker to logical CPU 4 and timed one worker at a time. Each wheel and workload had its own process, with a warm-up followed by eight trials in alternating order. Each trial ran at least three complete passes and consumed at least 320 ms of process CPU time. Memory covers the entire worker, including Python, inputs, imported modules and warm-up.
+- Short messages uses 120 records from the existing six sources. Six panels takes every 21st record starting at index zero within each source, for 754 documents. The remaining cases use synthetic data. The dense case uses overlapping terms, the email list contains 2,000 addresses, and the final row measures restoration and summaries on 300 prepared results.
+- Both engines verified identical masked strings, result metadata, summaries and restoration across the benchmark workloads. Separate checks compared the candidate with RC4 and the portable fallback on 15,752 documents and 8,000 generated inputs. Matching a previous release preserves its limitations. It does not establish how much sensitive information the rules can find.
+- The wheel is 56,808 bytes, up from 54,274 bytes. The standalone command is 49,921 bytes. Neither requires additional dependencies compared with RC4. Timing excludes installation, model inference, first import and network latency. Small differences can be noise.
+
+### Repeat the comparison
+
+Use two trusted wheel files and a Python 3.12 environment with `numpy`, `pyarrow`, `psutil`, `google-re2` and `ahocorasick-rs`. The script imports code from each wheel. See the [individual trials, dependency versions and package digests](candidate-0.3.0rc5.json). Choose an available CPU or omit `--cpu` on platforms without processor affinity. The first run needs the pinned datasets described below.
+
+```sh
+python benchmarks/variants.py --cpu 4 --wheels dist/rc4-verification/veilspan-0.3.0rc4-py3-none-any.whl dist/veilspan-0.3.0rc5-py3-none-any.whl
+python benchmarks/variants.py --cpu 4 --portable --wheels dist/rc4-verification/veilspan-0.3.0rc4-py3-none-any.whl dist/veilspan-0.3.0rc5-py3-none-any.whl
+```
+
+## Asyncio
+
+**Batching matters more than switching to async.** For a continuous stream, batches of 100 retained 96% of inline throughput while the event loop continued to run other tasks. For a low-volume feed, a batch size of one avoids waiting for the batch to fill.
+
+| RC4, 5,000 records per run | Records/s | Longest timer gap | CPU per run | Peak RAM |
+| --- | ---: | ---: | ---: | ---: |
+| Synchronous loop, batch of 100 | 32,299 | 154.80 ms | 156 ms | 31.55 MiB |
+| Async, one record | 7,427 | 2.31 ms | 766 ms | 31.51 MiB |
+| Async, batch of 32 | 27,345 | 3.01 ms | 188 ms | 31.65 MiB |
+| Async, batch of 100 | 31,115 | 4.82 ms | 156 ms | 31.75 MiB |
+
+Each mode ran in a separate Windows process on CPython 3.14.3. We warmed up with 200 records and took the median of five runs. The timer requested a callback every 2 ms. We recorded the longest gap within each run, including the edges. The inline stream completed before the loop could service even one callback. Timer gaps measure event-loop responsiveness across a stream. They cannot predict individual request latency.
+
+We used four synthetic record types with a shared 100-term dictionary. Timing includes input generation, detection, ordered consumption, output checks and restoration. Peak RAM is the process working set. CPU time has limited resolution on Windows. Changing hardware, workload or executor contention can change the results. [See all 20 trials](async-0.3.0rc4.json).
+
+```sh
+uv run --isolated --with psutil python benchmarks/async_behavior.py --records 5000 --rounds 5
+```
+
+The accuracy and HTTP studies below used RC3. RC4 shares those rules and adds the async interface. The HTTP benchmark includes the server and client. The asyncio benchmark runs entirely within Python.
+
+## RC3 compared with RC2
+
+The [RC3 measurements](candidate-0.3.0rc3.json) cover the general Structured rules on Windows x64 and CPython 3.12.10. We remeasured both candidates together. Compare columns within a run because machine load varied across runs.
+
+| Measurement | RC2 | RC3 |
+| --- | ---: | ---: |
+| Precision, exact spans | 76.76% | 77.45% |
+| Recall, exact spans | 45.38% | 47.81% |
+| F1, exact spans | 57.04% | 59.12% |
+| Sensitive characters left visible | 45.93% | 43.47% |
+| Other characters masked | 1.026% | 1.037% |
+| First redaction including import and setup | 62.07 ms | 63.80 ms |
+| Warm reversible masking | 6,719 messages/s | 7,381 messages/s |
+| CPU per 120 messages | 16.86 ms | 14.88 ms |
+| Peak process working set | 21.76 MiB | 22.18 MiB |
+| Weighted resource score out of 100 | 92.89 | 99.42 |
+
+On the six development panels, RC3 matched 38,772 of 81,100 labeled spans exactly, up from 36,800. Native and portable outputs agreed on all 15,752 documents. We verified offsets, restoration and text-only output. Both candidates left all 100 synthetic clean controls unchanged. On 2,000 additional Nemotron documents, F1 increased from 51.35% to 52.45% and exact matches rose from 6,419 to 6,616. These examples come from the same source as part of the development set. They do not establish performance on other languages or production data.
+
+To reproduce accuracy, install each candidate separately with `numpy` and `pyarrow`. Run `python benchmarks/candidate.py --additional` in the repository root. It uses the existing pinned datasets, excludes previous panel texts and starts at position 7,000 in the Nemotron candidate order. The report includes the selected row digest. Keep downloaded files private.
+
+The first-call figure is the median of ten fresh processes opening a Python client, masking one email and closing it. Warm tests rotated RC2, RC3 and RC3 text-only in all six orders five times on logical CPU 4. Each timed trial repeated the same 120 short messages for at least 300 ms of process CPU time. The resource score compares only reversible modes. For each metric, multiply 100 by the best median divided by that candidate’s median. Weight wall time at 40%, CPU time at 30% and peak process memory at 30%. Accuracy is scored separately.
+
+Text-only masking reached 7,287 messages/s in this test. Its advantage was memory on large outputs. For one document with 10,000 distinct emails, peak traced Python allocations fell from 4.03 MiB to 2.57 MiB. Streaming 10,000 independent email messages took 0.056 MiB of peak Python allocations versus 5.016 MiB when retaining the list. These figures exclude native memory. A separate run of `python benchmarks/load.py --records 100000 --workers 4` verified all outputs and restore mappings.
+
+## HTTP endpoints
+
+The [web examples](../examples/web/README.md) processed **50,000 timed requests** on Windows with Python 3.14.3. Each configuration handled five rounds of 2,000 requests over eight persistent HTTP connections to a single local process. We checked every response against expected masked text. Before timing, each server also rejected nine invalid or oversized inputs. See [versions and individual trials](web-0.3.0rc3.json).
+
+| Framework and server | Requests/s | p50 | p95 | CPU ms/request | Peak process RAM |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| FastAPI · Uvicorn | 1,626 | 4.72 ms | 5.96 ms | 0.66 | 59.86 MiB |
+| Django ASGI · Uvicorn | 571 | 13.34 ms | 19.15 ms | 2.07 | 59.19 MiB |
+| Django WSGI · Waitress | 970 | 4.33 ms | 25.46 ms | 0.98 | 53.90 MiB |
+| Flask · Waitress | 1,954 | 3.72 ms | 6.07 ms | 0.63 | 50.32 MiB |
+| Starlette · Uvicorn | 967 | 8.18 ms | 11.91 ms | 1.03 | 47.16 MiB |
+
+Values are medians of per-round results. Latency includes the HTTP client, loopback, framework, parsing, redaction and response verification. CPU and peak working set cover the entire server process. Waitress ran four threads. Django used the same synchronous view under both servers. WSGI handled more requests per second in this run, with higher p95 latency. The four short synthetic inputs covered names, email, a phone, an IP, a labeled card and a clean message. There was no TLS, authentication, database, remote traffic or model inference. Results varied across rounds. Measure your own middleware, input sizes and deployment before planning capacity.
+
+Run from a checkout with Python 3.12 or newer. The extra packages stay in an isolated environment.
+
+```sh
+uv run --isolated --with fastapi --with django --with flask --with starlette --with uvicorn --with waitress --with psutil python -m benchmarks.web --clients 8 --requests 2000 --rounds 5
+```
+
+## RC2 compared with RC1
+
+The [RC2 measurements](candidate-0.3.0rc2.json) use Windows x64, CPython 3.12.10 and the general Structured rules. No model was timed.
+
+| Measurement | RC1 | RC2 |
+| --- | ---: | ---: |
+| Import, open client, mask one email and close | 374.5 ms | 271.1 ms |
+| Warm throughput | 3,226 messages/s | 3,310 messages/s |
+| CPU time per 120 messages | 26.89 ms | 26.04 ms |
+| Warm process peak working set | 21.71 MiB | 21.79 MiB |
+| Exact span F1 | 55.87% | 57.04% |
+| Other characters masked | 1.015% | 1.026% |
+
+First-call values are medians from ten fresh processes per candidate with alternating order. Less common field and age expressions now compile on first use. For warm measurements we rotated RC1, RC2 and RC2 text-only through all six execution orders six times on one logical CPU. Each trial repeated the same 120 short messages for at least 300 ms of process CPU time. Wall time varied substantially. The small throughput difference may not carry over to other machines.
+
+The RC2 text-only path used 2.57 MiB in peak traced Python allocations compared with 4.03 MiB for reversible masking on one document with 10,000 distinct email addresses. This measurement excludes the input string and native allocations. Both paths and the fallback agreed on masked output across all 15,752 development documents. RC2 matched 36,800 of 81,100 labeled spans exactly, up from 35,720. All 100 synthetic clean controls remained unchanged. These are regression checks, not an estimate of how many private values remain in your data.
+
+## Engine comparison
+
+The [0.3.0rc1 experiment](variants-0.3.0rc1.json) tested two rule scanners and four term matchers on Windows with CPython 3.12.10. The C++ scanner with Rust term matching scored 96.1 out of 100, followed by C++ with Zig at 93.8 and C++ with C at 91.1. These scores describe the tested implementations and machine. They do not rank the languages generally.
+
+Each workload counted 25%. The inputs were 120 short messages from the existing benchmark, a 500-line synthetic log, 100 tickets with 1,000 reusable terms, and a Unicode document with 3,000 codes and overlapping terms. Only the latter two activate the dictionary. The C++ prefilter skips Unicode documents. Pooling the two workloads with no term matches by scanner reduces the gap between Rust and C to 0.8 points.
+
+Each combination had a fresh process per workload and ran eight warm trials on logical CPU 4. We rotated the order and timed one process at a time. Each trial used at least three passes and 320 ms of process CPU time. We took medians of per-pass elapsed time, per-pass CPU time and peak process working set. Each metric scored 100 times the best median divided by that combination's median. The weights were 40% elapsed, 30% CPU and 30% memory. Timing excludes initialization and verification. All outputs, offsets and originals were checked for equality and restoration outside the timer.
+
+The test uses a common iterator interface for native matchers. The release uses Rust offsets directly and adds windows for long inputs. The Zig experiment uses a shared library built with Zig 0.14.1 in ReleaseSafe mode. It is only loaded when you explicitly provide its path. The C and Zig matchers are benchmark-only.
+
+To repeat the comparison, use a Python 3.12 environment with this checkout installed, `pyarrow`, `psutil` and `pyahocorasick`. Prepare the benchmark datasets as described below. Run `zig build-lib benchmarks/zig_terms.zig -dynamic -O ReleaseSafe --name zig_terms` in a clean checkout. On Windows, run `python benchmarks/variants.py --cpu 4 --zig ./zig_terms.dll` and redirect stdout to a new JSON file. Adjust the library filename for other platforms. Omit `--cpu` where process affinity is unavailable. Omit `--zig` for the six non-Zig combinations.
+
+### RC1 accuracy on development data
+
+The existing six English panels contain 15,752 documents and 81,100 labeled spans. Exact span F1 rose from 51.09% to 55.87%, precision from 75.52% to 76.39% and recall from 38.60% to 44.04% with the new rules. The share of sensitive characters left visible fell from 56.77% to 46.89%. Other characters masked rose from 0.90% to 1.02%. All 100 clean synthetic controls stayed unchanged. These are regression checks on data used during development. Measure your own false positives and misses before deploying.
+
+## Native speed check
+
+Run the normal installation and a clean Python fallback on the same machine. On Windows use `.cache/portable/Scripts/python.exe` in place of `.cache/portable/bin/python`.
+
+```sh
+uv run --isolated python benchmarks/native.py
+uv venv .cache/portable
+uv pip install --python .cache/portable --no-deps .
+.cache/portable/bin/python benchmarks/native.py
+```
+
+The script checks that each synthetic document gets masked and restores in full. It also checks that text-only output matches reversible output. It reports median time for 12 warm passes per method, alternating the order. The custom term test reuses one options object. Timing excludes imports, index construction, restoration and model inference. These local checks are separate from the release leaderboard.
+
+## Load and streaming memory checks
+
+Run `uv run python benchmarks/load.py` for 100,000 synthetic records. Add `--workers 4` to exercise concurrent clients with shared custom terms. Set `--batch-size` to change buffering. The timer includes generating records and verifying the masked text and the restored original in order. This is a local rules test. It does not measure model throughput or server capacity.
+
+The memory check also compares `redact_structured` with `redact_text` on one document containing 10,000 distinct email addresses. The input is constructed before tracing so the measurement includes only allocations made during redaction.
+
+Run `uv run python benchmarks/streaming.py` from a development checkout. It compares collecting results with `redact_many` and consuming `iter_redact` in batches of 100. Both read 10,000 generated email records, verify the masked text and restore every record in order. The numbers measure peak traced Python allocations during each run. They exclude interpreter startup and native allocations. This check runs offline and leaves the release measurements below unchanged.
 
 ## Leaderboard
 

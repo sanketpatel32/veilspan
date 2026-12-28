@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security concern
+    url: https://github.com/sanketpatel32/veilspan/blob/main/SECURITY.md
+    about: Keep suspected disclosures out of public bug reports.
+  - name: Installation and troubleshooting
+    url: https://github.com/sanketpatel32/veilspan/blob/main/SUPPORT.md
+    about: Check the installed version, backend and model setup.

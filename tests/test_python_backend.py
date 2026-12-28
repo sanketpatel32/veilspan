@@ -17,8 +17,8 @@ def no_runtime(monkeypatch):
 
     monkeypatch.setenv("VEILSPAN_CLI", "unused")
     monkeypatch.setattr("veilspan.client._cli_path", forbidden)
-    monkeypatch.setattr("veilspan.client.subprocess.Popen", forbidden)
-    monkeypatch.setattr("veilspan.client.ThreadPoolExecutor", forbidden)
+    monkeypatch.setattr("subprocess.Popen", forbidden)
+    monkeypatch.setattr("concurrent.futures.ThreadPoolExecutor", forbidden)
     monkeypatch.setattr("urllib.request.urlopen", forbidden)
 
 
@@ -87,7 +87,86 @@ def test_invalid_backend_combinations_fail_before_runtime_lookup():
         Redact.from_pretrained(backend="python")
 
 
-def test_python_setup(monkeypatch, capsys):
-    monkeypatch.setattr(sys, "argv", ["veilspan", "setup", "--backend", "python"])
+@pytest.mark.parametrize(
+    "args", [["setup", "--backend", "python"], ["--backend", "python", "setup"]]
+)
+def test_python_setup(monkeypatch, capsys, args):
+    monkeypatch.setattr(sys, "argv", ["veilspan", *args])
     main()
     assert "Python rules ready" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("args", [["setup", "--lines"], ["redact", "--high-recall"]])
+def test_commands_reject_mixed_options_before_runtime_lookup(monkeypatch, args):
+    monkeypatch.setattr(sys, "argv", ["veilspan", *args])
+    with pytest.raises(SystemExit) as error:
+        main()
+    assert error.value.code == 2
+
+
+def test_stream_reads_one_batch_at_a_time_and_isolates_repeats(monkeypatch):
+    record = "🔒 [EMAIL_1] user@example.org, Age: 42"
+    source = iter([record, record, record, " ", "last"])
+    options = RedactionOptions(labels={Label.EMAIL})
+    with Redact(backend="python") as client:
+        calls = Mock(wraps=client.redaction)
+        monkeypatch.setattr(client, "redaction", calls)
+        stream = client.iter_redact(source, options, batch_size=2)
+        calls.assert_not_called()
+        first = next(stream)
+        assert first.redacted_text == "🔒 [EMAIL_1] [EMAIL_2], Age: 42"
+        first.items.clear()
+        assert next(stream).restore(first.redacted_text) == record
+        assert calls.call_count == 1
+        assert [r.original_text for r in stream] == [record, " ", "last"]
+        assert calls.call_count == 4
+        assert list(client.iter_redact([])) == []
+
+
+def test_stream_does_not_consume_next_batch_or_swallow_errors():
+    def records():
+        yield "one@example.org"
+        raise OSError("read failed")
+
+    with Redact(backend="python") as client:
+        stream = client.iter_redact(records(), batch_size=1)
+        assert next(stream).redacted_text == "[EMAIL_1]"
+        with pytest.raises(OSError, match="read failed"):
+            next(stream)
+        for bad in ("text", b"text", [None]):
+            with pytest.raises(TypeError, match="string"):
+                list(client.iter_redact(bad))
+        for size in (0, -1, True, 1.5):
+            with pytest.raises((TypeError, ValueError), match="batch_size"):
+                list(client.iter_redact([], batch_size=size))
+
+
+def test_custom_terms_with_multiline_records_and_distinct_placeholders():
+    text = "[CUSTOM_1] North\nShore, North\nShore"
+    options = RedactionOptions(
+        custom_terms=("North\nShore",), consistent_placeholders=False
+    )
+    with Redact(backend="python", default_options=options) as client:
+        first, repeat = client.iter_redact([text, text])
+        assert first.redacted_text == "[CUSTOM_1] [CUSTOM_2], [CUSTOM_3]"
+        assert first == repeat
+        assert repeat.restore(repeat.redacted_text) == text
+        assert not client.redaction(text, RedactionOptions())
+
+
+def test_limits_apply_before_models_and_blank_bypass(monkeypatch):
+    options = RedactionOptions(max_chars=3)
+    monkeypatch.setattr(_presidio, "create_analyzer", Mock(side_effect=AssertionError))
+    with Redact(backend="python", default_options=options) as client:
+        assert client.redaction("🚲é!").original_text == "🚲é!"
+        with pytest.raises(ValueError, match="max_chars"):
+            client.redaction("word", RedactionOptions(max_chars=3, high_recall=True))
+        with pytest.raises(ValueError, match="max_chars"):
+            client.redact_many(["    "])
+        with pytest.raises(ValueError, match="max_chars"):
+            redact_structured("word", options)
+    with pytest.raises(RuntimeError, match="closed"):
+        client.redaction("")
+    for bad in (0, -1, False, 2.5):
+        with pytest.raises((ValueError, TypeError), match="max_chars"):
+            RedactionOptions(max_chars=bad)

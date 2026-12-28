@@ -2,27 +2,35 @@
 
 from __future__ import annotations
 
-import json
 import os
-import shutil
-import subprocess
 from collections.abc import Callable, Iterable, Iterator
-from concurrent.futures import Future, ThreadPoolExecutor, TimeoutError
-from dataclasses import replace
-from itertools import pairwise
-from threading import Lock
+from itertools import islice, pairwise
+from threading import TIMEOUT_MAX, Lock
 from time import monotonic
-from typing import Any, Literal, TypeVar
+from typing import TYPE_CHECKING, Any, Literal, TypeVar
 
-from . import _presidio, _rules
+from . import _rules
 from ._ages import age_after_name
 from ._spans import Span, mask
+from ._version import __version__
 from .models import Label, RedactionOptions, RedactionResult
+
+if TYPE_CHECKING:
+    from concurrent.futures import Future
 
 _T = TypeVar("_T")
 
 
+def _check_batch_size(batch_size: int) -> None:
+    if isinstance(batch_size, bool) or not isinstance(batch_size, int):
+        raise TypeError("batch_size must be an integer")
+    if batch_size < 1:
+        raise ValueError("batch_size must be positive")
+
+
 def _cli_path(executable: str | None = None) -> str:
+    import shutil
+
     path = executable or os.getenv("VEILSPAN_CLI") or shutil.which("desertant")
     if path:
         return path
@@ -47,8 +55,8 @@ class Redact:
         timeout: float = 120,
         default_options: RedactionOptions | None = None,
     ):
-        if timeout <= 0:
-            raise ValueError("timeout must be positive")
+        if not 0 < timeout <= TIMEOUT_MAX:
+            raise ValueError("timeout must be positive and within the platform limit")
         if backend not in ("desertant", "python"):
             raise ValueError("backend must be 'desertant' or 'python'")
         if backend == "python" and executable is not None:
@@ -62,6 +70,9 @@ class Redact:
         self._closed = False
         if backend == "python":
             return
+
+        import subprocess
+        from concurrent.futures import ThreadPoolExecutor
 
         path = _cli_path(executable)
         self._process = subprocess.Popen(
@@ -78,7 +89,7 @@ class Redact:
                 {
                     "protocolVersion": "2025-06-18",
                     "capabilities": {},
-                    "clientInfo": {"name": "veilspan", "version": "0.2.0"},
+                    "clientInfo": {"name": "veilspan", "version": __version__},
                 },
             )
             self.cli_version = info["serverInfo"]["version"]
@@ -112,6 +123,8 @@ class Redact:
             self._analyzer = None
             if self._backend == "python":
                 return
+            import subprocess
+
             process = self._process
             self._worker.shutdown()
             if process.stdin:
@@ -125,6 +138,8 @@ class Redact:
                 process.stdout.close()
 
     def _send(self, message: dict) -> None:
+        import json
+
         stream = self._process.stdin
         assert stream is not None
         stream.write(
@@ -134,16 +149,23 @@ class Redact:
         stream.flush()
 
     def _receive(self) -> dict:
+        import json
+
         stream = self._process.stdout
         assert stream is not None
         for line in stream:
-            response = json.loads(line)
+            try:
+                response = json.loads(line)
+            except (ValueError, RecursionError):
+                break
+            if not isinstance(response, dict):
+                break
             if "id" not in response:  # Notification, not the response to our call.
                 continue
             if response["id"] != self._id or "error" in response:
                 break
-            result = response["result"]
-            if result.get("isError"):
+            result = response.get("result")
+            if not isinstance(result, dict) or result.get("isError"):
                 break
             return result
         # CLI diagnostics may contain the input, so never forward them to logs.
@@ -152,6 +174,8 @@ class Redact:
         )
 
     def _wait_for_cli(self, task: Future[_T], deadline: float) -> _T:
+        from concurrent.futures import TimeoutError
+
         try:
             return task.result(timeout=max(0, deadline - monotonic()))
         except TimeoutError:
@@ -162,10 +186,15 @@ class Redact:
     def _request(
         self, method: str, params: dict, during: Callable[[], None] | None = None
     ) -> dict:
-        with self._lock:
+        from concurrent.futures import TimeoutError
+
+        deadline = monotonic() + self.timeout
+        if not self._lock.acquire(timeout=self.timeout):
+            # Another caller owns the process. Never kill its in-flight request.
+            raise TimeoutError("Timed out waiting for the redaction client")
+        try:
             if self._process.poll() is not None:
                 raise RuntimeError("Redaction CLI is closed")
-            deadline = monotonic() + self.timeout
             self._id += 1
             message = {"method": method, "params": params, "id": self._id}
             # Start inference before local Python work can occupy the GIL.
@@ -179,21 +208,31 @@ class Redact:
                 # Even if local analysis fails, consume this request's response.
                 result = self._wait_for_cli(reply, deadline)
             return result
+        finally:
+            self._lock.release()
 
     def redaction(
         self, text: str, options: RedactionOptions | None = None
     ) -> RedactionResult:
         """Mask selected detections, retaining Python character offsets and a restore map."""
-        if not isinstance(text, str):
-            raise TypeError("text must be a string")
         opts = options or self.default_options
-        if not text.strip() or not opts.labels:
+        opts._check_text(text)
+        if not text or text.isspace() or not opts.labels:
+            if self._closed:
+                raise RuntimeError("Redaction client is closed")
             return RedactionResult(text, text)
+        if self._backend == "python" and not opts.high_recall:
+            with self._lock:
+                if self._closed:
+                    raise RuntimeError("Redaction client is closed")
+                return _rules._redact_checked(text, opts)
         extra: list[Span] = []
 
         def detect_local() -> None:
             extra.extend(_rules.detect(text, opts))
             if opts.high_recall:
+                from . import _presidio
+
                 if self._analyzer is None:
                     self._analyzer = _presidio.create_analyzer()
                 extra.extend(
@@ -208,8 +247,6 @@ class Redact:
             with self._lock:
                 if self._closed:
                     raise RuntimeError("Redaction client is closed")
-                if not opts.high_recall:
-                    return _rules.redact_structured(text, opts)
                 detect_local()
             return mask(text, extra, opts)
 
@@ -221,7 +258,10 @@ class Redact:
             },
             detect_local,
         )
-        return _decode(text, result["structuredContent"], opts, extra)
+        try:
+            return _decode(text, result["structuredContent"], opts, extra)
+        except (KeyError, TypeError, ValueError, AttributeError, OverflowError):
+            raise RuntimeError("Invalid redaction CLI response") from None
 
     def redact_many(
         self, texts: Iterable[str], options: RedactionOptions | None = None
@@ -234,24 +274,58 @@ class Redact:
         for text in texts:
             if not isinstance(text, str):
                 raise TypeError("every input must be a string")
-            if text in batch:
-                previous = batch[text]
-                results.append(replace(previous, items=previous.items.copy()))
+            previous = batch.get(text)
+            if previous is None:
+                result = batch[text] = self.redaction(text, options)
             else:
-                batch[text] = self.redaction(text, options)
-                results.append(batch[text])
+                result = RedactionResult(
+                    previous.original_text,
+                    previous.redacted_text,
+                    previous.items.copy(),
+                )
+            results.append(result)
         return results
+
+    def iter_redact(
+        self,
+        texts: Iterable[str],
+        options: RedactionOptions | None = None,
+        *,
+        batch_size: int = 100,
+    ) -> Iterator[RedactionResult]:
+        """Yield results in order, reading at most one batch of records ahead.
+
+        Keep the client open while iterating. Each string is a separate document.
+        Exact repeats share detection work only within the current batch.
+        """
+        if isinstance(texts, (str, bytes)):
+            raise TypeError("texts must be an iterable of strings, not a single string")
+        _check_batch_size(batch_size)
+        records = iter(texts)
+        while batch := self.redact_many(islice(records, batch_size), options):
+            yield from batch
+            del batch  # Release originals before reading the next batch.
 
 
 def _cli_spans(text: str, data: dict) -> Iterator[Span]:
     # The CLI reports replacements without offsets. Align both strings, refusing
     # a mismatched response instead of guessing where a repeated value belongs.
     masked = data["redacted"]
+    if not isinstance(masked, str) or not isinstance(data["items"], list):
+        raise TypeError("Invalid CLI response")
     src = dst = 0
     for item in data["items"]:
         token, value = item["placeholder"], item["original"]
-        if not token or not value:
+        if (
+            not isinstance(token, str)
+            or not isinstance(value, str)
+            or not token
+            or not value
+        ):
             raise ValueError("Empty CLI replacement")
+        confidence = item["confidence"]
+        if type(confidence) not in (int, float) or not 0 <= confidence <= 1:
+            raise ValueError("Invalid CLI confidence")
         pos = masked.find(token, dst)
         while pos != -1:
             start = src + pos - dst
@@ -261,7 +335,7 @@ def _cli_spans(text: str, data: dict) -> Iterator[Span]:
         else:
             raise ValueError("CLI replacement does not match input")
         src, dst = start + len(value), pos + len(token)
-        yield Span(start, src, Label(item["label"]), item["confidence"], "cli")
+        yield Span(start, src, Label(item["label"]), confidence, "cli")
     if text[src:] != masked[dst:]:
         raise ValueError("CLI output does not match input")
 

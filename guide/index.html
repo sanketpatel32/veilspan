@@ -34,7 +34,7 @@
 <main class="wrap guide" id="main">
   <header class="page-title" id="install">
     <h1>Use Veilspan in Python</h1>
-    <p>Mask a message, review it and put the details back into a reply. Start with <a href="https://pypi.org/project/veilspan/0.2.0/">Veilspan&nbsp;0.2.0</a> and Python 3.10 or later.</p>
+    <p>Mask a message, review it and put the details back into a reply. Start with <a href="https://pypi.org/project/veilspan/0.3.0/">Veilspan&nbsp;0.3.0</a> and Python 3.10 or later.</p>
   </header>
   <nav class="contents" aria-label="Python guide sections">
     <strong>On this page</strong>
@@ -42,7 +42,7 @@
     <a href="#recipes">Examples</a>
     <a href="#modes">Modes</a>
     <a href="#guide">Setup &amp; help</a>
-    <a href="https://github.com/sanketpatel32/veilspan/blob/v0.2.0/index.md">API reference <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#external"/></svg></a>
+    <a href="https://github.com/sanketpatel32/veilspan/blob/v0.3.0/index.md">API reference <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#external"/></svg></a>
   </nav>
   <div class="chapters">
     <section class="walkthrough" aria-label="Quickstart">
@@ -116,7 +116,7 @@ tickets = [<i>"Email ana@example.org."</i>, <i>"Email lee@example.org."</i>]
       </div>
       <div class="console"><span>Output</span><samp>Email [EMAIL_1].<br>Email [EMAIL_1].</samp></div>
       <p>Each email restores to its own original address. Keep results in order and process large files in chunks. A batch handles exact repeats once per call.</p>
-      <p>The <a href="https://github.com/sanketpatel32/veilspan/blob/main/examples/batch_csv.py">CSV script</a> exports only the masked message column. Run it from the project root with the <a href="https://github.com/sanketpatel32/veilspan/blob/v0.2.0/examples/tickets.csv">sample tickets</a>.</p>
+      <p>The <a href="https://github.com/sanketpatel32/veilspan/blob/main/examples/batch_csv.py">CSV script</a> exports only the masked message column. Run it from the project root with the <a href="https://github.com/sanketpatel32/veilspan/blob/v0.3.0/examples/tickets.csv">sample tickets</a>.</p>
       <div class="terminal">
         <code id="csv-run">python examples/batch_csv.py examples/tickets.csv</code>
         <button type="button" class="copy quiet" data-copy="csv-run" aria-label="Copy CSV example command" hidden><svg aria-hidden="true" class="icon"><use href="../site/icons.svg#copy"/></svg> <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#check"/></svg><span>Copy</span></button>
@@ -186,7 +186,7 @@ event = <i>"Contact ana@example.org from 192.0.2.42"</i>
 print(redact_structured(event, options).redacted_text)</code></pre>
       </div>
       <div class="console"><span>Output</span><samp>Contact [EMAIL_1] from 192.0.2.42</samp></div>
-      <p>A filter can leave sensitive fields untouched. <a href="https://github.com/sanketpatel32/veilspan/blob/v0.2.0/src/veilspan/models.py">See all supported labels</a>.</p>
+      <p>A filter can leave sensitive fields untouched. <a href="https://github.com/sanketpatel32/veilspan/blob/v0.3.0/src/veilspan/models.py">See all supported labels</a>.</p>
     </details>
     <details id="ages">
       <summary>Include average ages in a survey <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#fold"/></svg></summary>
@@ -304,7 +304,7 @@ batches = [
         <b>for</b> result <b>in</b> client.redact_many(messages):
             print(result.redacted_text)</code></pre>
       </div>
-      <p>Run the <a href="https://github.com/sanketpatel32/veilspan/blob/main/examples/batch_csv.py">CSV example</a> from the current repository with Veilspan 0.2.0 installed. Without <code>--balanced</code> it uses Structured.</p>
+      <p>Run the <a href="https://github.com/sanketpatel32/veilspan/blob/main/examples/batch_csv.py">CSV example</a> from the current repository with Veilspan 0.3.0 installed. Without <code>--balanced</code> it uses Structured.</p>
       <div class="terminal">
         <code id="balanced-csv">python examples/batch_csv.py --balanced examples/tickets.csv</code>
         <button type="button" class="copy quiet" data-copy="balanced-csv" aria-label="Copy Balanced CSV command" hidden><svg aria-hidden="true" class="icon"><use href="../site/icons.svg#copy"/></svg> <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#check"/></svg><span>Copy</span></button>
@@ -313,9 +313,9 @@ batches = [
       <p>In a separate test, Balanced spent 97.4% of the batch waiting for the local model process, including communication. Running extra clients slowed this PC down and used more memory. <a href="https://github.com/sanketpatel32/veilspan/tree/main/benchmarks#balanced-batches">See the timings and method</a>.</p>
     </details>
     <details id="preview">
-      <summary>What changed since 0.1.0? <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#fold"/></svg></summary>
-      <p>Version 0.2.0 adds the Python backend, batch processing, domain profiles and optional English analysis. Existing <code>Redact()</code> calls still use the Desert Ant model. Additional rules can change labels and token numbering.</p>
-      <p><a href="https://github.com/sanketpatel32/veilspan/blob/v0.2.0/CHANGELOG.md">Read the upgrade notes</a> and review your expected output before rolling out the update.</p>
+      <summary>What changed since 0.2.0? <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#fold"/></svg></summary>
+      <p>Version 0.3.0 adds <code>veilspan redact</code>, custom terms, streaming and asyncio support. Supported CPython installs include native helpers for faster matching. Existing <code>Redact()</code> calls still use the Desert Ant model. Additional rules can change labels and token numbering.</p>
+      <p><a href="https://github.com/sanketpatel32/veilspan/blob/v0.3.0/CHANGELOG.md">Read the upgrade notes</a> and review your expected output before rolling out the update.</p>
     </details>
     <details id="runtime">
       <summary>What downloads when I use a model? <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#fold"/></svg></summary>
@@ -325,7 +325,7 @@ batches = [
     </details>
     <details id="troubleshooting">
       <summary>Why is an import, CLI or model failing? <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#fold"/></svg></summary>
-      <p>Check the active interpreter and installed version. If you see 0.1.0, run the <a href="#pip">upgrade command</a> with that interpreter and restart your notebook or process.</p>
+      <p>Check the active interpreter and installed version. If your version is older than 0.3.0, run the <a href="#pip">upgrade command</a> with that interpreter and restart your notebook or process.</p>
       <div class="terminal">
         <code id="show-version">python -m pip show veilspan</code>
         <button type="button" class="copy quiet" data-copy="show-version" aria-label="Copy package check command" hidden><svg aria-hidden="true" class="icon"><use href="../site/icons.svg#copy"/></svg> <svg aria-hidden="true" class="icon"><use href="../site/icons.svg#check"/></svg><span>Copy</span></button>

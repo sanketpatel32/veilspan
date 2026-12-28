@@ -1,17 +1,53 @@
 """Check copyable examples against the Python package without a CLI or downloads."""
 
 import html
+import json
 import re
 import runpy
 from pathlib import Path
+from statistics import median
 
 import pytest
+
+import veilspan
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def _read(name):
     return (ROOT / name).read_text(encoding="utf-8")
+
+
+def test_coding_references_match_the_installed_release():
+    reference = _read("llms.txt")
+    assert (ROOT / "llm.txt").read_bytes() == (ROOT / "llms.txt").read_bytes()
+    version = veilspan.__version__
+    for name in ("README.md", "index.md", "llms.txt"):
+        assert f"**{version}**" in _read(name), name
+    assert _read("CHANGELOG.md").split("## ", 1)[1].split()[0] == version
+    for public in ("AsyncRedact", "async_redact_structured", "async_redact_text"):
+        assert public in reference and public in veilspan.__all__
+
+
+def test_async_tables_match_the_recorded_trials():
+    data = json.loads(_read("benchmarks/async-0.3.0rc4.json"))
+    report = _read("benchmarks/README.md").split("## Asyncio\n")[1].split("\n## ")[0]
+    readme = (
+        _read("README.md").split("## How much does async cost?")[1].split("\n## ")[0]
+    )
+    assert set(data["results"]) == {"inline", "async_1", "async_32", "async_100"}
+    for mode, result in data["results"].items():
+        assert len(result["trials"]) == data["rounds"]
+        values = result["medians"]
+        for key, value in values.items():
+            assert value == median(t[key] for t in result["trials"]), (mode, key)
+        rate = f"{values['records_s']:,.0f}"
+        gap = values["longest_gap_ms"]
+        assert f"| {rate} | {gap:.1f} ms |" in readme
+        assert (
+            f"| {rate} | {gap:.2f} ms | {values['cpu_ms']:.0f} ms | "
+            f"{result['peak_wset_mib']:.2f} MiB |"
+        ) in report
 
 
 def _examples():
@@ -21,6 +57,10 @@ def _examples():
             _read(name),
         )
         assert pairs, f"Missing quickstart in {name}"
+        if name == "llms.txt":
+            assert len(pairs) == _read(name).count("```python"), (
+                "Untested coding example"
+            )
         for index, (source, expected) in enumerate(pairs):
             yield pytest.param(source, expected, id=f"{name}-{index}")
 

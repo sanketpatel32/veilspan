@@ -17,6 +17,30 @@ def read(name):
     return json.loads((HERE / name).read_text(encoding="utf-8"))
 
 
+@pytest.mark.parametrize("engine", ["native", "portable"])
+def test_candidate_scores_and_timings(engine):
+    data = read("candidate-0.3.0rc5.json")[engine]
+    assert data["portable"] == (engine == "portable")
+    assert data["outputs_equal"]
+    assert data["weights"] == {"elapsed_ms": 0.4, "cpu_ms": 0.3, "peak_mib": 0.3}
+    assert len(data["documents_per_pass"]) == 13
+    assert data["wheel_sha256"].keys() == data["medians"].keys()
+    for filename, rows in data["medians"].items():
+        assert rows.keys() == data["documents_per_pass"].keys()
+        scores = []
+        for name, row in rows.items():
+            samples = data["samples"][filename][name]
+            assert len(samples) == data["rounds"] == 8
+            score = 0.0
+            for metric, weight in data["weights"].items():
+                assert row[metric] == median(s[metric] for s in samples)
+                best = min(other[name][metric] for other in data["medians"].values())
+                score += 100 * weight * best / row[metric]
+            assert row["score"] == pytest.approx(score)
+            scores.append(score)
+        assert data["scores"][filename] == pytest.approx(sum(scores) / len(scores))
+
+
 def test_repeated_records_compare_the_same_number_of_inputs():
     results = read("batch-v0.2.0.json")
     assert [row["unique"] for row in results] == [100, 50, 25]

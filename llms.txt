@@ -1,73 +1,122 @@
 # Veilspan
 
-> Local, reversible masking of personal data in Python. Use the Structured rules for predictable fields or add models for text in context. Always review output before sharing.
+> Python library for local redaction of personal data. It returns masked text or a per-document restoration map. It does not send prompts, generate replies or guarantee anonymity.
 
-## Quickstart
+## Check the installed version first
 
-Veilspan 0.2.0 requires Python 3.10+. Install with `python -m pip install --upgrade veilspan`. Check the rules offline with `python -m veilspan setup --backend python`. No CLI or model is required for this example.
+- Python 3.10+. Check the interpreter with `python -c "from importlib.metadata import version; print(version('veilspan'))"`.
+- This reference covers **0.3.0**. Install with `uv add veilspan` or `python -m pip install --upgrade veilspan`. Use `uv run` before commands in a uv project.
+- On 0.2.0, use `redact_structured(text).redacted_text` or a reusable `Redact` client with `redaction` or `redact_many`. The text-only API, streaming, asyncio, custom terms and `veilspan redact` require 0.3 or newer.
+- Import from `veilspan`. Avoid private modules. Model-free calls work offline after installation. The optional external runtime has separate setup and licensing requirements.
+
+## Stable Python API
+
+Use `redact_structured(text, options=None)` for a reversible local result. This example is valid on 0.2.0 and 0.3.0.
 
 ```python
 from veilspan import redact_structured
 
-text = "Please email maya@example.org about the refund."
-result = redact_structured(text)
+result = redact_structured("Send the receipt to maya@example.org.")
 print(result.redacted_text)
-
-draft = "I sent the receipt to [EMAIL_1]."
-print(result.restore(draft))
+print(result.restore("Sent to [EMAIL_1]."))
 ```
 
 ```text
-Please email [EMAIL_1] about the refund.
-I sent the receipt to maya@example.org.
+Send the receipt to [EMAIL_1].
+Sent to maya@example.org.
 ```
 
-Veilspan supplies no LLM. Only send reviewed masked text to external services. Keep original text, mappings, item lists, result objects, to_dict() output and restored replies private. Review drafts for invented placeholders. Use the matching result only in a trusted destination. A result with zero detections can still contain private data.
+- `result.redacted_text` is the text to review before sharing. A successful call can still miss private data. `result.summary()` returns counts without originals.
+- `result.original_text`, `result.items`, `result.to_dict()` and restored text contain or can reveal private values. Do not log or return these from a public endpoint.
+- Each item has `label`, `placeholder`, `original`, `start`, `end`, `confidence` and `source`. Offsets are Unicode character indices into the original Python string. The end is exclusive. `text[item.start:item.end] == item.original`.
+- `result.restore(reply)` expands known placeholders once. Check the recipient and draft first. Tokens are local to one document. Never use another document’s mapping or rebuild a mapping by rerunning detection.
 
-## Choosing a mode
+### Select a backend and options
 
-- Structured runs `redact_structured(text)` or `Redact(backend="python")` without downloads after installation. Free-form names and places can remain visible.
-- Balanced is the default `Redact()`. It combines rules and a local Desert Ant model. The first use may obtain a verified CLI on supported platforms. The CLI manages its own weights and license checks.
-- High Recall uses `RedactionOptions(high_recall=True)` with a client. Install `python -m pip install "veilspan[high-recall]"` and run `python -m veilspan setup --high-recall`. It adds English analysis and can mask extra words. The Python backend plus this extra skips Desert Ant and differs from the benchmarked High Recall configuration.
-- `client.redact_many(texts)` returns results in order with a mapping per record. Reuse a client, chunk large batches and call `summary()` for counts. Use `profile="healthcare"` or `profile="finance"` in RedactionOptions for additional labeled fields.
-- Explicit labels leave other categories visible. Age uses `Label.AGE`. Birthdays and ordinary dates use `Label.DATE`. `include_age_statistics=True` adds labeled group means and medians. `Label.ORG` requires the optional English analyzer.
+```python
+from veilspan import Redact, RedactionOptions
 
-## Documentation
+options = RedactionOptions(profile="healthcare")
+with Redact(backend="python", default_options=options) as client:
+    results = client.redact_many(["Patient ID: AB-1234", "Age: 28"])
+    for result in results:
+        print(result.redacted_text)
+```
 
-- [Python reference, settings and result schema](https://sanketpatel32.github.io/veilspan/index.md)
-- [Installation and examples](https://sanketpatel32.github.io/veilspan/guide/)
-- [PyPI version 0.2.0](https://pypi.org/project/veilspan/0.2.0/)
-- [Upgrade from 0.1.0](https://github.com/sanketpatel32/veilspan/blob/v0.2.0/CHANGELOG.md)
-- [Run examples locally](https://github.com/sanketpatel32/veilspan/tree/main/examples)
-- [Log lines and credential limits](https://sanketpatel32.github.io/veilspan/guide/#logs)
-- [JSON event fields](https://sanketpatel32.github.io/veilspan/guide/#json)
-- [CSV export and batch restoration](https://sanketpatel32.github.io/veilspan/guide/#python-only)
-- [Health records](https://sanketpatel32.github.io/veilspan/guide/#healthcare)
-- [Payment notes](https://sanketpatel32.github.io/veilspan/guide/#finance)
-- [Model setup, downloads and licensing](https://sanketpatel32.github.io/veilspan/guide/#runtime)
+```text
+Patient ID: [PATIENT_ID_1]
+Age: [AGE_1]
+```
 
-## Browser examples
+- `Redact(backend="python")` runs the local rules. `Redact()` defaults to Desert Ant plus rules and may start or obtain a model runtime. Use a context manager. Reuse one client across calls. `client.redaction(text, options=None)` accepts one string. Per-call options replace client defaults.
+- `client.redact_many(texts, options=None)` accepts a finite iterable of strings and returns an ordered list. A string alone is invalid. The client reuses exact duplicates within the batch.
+- Profiles are `general`, `healthcare` and `finance`. An explicit `labels={Label.EMAIL}` masks only email. An empty set disables detections. A birthday uses `Label.DATE`. Group age statistics require `include_age_statistics=True`.
+- `high_recall=True` requires a client, the `high-recall` extra and the English model. It enables `Label.ORG` and can increase false positives. The default model integration is powered by Desert Ant Labs. Keep the single-user CLI out of multi-user servers.
 
-The [playground](https://sanketpatel32.github.io/veilspan/) runs the Structured Python rules in a local browser worker. Only static code and assets are loaded. No model or AI service runs in the demo. Use fictional samples. Never put private data into shared URLs.
+## 0.3 text-only and streaming APIs
 
-- [Support ticket](https://sanketpatel32.github.io/veilspan/#support)
-- [Bug report](https://sanketpatel32.github.io/veilspan/#bug)
-- [Intake form](https://sanketpatel32.github.io/veilspan/#intake)
-- [Meeting notes](https://sanketpatel32.github.io/veilspan/#notes)
+Use `redact_text` when no mapping is needed. Reuse options across messages. Custom terms match literal, case-sensitive substrings. Include `Label.CUSTOM` when filtering. Keep term lists private.
 
-## Evaluation
+```python
+from veilspan import RedactionOptions, redact_text
 
-The release comparisons use the PyPI wheel for Veilspan 0.2.0. All tools return masked text inside the timer. Scores use detection offsets. These English documents can overlap development data.
+options = RedactionOptions(custom_terms=("Project Maple",), max_chars=8192)
+print(redact_text("Project Maple for jo@example.org", options))
+```
 
-- [Six-dataset comparison](https://sanketpatel32.github.io/veilspan/benchmarks/) compares speed, coverage and exact F1 on 15,752 documents from six sources. [JSON](https://sanketpatel32.github.io/veilspan/benchmarks/results-expanded-v0.2.0.json) and [CSV](https://sanketpatel32.github.io/veilspan/benchmarks/results-expanded-v0.2.0.csv)
-- [Short-message speed](https://sanketpatel32.github.io/veilspan/benchmarks/?sample=short) covers 120 messages and 431 labeled values. [JSON](https://sanketpatel32.github.io/veilspan/benchmarks/short-text.json) and [CSV](https://sanketpatel32.github.io/veilspan/benchmarks/short-text.csv)
-- [Mode comparison](https://sanketpatel32.github.io/veilspan/benchmarks/#modes) shows how the three modes process the same sentence.
-- [Balanced batches](https://sanketpatel32.github.io/veilspan/guide/#fast-batches) reuse a single local client. The repository CSV example with `--balanced` skips a model call for a field fully covered by one rule. Use ordinary `redact_many` for prose. [Client reuse, standalone fields and parallel timings](https://sanketpatel32.github.io/veilspan/benchmarks/parallel-v0.2.0.json)
-- [Separate age review](https://sanketpatel32.github.io/veilspan/benchmarks/#ages) covers 5,000 Nemotron documents with and without group averages. [JSON](https://sanketpatel32.github.io/veilspan/benchmarks/age-review-v0.2.0.json) and [CSV](https://sanketpatel32.github.io/veilspan/benchmarks/age-review-v0.2.0.csv)
-- [Gretel and Nemotron regression results on 3,000 documents](https://sanketpatel32.github.io/veilspan/benchmarks/results-v0.2.0.json)
-- [Methods, selection and limitations](https://github.com/sanketpatel32/veilspan/tree/main/benchmarks)
-- [Archived preview retest](https://sanketpatel32.github.io/veilspan/benchmarks/?sample=retest) preserves historical development-build accuracy results. [JSON](https://sanketpatel32.github.io/veilspan/benchmarks/results-retest-v0.2.0.json) and [CSV](https://sanketpatel32.github.io/veilspan/benchmarks/results-retest-v0.2.0.csv)
+```text
+[CUSTOM_1] for [EMAIL_1]
+```
 
-## Attribution
+- `max_chars` is unlimited by default. Oversized strings raise `ValueError` before masking. Handle errors without forwarding the original.
+- `client.iter_redact(texts, options=None, *, batch_size=100)` yields ordered results one batch at a time. Use a positive integer. Keep multiline documents intact and consume the iterator inside the client context.
+- For HTTP handlers, select only the needed string, enforce limits before buffering the body and return only reviewed masked text. Keep request bodies out of logs and validation errors.
 
-The Python library uses [Apache 2.0](https://github.com/sanketpatel32/veilspan/blob/v0.2.0/LICENSE). See [NOTICE](https://github.com/sanketpatel32/veilspan/blob/v0.2.0/NOTICE). The single-user default model integration is powered by [Desert Ant Labs](https://desertant.com). Respect their [terms](https://license.desertant.com/terms) and [attribution requirements](https://license.desertant.com/attribution).
+## 0.3 asyncio
+
+For a single message use `await async_redact_text(text, options)` or `await async_redact_structured(text, options)`. For repeated work, enter `AsyncRedact` once on the serving event loop. Use `asyncio.run` only at a standalone program’s entry point. Inside FastAPI or an existing event loop, await the coroutine directly.
+
+```python
+import asyncio
+from veilspan import AsyncRedact, async_redact_text
+
+async def messages():
+    yield "First: ana@example.org"
+    yield "Next: lee@example.org"
+
+async def main():
+    print(await async_redact_text("Call +1 202-555-0193"))
+    async with AsyncRedact(backend="python", max_pending=8) as client:
+        async for result in client.iter_redact(messages(), batch_size=2):
+            print(result.redacted_text)
+
+asyncio.run(main())
+```
+
+```text
+Call [PHONE_1]
+First: [EMAIL_1]
+Next: [EMAIL_1]
+```
+
+- Await `client.redaction(text)` or `client.redact_many(finite_sync_iterable)`. Use `async for` on `client.iter_redact` with a synchronous or asynchronous source. Use `batch_size=1` for sparse streams that must emit each message immediately.
+- One client submits one worker operation at a time. `max_pending=None` allows unbounded waiters. A full waiting queue raises `asyncio.QueueFull`. Bound incoming tasks separately. The one-shot functions use the event loop’s worker pool directly.
+- Use `await asyncio.wait_for(client.redaction(text), timeout=2)` for a caller deadline. `timeout=` on the client applies to the Desert Ant protocol. Cancelling a waiter skips submission. A submitted operation can finish after cancellation. Context exit drains active work. Close the input source separately if you own it.
+
+## 0.3 command line
+
+- `veilspan redact` masks a UTF-8 document on stdin using local rules. `python -m veilspan` accepts the same commands. `--summary` writes JSON counts to stderr.
+- `veilspan redact --jsonl message --max-chars 65536` emits only the selected string field. Use `--lines` for independent text lines. These modes are mutually exclusive. A line limit counts line endings. Check the exit code because earlier records can be written before an error.
+- `veilspan setup --backend python` tests local rules. `veilspan setup` prepares the default model integration. `VEILSPAN_AUTO_DOWNLOAD=0` disables Veilspan’s own downloads. External runtimes manage their own connections.
+
+## References
+
+- [Previous 0.2.0 API](https://github.com/sanketpatel32/veilspan/blob/v0.2.0/index.md)
+- [0.3.0 API, profiles, installation and deployment](https://github.com/sanketpatel32/veilspan/blob/v0.3.0/index.md)
+- [Runnable Python and HTTP examples](https://github.com/sanketpatel32/veilspan/tree/main/examples)
+- [Benchmarks, raw aggregate results and limitations](https://github.com/sanketpatel32/veilspan/tree/main/benchmarks)
+- [RC4 asyncio measurements](https://github.com/sanketpatel32/veilspan/blob/main/benchmarks/async-0.3.0rc4.json) and [RC3 HTTP measurements](https://github.com/sanketpatel32/veilspan/blob/main/benchmarks/web-0.3.0rc3.json). Keep event-loop timer gaps separate from HTTP latency.
+- [Published 0.2.0 short-message comparison](https://sanketpatel32.github.io/veilspan/benchmarks/?sample=short), [six-dataset results](https://sanketpatel32.github.io/veilspan/benchmarks/results-expanded-v0.2.0.json), [archived retest](https://sanketpatel32.github.io/veilspan/benchmarks/results-retest-v0.2.0.json) and [age analysis](https://sanketpatel32.github.io/veilspan/benchmarks/age-review-v0.2.0.json).
+- [Security reporting](https://github.com/sanketpatel32/veilspan/blob/main/SECURITY.md)
+- [Apache 2.0 license](https://github.com/sanketpatel32/veilspan/blob/main/LICENSE) and [third-party notices](https://github.com/sanketpatel32/veilspan/blob/main/NOTICE)
+- [Desert Ant terms](https://license.desertant.com/terms) and [attribution](https://license.desertant.com/attribution)
