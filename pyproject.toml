@@ -50,7 +50,7 @@ Issues = "https://github.com/sanketpatel32/veilspan/issues"
 Security = "https://github.com/sanketpatel32/veilspan/blob/main/SECURITY.md"
 
 [dependency-groups]
-dev = ["pytest>=8", "ruff>=0.12"]
+dev = ["pytest>=8", "ruff>=0.17.8"]
 
 [tool.uv]
 # Refresh editable install metadata when the dynamic version or description changes.
